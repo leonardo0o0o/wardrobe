@@ -2451,6 +2451,109 @@
       white-space: nowrap;
     }
 
+    /* ==========================================================================
+       12. 3-Layer Color Picker (Shades + Custom Ring) & Fit Selector
+       ========================================================================== */
+    .color-dot.multicolor {
+      background: conic-gradient(#C76D6D 0 90deg, #D5B062 90deg 180deg, #5F8670 180deg 270deg, #4F6E94 270deg 360deg) !important;
+    }
+
+    .visual-color-box {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .shade-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .shade-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1.5px solid var(--dot-border);
+      position: relative;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      flex-shrink: 0;
+    }
+
+    .shade-dot:active {
+      transform: scale(0.92);
+    }
+
+    .shade-dot.selected {
+      box-shadow: 0 0 0 2px var(--bg-card), 0 0 0 4px var(--ink);
+    }
+
+    .custom-color-trigger {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: conic-gradient(#D97777, #D9A760, #77A87A, #6096BA, #9378B8, #D97777);
+      border: 1.5px solid var(--dot-border);
+      flex-shrink: 0;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .custom-color-trigger.selected {
+      box-shadow: 0 0 0 2px var(--bg-card), 0 0 0 4px var(--ink);
+    }
+
+    .custom-color-inner {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 1px solid var(--dot-border);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1;
+    }
+
+    .custom-color-trigger input[type="color"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      border: none;
+      padding: 0;
+    }
+
+    .sil-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .sil-header-row .form-label {
+      margin-bottom: 0;
+    }
+
+
 
   </style>
 </head>
@@ -2979,11 +3082,6 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">无图插画版型<span class="form-hint">（未传实拍图时自动按色系上色展示）</span></label>
-          <div id="formSilhouettePicker" class="silhouette-picker"></div>
-        </div>
-
-        <div class="form-group">
           <label class="form-label" for="itemNameInput">单品名称 *</label>
           <input id="itemNameInput" class="form-input" type="text" placeholder="如：藏青立领羽绒服、原色亚麻衬衫" required maxlength="60" />
         </div>
@@ -2999,15 +3097,36 @@
           </div>
         </div>
 
+        <div id="formFitGroup" class="form-group">
+          <label class="form-label">版型廓形<span class="form-hint">（选填，实时微调插画松紧，再点取消）</span></label>
+          <div id="formFitPicker" class="pill-picker-grid"></div>
+        </div>
+
         <div class="form-group">
-          <label class="form-label">主色系<span class="form-hint">（用于衣橱筛选）</span></label>
+          <div class="sil-header-row">
+            <label class="form-label">无图插画廓形<span class="form-hint">（随品类自动筛选）</span></label>
+            <button id="toggleAllSilBtn" class="text-link" type="button" style="font-size:11px;">展开全部(26)</button>
+          </div>
+          <div id="formSilhouettePicker" class="silhouette-picker"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">主色系<span class="form-hint">（13 色标准归类，衣橱只显示已拥有色系）</span></label>
           <div id="formColorPicker" class="color-picker-grid"></div>
-          <div class="subcolor-box">
+
+          <div class="visual-color-box">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <span class="form-label" style="margin:0;">视觉显色<span class="form-hint">（仅控制插画与色点，右侧可唤起系统色盘）</span></span>
+              <span id="itemVisualHexBadge" class="tabular" style="font-size:11px; color:var(--ink-muted);"></span>
+            </div>
+            <div id="formShadeRow" class="shade-row"></div>
+          </div>
+
+          <div style="margin-top:8px;">
             <label class="form-label" for="itemSubColorInput" style="margin-bottom:4px;">
-              下一级细分色<span class="form-hint">（仅辅助记忆，不出现在筛选栏）</span>
+              专属色名 / 花纹备注<span class="form-hint">（选填，仅用于本单品记忆与搜索）</span>
             </label>
-            <input id="itemSubColorInput" class="form-input" style="padding:8px 10px; font-size:13px;" type="text" placeholder="如：雾霾蓝、燕麦卡其、水洗炭黑..." maxlength="24" />
-            <div id="itemSubColorPresets" class="subcolor-presets"></div>
+            <input id="itemSubColorInput" class="form-input" style="padding:8px 10px; font-size:13px;" type="text" placeholder="如：66号靛蓝、蓝白细条纹、06紫灰（可留空）" maxlength="24" />
           </div>
         </div>
 
@@ -3195,11 +3314,13 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">主色系 &amp; 细分色</label>
+          <label class="form-label">主色系 &amp; 视觉显色</label>
           <div id="wishColorPicker" class="color-picker-grid"></div>
-          <div class="subcolor-box">
-            <input id="wishSubColorInput" class="form-input" style="padding:8px 10px; font-size:13px;" type="text" placeholder="下一级细分色（如：浅燕麦、焦糖棕...）" maxlength="24" />
-            <div id="wishSubColorPresets" class="subcolor-presets"></div>
+          <div class="visual-color-box">
+            <div id="wishShadeRow" class="shade-row"></div>
+          </div>
+          <div style="margin-top:8px;">
+            <input id="wishSubColorInput" class="form-input" style="padding:8px 10px; font-size:13px;" type="text" placeholder="专属色名备注（选填，如：暖驼色、焦糖棕...）" maxlength="24" />
           </div>
         </div>
 
@@ -3264,18 +3385,90 @@
       const DB_VERSION = 2;
 
       const CATEGORIES = ['外套', '上装', '打底', '裤装', '鞋履', '包袋', '配饰'];
+      const FIT_CATEGORIES = new Set(['外套', '上装', '打底', '裤装']);
+      const FITS = ['紧身', '修身', '合身', '宽松'];
       const SEASONS = ['春', '夏', '秋', '冬'];
       const COLORS = [
-        { name: '黑色', hex: '#232322', subPresets: ['炭黑', '曜石黑', '水洗黑', '墨黑'] },
-        { name: '白色', hex: '#FAF9F5', subPresets: ['米白', '奶白', '本白', '象牙白'] },
-        { name: '灰色', hex: '#94938E', subPresets: ['岩兰灰', '浅麻灰', '深炭灰', '银灰'] },
-        { name: '蓝色', hex: '#3B526B', subPresets: ['藏青', '靛蓝', '丹宁蓝', '雾霾蓝'] },
-        { name: '大地色', hex: '#9A7B5C', subPresets: ['燕麦色', '卡其色', '驼色', '焦糖棕', '深咖'] },
-        { name: '绿色', hex: '#556B53', subPresets: ['橄榄绿', '军绿', '鼠尾草绿', '墨绿'] },
-        { name: '暖色', hex: '#B86A50', subPresets: ['砖红', '陶土红', '酒红', '姜黄'] }
+        { name: '黑色', hex: '#232322', shades: ['#171716', '#232322', '#343432', '#464643', '#2B2E33', '#363230'] },
+        { name: '白色', hex: '#FAF9F5', shades: ['#FFFFFF', '#FAF9F5', '#F3EFE6', '#EAE4D7', '#EFEFF2', '#E5E2DC'] },
+        { name: '灰色', hex: '#94938E', shades: ['#D4D3CE', '#B4B3AD', '#94938E', '#7B7E82', '#7C747E', '#575652'] },
+        { name: '米/卡其', hex: '#D3C2A8', shades: ['#EAE0CE', '#D9CBB5', '#CBB99B', '#BFA882', '#C5B8A5', '#A99679'] },
+        { name: '棕/咖', hex: '#7A5942', shades: ['#B08968', '#966F51', '#7A5942', '#644633', '#4E3629', '#7E6454'] },
+        { name: '蓝色', hex: '#3B587A', shades: ['#A6BDD1', '#768EA6', '#4E7299', '#3C597E', '#2A3B52', '#1D293B'] },
+        { name: '绿色', hex: '#556B53', shades: ['#A5B8A6', '#799D94', '#6B7A5E', '#526149', '#3E6555', '#2A4035'] },
+        { name: '红色', hex: '#A64444', shades: ['#C76D6D', '#B04A4A', '#963A3A', '#7E2E32', '#63262B', '#A35852'] },
+        { name: '橙色', hex: '#C97848', shades: ['#E0A074', '#CC8452', '#BC6C46', '#A85734', '#C47E43', '#8E492B'] },
+        { name: '黄色', hex: '#D1B05B', shades: ['#E8D89C', '#DEC373', '#C9A94D', '#B38E38', '#C7B270', '#96762C'] },
+        { name: '粉色', hex: '#C996A0', shades: ['#E8CDD2', '#D8B0B8', '#C996A0', '#B57F8A', '#AD7C83', '#996A75'] },
+        { name: '紫色', hex: '#7D6A8A', shades: ['#C2B5CC', '#A190B0', '#7D6A8A', '#6A5378', '#754D61', '#4C3D59'] },
+        { name: '多色/印花', hex: '#8E8981', isMulti: true, shades: ['#4A4946', '#8E8981', '#C8BDAE', '#4F6882', '#6A7B64', '#9E6256'] }
       ];
       const COLOR_MAP = Object.fromEntries(COLORS.map(c => [c.name, c.hex]));
-      const SUBCOLOR_PRESETS = Object.fromEntries(COLORS.map(c => [c.name, c.subPresets]));
+      const COLOR_OBJ_MAP = Object.fromEntries(COLORS.map(c => [c.name, c]));
+
+      function getColorDotAttrs(colorName, overrideHex = '') {
+        if (overrideHex) {
+          return { cls: 'color-dot', style: `background:${overrideHex};` };
+        }
+        const obj = COLOR_OBJ_MAP[colorName];
+        if (obj && obj.isMulti) {
+          return { cls: 'color-dot multicolor', style: '' };
+        }
+        return { cls: 'color-dot', style: `background:${(obj && obj.hex) || '#94938E'};` };
+      }
+
+      function migrateLegacyColor(item) {
+        if (!item) return '黑色';
+        const c = String(item.color || '').trim();
+        if (COLOR_MAP[c]) return c;
+        const hay = `${item.subColor || ''} ${item.name || ''} ${item.notes || ''}`;
+        if (c === '大地色') {
+          if (/深棕|深咖|棕色|棕竖纹|蜜褐|焦糖|灰褐|原木|咖啡|驼色/.test(hay)) return '棕/咖';
+          return '米/卡其';
+        }
+        if (c === '暖色') {
+          if (/梅子|紫/.test(hay)) return '紫色';
+          if (/脏粉|粉/.test(hay)) return '粉色';
+          if (/橙|陶土|砖红|橘/.test(hay)) return '橙色';
+          if (/姜黄|黄/.test(hay)) return '黄色';
+          if (/红黑大格|满印|拼色/.test(hay)) return '多色/印花';
+          return '红色';
+        }
+        return '灰色';
+      }
+
+      function inferFitFromItem(item) {
+        if (!item || !FIT_CATEGORIES.has(item.category)) return '';
+        if (item.fit === '') return '';
+        if (FITS.includes(item.fit)) return item.fit;
+        if (item.fit === undefined || item.fit === null) {
+          const hay = `${item.name || ''} ${item.notes || ''}`;
+          if (/紧身/.test(hay)) return '紧身';
+          if (/修身|稍紧/.test(hay)) return '修身';
+          if (/宽松|宽腿|落肩|阔腿|廓形|面包|箱型/.test(hay)) return '宽松';
+          if (/合身|合体|直筒/.test(hay)) return '合身';
+        }
+        return '';
+      }
+
+      function normalizeItemRecord(item) {
+        if (!item) return item;
+        const nextColor = migrateLegacyColor(item);
+        const nextFit = inferFitFromItem(item);
+        if (item.color !== nextColor || item.fit === undefined) {
+          return { ...item, color: nextColor, fit: nextFit };
+        }
+        return item;
+      }
+
+      function normalizeWishRecord(wish) {
+        if (!wish) return wish;
+        const nextColor = migrateLegacyColor(wish);
+        if (wish.color !== nextColor) {
+          return { ...wish, color: nextColor };
+        }
+        return wish;
+      }
 
       /* ======================================================================
          2. Date, Format & Pure Utility Helpers
@@ -3484,176 +3677,325 @@
       }
 
       /* ======================================================================
-         4. 15 Built-in Minimalist Garment Silhouette Illustrations
+         4. 26 Unified Geometric Silhouettes + Parametric Fit Morphing
          ====================================================================== */
       const SILHOUETTES = [
-        { key: 'puffer', label: '羽绒服' },
+        // 上装 / 打底
+        { key: 'tank', label: '背心' },
+        { key: 'short_sleeve', label: '短袖' },
+        { key: 'long_sleeve', label: '长袖' },
+        { key: 'vest', label: '马甲' },
+        // 外套
+        { key: 'jacket', label: '外套' },
         { key: 'coat', label: '大衣' },
-        { key: 'jacket', label: '夹克' },
-        { key: 'blazer', label: '西装/马甲' },
-        { key: 'shirt', label: '衬衫' },
-        { key: 'tshirt', label: 'T恤/打底' },
-        { key: 'sweater', label: '毛衣/卫衣' },
-        { key: 'cardigan', label: '开衫' },
-        { key: 'pants', label: '长裤' },
+        // 裤装 / 下装
+        { key: 'underwear', label: '内裤' },
+        { key: 'long_johns', label: '秋裤' },
         { key: 'shorts', label: '短裤' },
-        { key: 'sneaker', label: '板鞋/运动' },
-        { key: 'boot', label: '靴子/皮鞋' },
+        { key: 'pants', label: '长裤' },
+        { key: 'culottes', label: '裙裤' },
+        // 鞋履
+        { key: 'slippers', label: '拖鞋' },
+        { key: 'sneaker', label: '运动鞋' },
+        { key: 'skate_shoe', label: '板鞋' },
+        { key: 'dress_shoe', label: '皮鞋' },
+        { key: 'boot', label: '靴子' },
+        // 包袋
         { key: 'backpack', label: '双肩包' },
-        { key: 'tote', label: '帆布袋' },
-        { key: 'accessory', label: '围巾/配饰' }
+        { key: 'tote', label: '帆布/托特' },
+        // 配饰
+        { key: 'socks', label: '袜子' },
+        { key: 'neckwear', label: '颈饰' },
+        { key: 'hat', label: '帽子' },
+        { key: 'glasses', label: '眼镜' },
+        { key: 'necklace', label: '项链' },
+        { key: 'wristband', label: '手环' },
+        { key: 'belt', label: '皮带' },
+        { key: 'waist_charm', label: '腰挂' }
       ];
+      const SILHOUETTE_MAP = Object.fromEntries(SILHOUETTES.map(s => [s.key, s]));
       const VALID_SILHOUETTE_KEYS = new Set(SILHOUETTES.map(s => s.key));
 
+      const CATEGORY_SILHOUETTES = {
+        '外套': ['jacket', 'coat', 'vest'],
+        '上装': ['tank', 'short_sleeve', 'long_sleeve', 'vest', 'jacket'],
+        '打底': ['tank', 'short_sleeve', 'long_sleeve', 'long_johns', 'underwear'],
+        '裤装': ['underwear', 'long_johns', 'shorts', 'pants', 'culottes'],
+        '鞋履': ['slippers', 'sneaker', 'skate_shoe', 'dress_shoe', 'boot'],
+        '包袋': ['backpack', 'tote'],
+        '配饰': ['socks', 'neckwear', 'hat', 'glasses', 'necklace', 'wristband', 'belt', 'waist_charm']
+      };
+
+      const TOP_FIT_SCALE = {
+        '紧身': 0.80,
+        '修身': 0.90,
+        '合身': 1.00,
+        '宽松': 1.13
+      };
+
       function resolveVisualHex(item) {
+        if (!item) return '#94938E';
+        if (item.visualHex && /^#[0-9a-f]{6}$/i.test(String(item.visualHex).trim())) {
+          return String(item.visualHex).trim();
+        }
+        // Fallback smart tone resolution for legacy items without explicit visualHex
         const sub = String(item.subColor || '').toLowerCase();
         const name = String(item.name || '').toLowerCase();
         const hay = `${sub} ${name}`;
         if (/藏青|藏蓝|深蓝/.test(hay)) return '#2A3B52';
         if (/靛蓝|66号|丹宁/.test(hay)) return '#3C597E';
         if (/雾蓝|雾霾蓝|灰蓝/.test(hay)) return '#768EA6';
-        if (/海蓝/.test(hay)) return '#3F6B94';
-        if (/紫灰|06/.test(hay)) return '#7B747E';
-        if (/岩兰|雾灰|米灰/.test(hay)) return '#92918A';
-        if (/青灰|07|冷灰/.test(hay)) return '#858B8C';
+        if (/海蓝/.test(hay)) return '#4E7299';
+        if (/紫灰|06/.test(hay)) return '#7C747E';
+        if (/岩兰|雾灰|米灰/.test(hay)) return '#94938E';
+        if (/青灰|07|冷灰/.test(hay)) return '#7B7E82';
         if (/浅灰|灰白|银灰/.test(hay)) return '#C6C5BF';
         if (/碳黑|炭黑|水洗黑|渐变灰/.test(hay)) return '#343432';
         if (/橄榄|57深橄榄|深军绿/.test(hay)) return '#526149';
         if (/军绿|浅军绿/.test(hay)) return '#6B7A5E';
         if (/森林绿|墨绿|青绿|55青绿/.test(hay)) return '#3E6555';
         if (/浅青|青色/.test(hay)) return '#799D94';
-        if (/燕麦|浅米|原色|米色|杏色/.test(hay)) return '#D3C3AB';
-        if (/小麦|麦色|卡其|驼色/.test(hay)) return '#B99870';
-        if (/深棕|深咖|棕色/.test(hay)) return '#6B4E3B';
+        if (/燕麦|浅米|原色|米色|杏色/.test(hay)) return '#D3C2A8';
+        if (/小麦|麦色|卡其|驼色|原木/.test(hay)) return '#B99870';
+        if (/深棕|深咖|棕色/.test(hay)) return '#644633';
         if (/蜜褐|焦糖|灰褐/.test(hay)) return '#8F6A50';
         if (/橙褐|27橙褐|陶土|砖红/.test(hay)) return '#BC6C46';
         if (/枣红|酒红|红黑/.test(hay)) return '#8A4240';
         if (/脏粉|梅子/.test(hay)) return '#AD7C83';
-        if (/米白|奶白|30浅米|白垩/.test(hay)) return '#F2EDE2';
-        return COLOR_MAP[item.color] || '#94938E';
+        if (/米白|奶白|30浅米|白垩/.test(hay)) return '#F3EFE6';
+        const migratedColor = migrateLegacyColor(item);
+        return COLOR_MAP[migratedColor] || '#94938E';
+      }
+
+      function inferAccessorySubtype(name) {
+        if (/袜/.test(name)) return 'socks';
+        if (/围巾|头巾|围脖|丝巾/.test(name)) return 'neckwear';
+        if (/帽|贝雷|冷帽/.test(name)) return 'hat';
+        if (/眼镜|墨镜/.test(name)) return 'glasses';
+        if (/项链|吊坠|锁骨链/.test(name)) return 'necklace';
+        if (/表|手环|手串|手链|watch/i.test(name)) return 'wristband';
+        if (/皮带|腰带/.test(name)) return 'belt';
+        if (/腰挂|挂饰|钥匙扣|裤链/.test(name)) return 'waist_charm';
+        return 'neckwear';
+      }
+
+      function inferShoeSubtype(name) {
+        if (/拖鞋|勃肯|溯溪|凉鞋/.test(name)) return 'slippers';
+        if (/板鞋|德训/.test(name)) return 'skate_shoe';
+        if (/皮鞋|德比|乐福|牛津鞋/.test(name)) return 'dress_shoe';
+        if (/靴|登山鞋|AF1/i.test(name)) return 'boot';
+        return 'sneaker';
       }
 
       function inferSilhouetteType(item) {
-        if (!item) return 'tshirt';
-        if (item.iconType === 'none') return 'none';
-        if (item.iconType && VALID_SILHOUETTE_KEYS.has(item.iconType)) return item.iconType;
-
+        if (!item) return 'long_sleeve';
         const name = String(item.name || '');
         const cat = String(item.category || '');
+        const rawIcon = item.iconType;
 
-        if (/羽绒|面包服|棉服/.test(name)) return 'puffer';
+        if (rawIcon === 'none') return 'none';
+        if (rawIcon && VALID_SILHOUETTE_KEYS.has(rawIcon)) {
+          if (rawIcon === 'sneaker' && /板鞋|德训|拖鞋|勃肯|溯溪/.test(name) && !item.v4IconLocked) {
+            return inferShoeSubtype(name);
+          }
+          if (rawIcon === 'boot' && /德比|皮鞋|乐福/.test(name) && !item.v4IconLocked) {
+            return inferShoeSubtype(name);
+          }
+          if (rawIcon === 'pants' && /打底裤|秋裤/.test(name) && !item.v4IconLocked) {
+            return 'long_johns';
+          }
+          return rawIcon;
+        }
+
+        // Map legacy v1-v3 iconType keys seamlessly to the 26 unified geometric silhouettes
+        if (rawIcon === 'puffer' || rawIcon === 'cardigan' || rawIcon === 'safari') return 'jacket';
+        if (rawIcon === 'blazer') return /马甲/.test(name) ? 'vest' : 'jacket';
+        if (rawIcon === 'jeans') return 'pants';
+        if (rawIcon === 'scarf' || rawIcon === 'gaiter') return 'neckwear';
+        if (rawIcon === 'watch' || rawIcon === 'bracelet') return 'wristband';
+        if (rawIcon === 'accessory') return inferAccessorySubtype(name);
+        if (rawIcon === 'sweater' && cat === '裤装') return /短裤/.test(name) ? 'shorts' : 'pants';
+        if (rawIcon === 'shirt' || rawIcon === 'tshirt' || rawIcon === 'sweater') {
+          if (/背心/.test(name)) return 'tank';
+          if (/短袖/.test(name)) return 'short_sleeve';
+          if (/开衫/.test(name)) return 'jacket';
+          return 'long_sleeve';
+        }
+
+        // Pure name + category inference (auto mode)
+        if (/背心/.test(name)) return 'tank';
+        if (/马甲/.test(name)) return 'vest';
         if (/大衣|风衣|派克/.test(name)) return 'coat';
-        if (/西服|西装|马甲/.test(name)) return 'blazer';
-        if (/猎装|夹克|机能外套|按扣外套|拉链外套/.test(name)) return 'jacket';
-        if (/开衫|睡衣/.test(name)) return 'cardigan';
-        if (/毛衣|针织|羊绒衫|羊毛衫|羊羔毛|卫衣|绒长袖/.test(name)) return 'sweater';
-        if (/衬衫/.test(name)) return 'shirt';
+        if (/羽绒|面包服|棉服|夹克|西服|西装|开衫|外套/.test(name)) return 'jacket';
+        if (/内裤/.test(name)) return 'underwear';
+        if (/打底裤|秋裤/.test(name)) return 'long_johns';
+        if (/裙裤/.test(name)) return 'culottes';
         if (/短裤/.test(name)) return 'shorts';
         if (/裤|黑牛|连体衣/.test(name)) return 'pants';
-        if (/登山鞋|皮鞋|德比|皮靴|短靴|靴|AF1|勃肯/.test(name)) return 'boot';
-        if (/鞋|板鞋|德训|跑鞋|网球鞋|溯溪/.test(name)) return 'sneaker';
+        if (/短袖/.test(name)) return 'short_sleeve';
+        if (/拖鞋|勃肯|溯溪|凉鞋|板鞋|德训|皮鞋|德比|乐福|靴|登山鞋|跑鞋|网球鞋|鞋|AF1/i.test(name)) {
+          return inferShoeSubtype(name);
+        }
         if (/双肩包/.test(name)) return 'backpack';
         if (/帆布袋|托特|单肩|手提/.test(name)) return 'tote';
-        if (/围巾|头巾|皮带|表|手环|手串|袜/.test(name)) return 'accessory';
+        if (/袜|围巾|头巾|围脖|帽|眼镜|墨镜|项链|表|手环|手串|皮带|腰带|腰挂|watch/i.test(name)) {
+          return inferAccessorySubtype(name);
+        }
 
         if (cat === '外套') return 'jacket';
-        if (cat === '上装') return 'tshirt';
-        if (cat === '打底') return 'tshirt';
+        if (cat === '上装') return 'long_sleeve';
+        if (cat === '打底') return 'long_sleeve';
         if (cat === '裤装') return 'pants';
         if (cat === '鞋履') return 'sneaker';
         if (cat === '包袋') return 'backpack';
-        if (cat === '配饰') return 'accessory';
-        return 'tshirt';
+        if (cat === '配饰') return inferAccessorySubtype(name);
+        return 'long_sleeve';
       }
 
-      function buildDemoSvgUri(kind, fillHex, strokeHex = '#3D3B36') {
-        const k = kind === 'jeans' ? 'pants' : (kind === 'safari' ? 'jacket' : kind);
-        const s = strokeHex;
+      function pickSvgStroke(fillHex, fallback = '#3D3B36') {
+        const m = /^#([0-9a-f]{6})$/i.exec(String(fillHex || '').trim());
+        if (!m) return fallback;
+        const n = parseInt(m[1], 16);
+        const r = (n >> 16) & 255;
+        const g = (n >> 8) & 255;
+        const b = n & 255;
+        const luma = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        return luma < 0.22 ? '#736F66' : fallback;
+      }
+
+      function buildDemoSvgUri(kind, fillHex, fit = '', strokeHex = null) {
+        const k = kind === 'jeans' ? 'pants'
+          : (kind === 'safari' || kind === 'puffer' || kind === 'cardigan' || kind === 'blazer' ? 'jacket'
+          : (kind === 'tshirt' || kind === 'shirt' || kind === 'sweater' ? 'long_sleeve'
+          : (kind === 'scarf' || kind === 'gaiter' || kind === 'accessory' ? 'neckwear'
+          : (kind === 'watch' || kind === 'bracelet' ? 'wristband' : kind))));
+        const s = strokeHex || pickSvgStroke(fillHex);
+        const nv = 'vector-effect="non-scaling-stroke"';
+        const sx = TOP_FIT_SCALE[fit] || 1.0;
+        const wrapTop = (inner) => sx === 1.0
+          ? inner
+          : `<g transform="translate(120,0) scale(${sx},1) translate(-120,0)">${inner}</g>`;
+
         let shape = '';
 
-        if (k === 'puffer') {
-          shape = `
-            <path d="M96 58 L144 58 L150 76 L194 98 L178 134 L158 126 L158 228 L82 228 L82 126 L62 134 L46 98 L90 76 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
-            <line x1="120" y1="58" x2="120" y2="228" stroke="${s}" stroke-width="2.2"/>
-            <path d="M84 114 H156 M84 152 H156 M84 190 H156" stroke="${s}" stroke-opacity="0.35" stroke-width="2"/>
-            <rect x="98" y="48" width="44" height="16" rx="4" fill="${fillHex}" stroke="${s}" stroke-width="2.8"/>
-          `;
-        } else if (k === 'coat') {
-          shape = `
-            <path d="M96 48 L120 68 L144 48 L192 80 L178 126 L160 118 L166 252 L74 252 L80 118 L62 126 L48 80 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M96 48 L106 88 L120 72 L134 88 L144 48" fill="none" stroke="${s}" stroke-width="2.4" stroke-linejoin="round"/>
-            <line x1="120" y1="72" x2="120" y2="252" stroke="${s}" stroke-opacity="0.55" stroke-width="2"/>
-            <rect x="86" y="168" width="22" height="28" rx="2" fill="none" stroke="${s}" stroke-opacity="0.45" stroke-width="2"/>
-            <rect x="132" y="168" width="22" height="28" rx="2" fill="none" stroke="${s}" stroke-opacity="0.45" stroke-width="2"/>
-          `;
+        // 1. Tops & Outerwear (parametric horizontal fit scaling with locked stroke thickness)
+        if (k === 'tank') {
+          shape = wrapTop(`
+            <path d="M88 58 H101 C103 94 137 94 139 58 H152 V98 C152 118 162 128 162 142 V234 H78 V142 C78 128 88 118 88 98 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round" ${nv}/>
+            <path d="M98 60 C102 98 138 98 142 60" fill="none" stroke="${s}" stroke-opacity="0.45" stroke-width="2" ${nv}/>
+          `);
+        } else if (k === 'short_sleeve') {
+          shape = wrapTop(`
+            <path d="M94 64 Q120 82 146 64 L190 92 L173 132 L155 122 L155 228 H85 V122 L67 132 L50 92 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round" ${nv}/>
+            <path d="M94 64 Q120 86 146 64" fill="none" stroke="${s}" stroke-width="2.2" ${nv}/>
+          `);
+        } else if (k === 'long_sleeve') {
+          shape = wrapTop(`
+            <path d="M95 62 Q120 79 145 62 L182 84 L199 208 L173 213 L156 124 V228 H84 V124 L67 213 L41 208 L58 84 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round" ${nv}/>
+            <path d="M95 62 Q120 83 145 62" fill="none" stroke="${s}" stroke-width="2.2" ${nv}/>
+            <line x1="84" y1="214" x2="156" y2="214" stroke="${s}" stroke-opacity="0.38" stroke-width="2" ${nv}/>
+          `);
+        } else if (k === 'vest') {
+          shape = wrapTop(`
+            <path d="M88 58 H104 L120 102 L136 58 H152 L162 84 C156 106 156 124 162 140 V232 H78 V140 C84 124 84 106 78 84 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round" ${nv}/>
+            <line x1="120" y1="102" x2="120" y2="232" stroke="${s}" stroke-width="2.2" ${nv}/>
+            <rect x="88" y="164" width="22" height="28" rx="3" fill="none" stroke="${s}" stroke-opacity="0.48" stroke-width="2" ${nv}/>
+            <rect x="130" y="164" width="22" height="28" rx="3" fill="none" stroke="${s}" stroke-opacity="0.48" stroke-width="2" ${nv}/>
+          `);
         } else if (k === 'jacket') {
+          shape = wrapTop(`
+            <path d="M95 58 L120 78 L145 58 L184 82 L200 208 L173 214 L157 124 V230 H83 V124 L67 214 L40 208 L56 82 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round" ${nv}/>
+            <path d="M95 58 L106 86 L120 78 L134 86 L145 58" fill="none" stroke="${s}" stroke-width="2.2" stroke-linejoin="round" ${nv}/>
+            <line x1="120" y1="78" x2="120" y2="230" stroke="${s}" stroke-width="2.2" ${nv}/>
+            <rect x="90" y="162" width="21" height="28" rx="2" fill="none" stroke="${s}" stroke-opacity="0.48" stroke-width="2" ${nv}/>
+            <rect x="129" y="162" width="21" height="28" rx="2" fill="none" stroke="${s}" stroke-opacity="0.48" stroke-width="2" ${nv}/>
+          `);
+        } else if (k === 'coat') {
+          shape = wrapTop(`
+            <path d="M95 46 L120 70 L145 46 L184 74 L200 198 L175 204 L159 116 L167 254 H73 L81 116 L65 204 L40 198 L56 74 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round" ${nv}/>
+            <path d="M95 46 L104 92 L120 74 L136 92 L145 46" fill="none" stroke="${s}" stroke-width="2.2" stroke-linejoin="round" ${nv}/>
+            <line x1="120" y1="74" x2="120" y2="254" stroke="${s}" stroke-opacity="0.55" stroke-width="2" ${nv}/>
+            <rect x="86" y="168" width="22" height="30" rx="2" fill="none" stroke="${s}" stroke-opacity="0.48" stroke-width="2" ${nv}/>
+            <rect x="132" y="168" width="22" height="30" rx="2" fill="none" stroke="${s}" stroke-opacity="0.48" stroke-width="2" ${nv}/>
+          `);
+
+        // 2. Bottoms (waist locked, leg & hem flare morphing parametrically with fit)
+        } else if (k === 'underwear') {
           shape = `
-            <path d="M96 60 L120 78 L144 60 L190 88 L176 130 L158 122 L158 230 L82 230 L82 122 L64 130 L50 88 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
-            <line x1="120" y1="78" x2="120" y2="230" stroke="${s}" stroke-width="2"/>
-            <rect x="90" y="106" width="22" height="24" rx="2" fill="none" stroke="${s}" stroke-opacity="0.5" stroke-width="2"/>
-            <rect x="128" y="106" width="22" height="24" rx="2" fill="none" stroke="${s}" stroke-opacity="0.5" stroke-width="2"/>
-            <rect x="88" y="160" width="24" height="32" rx="2" fill="none" stroke="${s}" stroke-opacity="0.5" stroke-width="2"/>
-            <rect x="128" y="160" width="24" height="32" rx="2" fill="none" stroke="${s}" stroke-opacity="0.5" stroke-width="2"/>
+            <path d="M68 96 H172 L176 190 H134 L120 162 L106 190 H64 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+            <rect x="68" y="96" width="104" height="18" fill="${fillHex}" stroke="${s}" stroke-width="2.4"/>
+            <path d="M108 114 V142 Q120 156 132 142 V114" fill="none" stroke="${s}" stroke-opacity="0.42" stroke-width="2"/>
           `;
-        } else if (k === 'blazer') {
+        } else if (k === 'long_johns') {
+          const cuffOut = fit === '宽松' ? 156 : (fit === '紧身' ? 142 : 148);
+          const cuffOutL = 240 - cuffOut;
           shape = `
-            <path d="M98 56 L120 96 L142 56 L186 84 L174 128 L156 120 L156 232 L84 232 L84 120 L66 128 L54 84 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M98 56 L92 100 L120 124 L148 100 L142 56" fill="none" stroke="${s}" stroke-width="2.2" stroke-linejoin="round"/>
-            <line x1="120" y1="124" x2="120" y2="232" stroke="${s}" stroke-opacity="0.55" stroke-width="2"/>
-            <circle cx="120" cy="154" r="3" fill="${s}"/>
-            <circle cx="120" cy="180" r="3" fill="${s}"/>
-          `;
-        } else if (k === 'shirt') {
-          shape = `
-            <path d="M96 58 L120 76 L144 58 L188 86 L174 128 L156 120 L156 228 Q120 238 84 228 L84 120 L66 128 L52 86 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M96 58 L106 84 L120 76 L134 84 L144 58" fill="none" stroke="${s}" stroke-width="2.3" stroke-linejoin="round"/>
-            <line x1="120" y1="76" x2="120" y2="232" stroke="${s}" stroke-opacity="0.45" stroke-width="2"/>
-            <rect x="129" y="108" width="19" height="22" rx="2" fill="none" stroke="${s}" stroke-opacity="0.45" stroke-width="2"/>
-          `;
-        } else if (k === 'tshirt') {
-          shape = `
-            <path d="M94 64 Q120 82 146 64 L188 90 L172 130 L154 120 L154 228 L86 228 L86 120 L68 130 L52 90 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M94 64 Q120 86 146 64" fill="none" stroke="${s}" stroke-width="2.4"/>
-          `;
-        } else if (k === 'sweater') {
-          shape = `
-            <path d="M95 62 Q120 80 145 62 L192 92 L176 134 L156 122 L156 226 L84 226 L84 122 L64 134 L48 92 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
-            <rect x="96" y="54" width="48" height="14" rx="5" fill="${fillHex}" stroke="${s}" stroke-width="2.6"/>
-            <line x1="84" y1="210" x2="156" y2="210" stroke="${s}" stroke-opacity="0.4" stroke-width="2.4"/>
-          `;
-        } else if (k === 'cardigan') {
-          shape = `
-            <path d="M96 60 L120 112 L144 60 L192 90 L176 132 L156 122 L156 228 L84 228 L84 122 L64 132 L48 90 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
-            <line x1="120" y1="112" x2="120" y2="228" stroke="${s}" stroke-width="2.2"/>
-            <circle cx="120" cy="142" r="2.8" fill="${s}"/>
-            <circle cx="120" cy="170" r="2.8" fill="${s}"/>
-            <circle cx="120" cy="198" r="2.8" fill="${s}"/>
-          `;
-        } else if (k === 'pants') {
-          shape = `
-            <path d="M80 56 H160 L166 238 H130 L120 128 L110 238 H74 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
-            <line x1="80" y1="74" x2="160" y2="74" stroke="${s}" stroke-width="2.2"/>
-            <line x1="120" y1="74" x2="120" y2="112" stroke="${s}" stroke-width="2.2"/>
-            <path d="M83 84 Q96 96 102 74 M157 84 Q144 96 138 74" fill="none" stroke="${s}" stroke-opacity="0.45" stroke-width="2"/>
+            <path d="M84 58 H156 L${cuffOut} 238 H130 L120 124 L110 238 H${cuffOutL} Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+            <rect x="84" y="58" width="72" height="15" fill="${fillHex}" stroke="${s}" stroke-width="2.2"/>
+            <line x1="${cuffOutL + 1}" y1="226" x2="111" y2="226" stroke="${s}" stroke-opacity="0.5" stroke-width="2"/>
+            <line x1="129" y1="226" x2="${cuffOut - 1}" y2="226" stroke="${s}" stroke-opacity="0.5" stroke-width="2"/>
           `;
         } else if (k === 'shorts') {
+          const hemR = fit === '宽松' ? 186 : (fit === '紧身' ? 162 : (fit === '修身' ? 168 : 176));
+          const hemL = 240 - hemR;
           shape = `
-            <path d="M74 82 H166 L176 202 H132 L120 154 L108 202 H64 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
-            <line x1="74" y1="100" x2="166" y2="100" stroke="${s}" stroke-width="2.2"/>
-            <line x1="120" y1="100" x2="120" y2="140" stroke="${s}" stroke-width="2.2"/>
+            <path d="M78 82 H162 L${hemR} 202 H132 L120 152 L108 202 H${hemL} Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+            <line x1="78" y1="100" x2="162" y2="100" stroke="${s}" stroke-width="2.2"/>
+            <line x1="120" y1="100" x2="120" y2="138" stroke="${s}" stroke-width="2.2"/>
+          `;
+        } else if (k === 'pants') {
+          const hemMap = { '紧身': [149, 126], '修身': [156, 128], '合身': [165, 130], '宽松': [180, 128] };
+          const [hemR, inR] = hemMap[fit] || hemMap['合身'];
+          const hemL = 240 - hemR;
+          const inL = 240 - inR;
+          shape = `
+            <path d="M82 56 H158 L${hemR} 238 H${inR} L120 128 L${inL} 238 H${hemL} Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+            <line x1="82" y1="74" x2="158" y2="74" stroke="${s}" stroke-width="2.2"/>
+            <line x1="120" y1="74" x2="120" y2="112" stroke="${s}" stroke-width="2.2"/>
+            <path d="M85 84 Q96 96 102 74 M155 84 Q144 96 138 74" fill="none" stroke="${s}" stroke-opacity="0.45" stroke-width="2"/>
+          `;
+        } else if (k === 'culottes') {
+          const flareR = fit === '宽松' ? 196 : (fit === '修身' ? 176 : 186);
+          const flareL = 240 - flareR;
+          shape = `
+            <path d="M82 62 H158 L${flareR} 226 H128 L120 140 L112 226 H${flareL} Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+            <line x1="82" y1="79" x2="158" y2="79" stroke="${s}" stroke-width="2.2"/>
+            <path d="M104 79 L96 138 M136 79 L144 138" fill="none" stroke="${s}" stroke-opacity="0.38" stroke-width="2"/>
+          `;
+
+        // 3. Footwear (5 distinct profiles)
+        } else if (k === 'slippers') {
+          shape = `
+            <path d="M46 178 C46 154 78 134 114 134 H158 C176 134 196 150 198 176 H46 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M42 178 H198 C200 192 190 198 174 198 H56 C44 198 40 190 42 178 Z" fill="#D5C6AE" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+            <rect x="92" y="144" width="22" height="14" rx="3" fill="#C9C3B8" stroke="${s}" stroke-width="2.2"/>
           `;
         } else if (k === 'sneaker') {
           shape = `
-            <path d="M44 176 L58 118 L92 126 Q116 144 152 146 L190 156 Q200 162 198 178 L194 190 H46 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
-            <rect x="44" y="182" width="154" height="16" rx="6" fill="#E3DDD2" stroke="${s}" stroke-width="2.8"/>
-            <path d="M104 134 L118 144 M116 140 L130 148 M128 144 L142 150" stroke="${s}" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M44 172 L58 116 L84 128 Q106 118 124 134 L164 144 Q194 150 198 170 L194 182 H44 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M42 178 Q120 186 198 172 L195 194 Q120 202 44 194 Z" fill="#E6E1D8" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M112 134 L126 144 M126 138 L140 148 M140 142 L152 150" stroke="${s}" stroke-width="2.2" stroke-linecap="round"/>
+          `;
+        } else if (k === 'skate_shoe') {
+          shape = `
+            <path d="M44 176 L58 124 L94 130 Q118 146 152 148 L190 158 Q198 164 196 180 H44 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+            <rect x="44" y="180" width="152" height="17" rx="5" fill="#E3DDD2" stroke="${s}" stroke-width="2.8"/>
+            <path d="M104 136 L118 146 M118 142 L132 150 M132 146 L146 152" stroke="${s}" stroke-width="2.2" stroke-linecap="round"/>
+          `;
+        } else if (k === 'dress_shoe') {
+          shape = `
+            <path d="M44 178 L54 126 Q74 142 96 126 L138 148 Q166 152 194 162 Q202 168 196 182 H44 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M44 182 H196 V192 H116 L106 188 H94 V196 H44 Z" fill="#32302D" stroke="${s}" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M98 134 L112 142 M110 140 L124 148" stroke="${s}" stroke-opacity="0.65" stroke-width="2.2" stroke-linecap="round"/>
           `;
         } else if (k === 'boot') {
           shape = `
             <path d="M62 84 H114 L120 148 Q144 156 178 164 Q194 170 192 190 H58 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
             <path d="M56 190 H194 V206 H128 L114 202 H56 Z" fill="#3B3935" stroke="${s}" stroke-width="2.6" stroke-linejoin="round"/>
-            <path d="M106 106 H116 M108 122 H118 M110 138 H120" stroke="${s}" stroke-opacity="0.55" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M106 106 H116 M108 122 H118 M110 138 H120" stroke="${s}" stroke-opacity="0.58" stroke-width="2.2" stroke-linecap="round"/>
           `;
+
+        // 4. Bags (2 profiles)
         } else if (k === 'backpack') {
           shape = `
             <path d="M98 76 Q120 50 142 76" fill="none" stroke="${s}" stroke-width="3" stroke-linecap="round"/>
@@ -3665,10 +4007,68 @@
           shape = `
             <path d="M92 106 V68 Q120 48 148 68 V106" fill="none" stroke="${s}" stroke-width="3" stroke-linecap="round"/>
             <path d="M66 106 H174 L166 232 H74 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
-            <line x1="72" y1="126" x2="168" y2="126" stroke="${s}" stroke-opacity="0.35" stroke-width="2"/>
+            <line x1="72" y1="126" x2="168" y2="126" stroke="${s}" stroke-opacity="0.38" stroke-width="2"/>
+          `;
+
+        // 5. Accessories (8 profiles)
+        } else if (k === 'socks') {
+          shape = `
+            <path d="M84 58 H134 V152 C134 163 140 170 150 176 L176 193 C192 204 189 230 170 239 C159 244 146 242 134 236 L98 219 C86 213 84 201 84 186 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+            <line x1="84" y1="76" x2="134" y2="76" stroke="${s}" stroke-opacity="0.48" stroke-width="2.2"/>
+            <line x1="84" y1="88" x2="134" y2="88" stroke="${s}" stroke-opacity="0.48" stroke-width="2.2"/>
+            <path d="M84 182 Q107 185 110 223" fill="none" stroke="${s}" stroke-opacity="0.45" stroke-width="2"/>
+            <path d="M158 181 Q148 208 159 240" fill="none" stroke="${s}" stroke-opacity="0.45" stroke-width="2"/>
+          `;
+        } else if (k === 'hat') {
+          shape = `
+            <path d="M62 174 C62 104 86 78 120 78 C154 78 178 104 178 174 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+            <rect x="54" y="168" width="132" height="44" rx="14" fill="${fillHex}" stroke="${s}" stroke-width="2.8"/>
+            <path d="M84 170 V210 M108 170 V210 M132 170 V210 M156 170 V210" stroke="${s}" stroke-opacity="0.42" stroke-width="2"/>
+          `;
+        } else if (k === 'glasses') {
+          shape = `
+            <path d="M44 134 L98 134 C104 134 106 142 106 152 C106 172 90 184 72 184 C52 184 40 170 40 150 C40 140 42 134 44 134 Z" fill="${fillHex}" fill-opacity="0.22" stroke="${s}" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M196 134 L142 134 C136 134 134 142 134 152 C134 172 150 184 168 184 C188 184 200 170 200 150 C200 140 198 134 196 134 Z" fill="${fillHex}" fill-opacity="0.22" stroke="${s}" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M106 146 Q120 138 134 146" fill="none" stroke="${s}" stroke-width="3" stroke-linecap="round"/>
+            <line x1="32" y1="142" x2="42" y2="142" stroke="${s}" stroke-width="3" stroke-linecap="round"/>
+            <line x1="198" y1="142" x2="208" y2="142" stroke="${s}" stroke-width="3" stroke-linecap="round"/>
+          `;
+        } else if (k === 'necklace') {
+          shape = `
+            <path d="M74 72 C74 160 100 188 120 192 C140 188 166 160 166 72" fill="none" stroke="${s}" stroke-width="2.8" stroke-linecap="round"/>
+            <circle cx="120" cy="192" r="5" fill="${fillHex}" stroke="${s}" stroke-width="2.2"/>
+            <path d="M120 198 L136 220 L120 242 L104 220 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+          `;
+        } else if (k === 'wristband') {
+          shape = `
+            <circle cx="120" cy="150" r="56" fill="none" stroke="${s}" stroke-width="18" stroke-opacity="0.16"/>
+            <circle cx="120" cy="150" r="56" fill="none" stroke="${fillHex}" stroke-width="14"/>
+            <circle cx="120" cy="150" r="63" fill="none" stroke="${s}" stroke-width="2.6"/>
+            <circle cx="120" cy="150" r="49" fill="none" stroke="${s}" stroke-width="2.6"/>
+            <rect x="103" y="80" width="34" height="22" rx="7" fill="${fillHex}" stroke="${s}" stroke-width="2.6"/>
+            <line x1="112" y1="91" x2="128" y2="91" stroke="${s}" stroke-opacity="0.6" stroke-width="2.2" stroke-linecap="round"/>
+          `;
+        } else if (k === 'belt') {
+          shape = `
+            <path d="M68 134 C68 92 172 92 172 134 V146 C172 114 68 114 68 146 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M84 142 H182 L198 160 L182 178 H84 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+            <rect x="96" y="138" width="14" height="44" rx="4" fill="${fillHex}" stroke="${s}" stroke-width="2.4"/>
+            <path d="M84 138 H64 C48 138 48 182 64 182 H84 V170 H66 C60 170 60 150 66 150 H84 Z" fill="#C9C3B8" stroke="${s}" stroke-width="2.6" stroke-linejoin="round"/>
+            <line x1="60" y1="160" x2="86" y2="160" stroke="${s}" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="144" cy="160" r="2.6" fill="${s}" opacity="0.72"/>
+            <circle cx="158" cy="160" r="2.6" fill="${s}" opacity="0.72"/>
+            <circle cx="172" cy="160" r="2.6" fill="${s}" opacity="0.72"/>
+          `;
+        } else if (k === 'waist_charm') {
+          shape = `
+            <rect x="98" y="64" width="44" height="62" rx="22" fill="none" stroke="${s}" stroke-width="3.2"/>
+            <line x1="138" y1="84" x2="138" y2="108" stroke="${s}" stroke-width="4.2" stroke-linecap="round"/>
+            <circle cx="120" cy="136" r="10" fill="none" stroke="${s}" stroke-width="2.6"/>
+            <path d="M104 148 H136 L142 224 C142 234 98 234 98 224 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+            <circle cx="120" cy="168" r="3.2" fill="${s}" opacity="0.65"/>
           `;
         } else {
-          // accessory: minimalist folded scarf / ribbon
+          // neckwear (scarf / neck gaiter)
           shape = `
             <rect x="74" y="72" width="92" height="54" rx="16" fill="${fillHex}" stroke="${s}" stroke-width="2.8"/>
             <path d="M84 124 V224 H116 V124" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
@@ -3685,7 +4085,8 @@
         if (item.image) return { src: item.image, isSvg: false };
         const sil = inferSilhouetteType(item);
         if (sil === 'none') return { src: '', isSvg: false };
-        return { src: buildDemoSvgUri(sil, resolveVisualHex(item)), isSvg: true };
+        const fit = FIT_CATEGORIES.has(item.category) ? inferFitFromItem(item) : '';
+        return { src: buildDemoSvgUri(sil, resolveVisualHex(item), fit), isSvg: true };
       }
 
       function renderNoPhotoCard(item, compact = false) {
@@ -3697,19 +4098,20 @@
           return `<img class="item-photo svg-art" src="${visual.src}" alt="${escapeHtml(item.name || '')}" loading="lazy" />`;
         }
         const hex = resolveVisualHex(item);
+        const dotAttrs = getColorDotAttrs(item.color, item.visualHex || '');
         const mainText = item.subColor || item.color || '未标注色';
         const subText = item.subColor ? `${item.color} · ${item.category || ''}` : (item.category || '');
         if (compact) {
           return `
             <div class="picker-tile-swatch">
-              <span class="color-dot" style="width:22px;height:22px;background:${hex};"></span>
+              <span class="${dotAttrs.cls}" style="width:22px;height:22px;${dotAttrs.style}"></span>
               <span style="max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(mainText)}</span>
             </div>
           `;
         }
         return `
           <div class="no-photo-card">
-            <span class="no-photo-swatch" style="background:${hex};"></span>
+            <span class="no-photo-swatch ${dotAttrs.cls.includes('multicolor') ? 'multicolor' : ''}" style="${dotAttrs.style || `background:${hex};`}"></span>
             <div class="no-photo-color-label">${escapeHtml(mainText)}</div>
             <div class="no-photo-sub-label">${escapeHtml(subText)}</div>
           </div>
@@ -3895,13 +4297,17 @@
         formDraft: {
           image: '',
           color: '黑色',
+          visualHex: '#232322',
+          fit: '',
           seasons: ['春', '秋'],
           location: 'local',
-          iconType: 'auto'
+          iconType: 'auto',
+          showAllSil: false
         },
         wishDraft: {
           image: '',
-          color: '大地色',
+          color: '米/卡其',
+          visualHex: '#D3C2A8',
           seasons: ['秋', '冬']
         },
         outfitDraft: {
@@ -4054,8 +4460,11 @@
             id: 'demo_item_5',
             name: '原色纯亚麻猎装夹克',
             category: '外套',
-            color: '大地色',
+            color: '米/卡其',
+            visualHex: '#CBB99B',
             subColor: '原色燕麦',
+            fit: '宽松',
+            iconType: 'jacket',
             material: '100% 法国亚麻',
             seasons: ['春', '秋'],
             size: 'M',
@@ -4065,7 +4474,7 @@
             lastWornDate: daysAgoDateStr(74),
             wearHistory: [daysAgoDateStr(74), daysAgoDateStr(92)],
             notes: '春秋过渡季外搭，入冬后已闲置超过两个月。',
-            image: buildDemoSvgUri('safari', '#B69B7D'),
+            image: '',
             isDemo: true,
             createdAt: now - 2000,
             updatedAt: now - 2000
@@ -4112,7 +4521,8 @@
             id: 'demo_wish_1',
             name: '双面呢中长款大衣',
             category: '外套',
-            color: '大地色',
+            color: '棕/咖',
+            visualHex: '#B08968',
             subColor: '暖驼色',
             material: '100% 澳洲美丽诺羊毛',
             seasons: ['秋', '冬'],
@@ -4180,9 +4590,9 @@
               gdrive: { ...state.syncConfig.gdrive, ...(savedSync.gdrive || {}) }
             };
           }
-          state.items = (await db.getAll('items')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          state.items = (await db.getAll('items')).map(normalizeItemRecord).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
           state.outfits = (await db.getAll('outfits')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-          state.wishlist = (await db.getAll('wishlist')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          state.wishlist = (await db.getAll('wishlist')).map(normalizeWishRecord).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         } catch (err) {
           console.error(err);
           showToast('本地数据库初始化异常，请检查浏览器存储权限');
@@ -4474,15 +4884,20 @@
           <button class="chip ${state.filters.category === c ? 'active' : ''}" data-cat="${escapeHtml(c)}" type="button">${escapeHtml(c)}</button>
         `).join('');
 
-        // Main color families only — subColor is intentionally excluded from filter list
+        // Dynamic Color Filter: only display color families present in current wardrobe
+        const ownedColors = new Set(state.items.map(i => i.color));
         const colorRow = document.getElementById('colorFilterRow');
         const allChip = `<button class="chip ${state.filters.color === '全部' ? 'active' : ''}" data-color="全部" type="button">全部色系</button>`;
-        const colorChips = COLORS.map(c => `
-          <button class="chip ${state.filters.color === c.name ? 'active' : ''}" data-color="${escapeHtml(c.name)}" type="button">
-            <span class="color-dot" style="background:${c.hex};"></span>
-            ${escapeHtml(c.name)}
-          </button>
-        `).join('');
+        const visibleColors = COLORS.filter(c => ownedColors.has(c.name) || state.filters.color === c.name);
+        const colorChips = visibleColors.map(c => {
+          const dot = getColorDotAttrs(c.name);
+          return `
+            <button class="chip ${state.filters.color === c.name ? 'active' : ''}" data-color="${escapeHtml(c.name)}" type="button">
+              <span class="${dot.cls}" style="${dot.style}"></span>
+              ${escapeHtml(c.name)}
+            </button>
+          `;
+        }).join('');
         colorRow.innerHTML = allChip + colorChips;
 
         const seasonRow = document.getElementById('seasonFilterRow');
@@ -4504,7 +4919,7 @@
             if (!sArr.includes(state.filters.season)) return false;
           }
           if (q) {
-            const hay = `${item.name} ${item.subColor || ''} ${item.material || ''} ${item.size || ''} ${item.notes || ''} ${item.category} ${item.color} ${(item.seasons || []).join('')}`.toLowerCase();
+            const hay = `${item.name} ${item.fit || ''} ${item.subColor || ''} ${item.material || ''} ${item.size || ''} ${item.notes || ''} ${item.category} ${item.color} ${(item.seasons || []).join('')}`.toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
@@ -4583,10 +4998,13 @@
           const idle = getIdleInfo(item, state.config);
           const isRemote = getItemLocation(item) === 'remote';
           const colorHex = resolveVisualHex(item);
+          const dotAttrs = getColorDotAttrs(item.color, item.color === '多色/印花' && !item.visualHex ? '' : colorHex);
           const isUnworn = !hasPrice(item) || (Number(item.wearCount) || 0) === 0;
           const seasonStr = formatSeasonsCompact(item.seasons);
           const colorTagText = item.subColor ? `${item.category} · ${item.subColor}` : item.category;
           const isSelected = state.batchMode && state.batchSelectedIds.has(item.id);
+          const fitStr = FIT_CATEGORIES.has(item.category) ? (item.fit || '') : '';
+          const sizeFitBadge = [item.size, fitStr].filter(Boolean).join(' · ');
 
           return `
             <article class="item-card ${state.batchMode ? 'batch-selectable' : ''} ${isSelected ? 'batch-selected' : ''}" data-open-detail="${escapeHtml(item.id)}">
@@ -4595,7 +5013,7 @@
                   ? `<img class="item-photo" src="${item.image}" alt="${escapeHtml(item.name)}" loading="lazy" />`
                   : renderNoPhotoCard(item)
                 }
-                ${item.size ? `<span class="badge-size">${escapeHtml(item.size)}</span>` : ''}
+                ${sizeFitBadge ? `<span class="badge-size">${escapeHtml(sizeFitBadge)}</span>` : ''}
                 ${state.batchMode
                   ? `<span class="batch-check-overlay"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>`
                   : (idle.isIdle ? `<span class="badge-idle-dot">吃灰</span>` : (isRemote ? `<span class="badge-remote">异地</span>` : ''))
@@ -4607,7 +5025,7 @@
                 <div class="item-name">${escapeHtml(item.name)}</div>
                 <div class="item-meta-line">
                   <span class="item-cat-tag">
-                    <span class="color-dot" style="background:${colorHex};"></span>
+                    <span class="${dotAttrs.cls}" style="${dotAttrs.style}"></span>
                     <span>${escapeHtml(colorTagText)}</span>
                   </span>
                   <span class="tabular" style="flex-shrink:0; ${!hasPrice(item) ? 'color:var(--accent-earth);' : ''}">${formatPriceDisplay(item)}</span>
@@ -4865,7 +5283,8 @@
 
         container.innerHTML = list.map(wish => {
           const info = getWishCoolingInfo(wish);
-          const hex = COLOR_MAP[wish.color] || '#94938E';
+          const hex = resolveVisualHex(wish);
+          const wDot = getColorDotAttrs(wish.color, wish.color === '多色/印花' && !wish.visualHex ? '' : hex);
           const seasonStr = formatSeasonsCompact(wish.seasons);
           let statusBadge = '';
           if (wish.status === 'cooling') {
@@ -4884,7 +5303,7 @@
                 <div class="wish-thumb-box">
                   ${wish.image
                     ? `<img src="${wish.image}" alt="${escapeHtml(wish.name)}" loading="lazy" />`
-                    : `<span class="color-dot" style="width:24px;height:24px;background:${hex};margin-bottom:4px;"></span><span style="font-size:10px;color:var(--ink-secondary);padding:0 4px;">${escapeHtml(wish.subColor || wish.color)}</span>`
+                    : `<span class="${wDot.cls}" style="width:24px;height:24px;${wDot.style}margin-bottom:4px;"></span><span style="font-size:10px;color:var(--ink-secondary);padding:0 4px;">${escapeHtml(wish.subColor || wish.color)}</span>`
                   }
                 </div>
                 <div class="wish-info">
@@ -4895,7 +5314,7 @@
                   <div class="rank-meta" style="margin-top:4px;">
                     <span>${escapeHtml(wish.category)}</span>
                     <span>·</span>
-                    <span style="display:inline-flex;align-items:center;gap:4px;"><span class="color-dot" style="background:${hex};"></span>${escapeHtml(formatColorFull(wish))}</span>
+                    <span style="display:inline-flex;align-items:center;gap:4px;"><span class="${wDot.cls}" style="${wDot.style}"></span>${escapeHtml(formatColorFull(wish))}</span>
                     ${seasonStr ? `<span>· ${escapeHtml(seasonStr)}</span>` : ''}
                   </div>
                   ${wish.material ? `<div class="item-material-line" style="margin-top:2px;">材质：${escapeHtml(wish.material)}</div>` : ''}
@@ -5068,13 +5487,15 @@
           });
           const spend = matched.reduce((s, i) => s + (Number(i.price) || 0), 0);
           return { key, label: mode === 'season' ? `${key}季可穿` : key, count: matched.length, spend };
-        }).sort((a, b) => b.spend - a.spend || b.count - a.count);
+        }).filter(g => mode !== 'color' || g.count > 0)
+          .sort((a, b) => b.spend - a.spend || b.count - a.count);
 
         const maxSpend = Math.max(...groups.map(g => g.spend), 1);
         distContainer.innerHTML = groups.map(g => {
           const share = totalSpend > 0 ? Math.round((g.spend / totalSpend) * 100) : 0;
           const barW = g.spend > 0 ? Math.max(4, Math.round((g.spend / maxSpend) * 100)) : 0;
-          const dot = mode === 'color' ? `<span class="color-dot" style="background:${COLOR_MAP[g.key] || '#94938E'};"></span>` : '';
+          const dAttr = mode === 'color' ? getColorDotAttrs(g.key) : null;
+          const dot = dAttr ? `<span class="${dAttr.cls}" style="${dAttr.style}"></span>` : '';
           const barColor = mode === 'color' && g.spend > 0
             ? (COLOR_MAP[g.key] === '#FAF9F5' ? '#BDB8AE' : COLOR_MAP[g.key])
             : '';
@@ -5153,7 +5574,7 @@
           : '- 暂无冷静期愿望单品';
 
         const allTable = state.items.map(i =>
-          `| ${i.name}${getItemLocation(i) === 'remote' ? '（异地）' : ''} | ${i.category} | ${formatColorFull(i)} | ${i.material || '-'} | ${formatSeasonsCompact(i.seasons) || '-'} | ${i.size || '-'} | ${formatPriceDisplay(i)} | ${i.wearCount || 0} | ${formatCpwLabel(i)} |`
+          `| ${i.name}${getItemLocation(i) === 'remote' ? '（异地）' : ''} | ${i.category} | ${FIT_CATEGORIES.has(i.category) ? (i.fit || '-') : '-'} | ${formatColorFull(i)} | ${i.material || '-'} | ${formatSeasonsCompact(i.seasons) || '-'} | ${i.size || '-'} | ${formatPriceDisplay(i)} | ${i.wearCount || 0} | ${formatCpwLabel(i)} |`
         ).join('\n');
 
         return `# 衣橱长期主义复盘清单（${today}）
@@ -5176,9 +5597,9 @@ ${dustBlock}
 ${wishBlock}
 
 ## 5. 全量单品台账
-| 名称 | 品类 | 颜色(含细分色) | 材质 | 季节 | 尺码 | 购入价 | 次数 | CPW |
-| :--- | :--- | :--- | :--- | :--- | :--- | ---: | ---: | ---: |
-${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
+| 名称 | 品类 | 版型 | 颜色 | 材质 | 季节 | 尺码 | 购入价 | 次数 | CPW |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | ---: | ---: | ---: |
+${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
 
 > 请基于以上数据，帮我分析：1) 哪些品类、季节或色系存在重复购入或明显缺口；2) 吃灰榜里的单品如何与现有高频单品重新搭配盘活；3) 冷静期愿望单中的单品哪些值得买、哪些建议拔草。`;
       }
@@ -5231,52 +5652,100 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
         document.getElementById('wishCategoryInput').innerHTML = optionsHtml;
       }
 
-      function renderSubColorPresets(containerId, colorName, currentVal) {
-        const presets = SUBCOLOR_PRESETS[colorName] || [];
+      function renderShadeRow(containerId, colorName, currentHex, inputId) {
         const el = document.getElementById(containerId);
-        el.innerHTML = presets.map(p => `
-          <button type="button" class="subcolor-chip ${currentVal === p ? 'active' : ''}" data-preset-subcolor="${escapeHtml(p)}">${escapeHtml(p)}</button>
+        if (!el) return;
+        const cObj = COLOR_OBJ_MAP[colorName] || COLORS[0];
+        const shades = cObj.shades || [cObj.hex];
+        const normCur = String(currentHex || cObj.hex).toLowerCase();
+        const isCustom = !shades.some(sh => sh.toLowerCase() === normCur);
+
+        const shadeBtns = shades.map(sh => `
+          <button type="button" class="shade-dot ${sh.toLowerCase() === normCur ? 'selected' : ''}" data-pick-shade="${sh}" style="background:${sh};" aria-label="选择颜色 ${sh}"></button>
+        `).join('');
+
+        const customBtn = `
+          <label class="custom-color-trigger ${isCustom ? 'selected' : ''}" title="唤起系统色盘自由微调">
+            <span class="custom-color-inner" style="${isCustom ? `background:${normCur}; color:transparent;` : ''}">+</span>
+            <input id="${inputId}" type="color" value="${/^#[0-9a-f]{6}$/i.test(normCur) ? normCur : cObj.hex}" />
+          </label>
+        `;
+        el.innerHTML = shadeBtns + customBtn;
+      }
+
+      function renderFormFitPicker() {
+        const cat = document.getElementById('itemCategoryInput').value;
+        const group = document.getElementById('formFitGroup');
+        const picker = document.getElementById('formFitPicker');
+        if (!group || !picker) return;
+        const show = FIT_CATEGORIES.has(cat);
+        group.style.display = show ? 'block' : 'none';
+        if (!show) return;
+        picker.innerHTML = FITS.map(f => `
+          <button type="button" class="season-option ${state.formDraft.fit === f ? 'selected' : ''}" data-pick-fit="${f}">${f}</button>
         `).join('');
       }
 
       function renderFormColorPicker() {
         const container = document.getElementById('formColorPicker');
-        container.innerHTML = COLORS.map(c => `
-          <button type="button" class="color-option ${state.formDraft.color === c.name ? 'selected' : ''}" data-pick-color="${c.name}">
-            <span class="color-dot" style="background:${c.hex};"></span>
-            ${c.name}
-          </button>
-        `).join('');
-        const subVal = document.getElementById('itemSubColorInput').value.trim();
-        renderSubColorPresets('itemSubColorPresets', state.formDraft.color, subVal);
+        container.innerHTML = COLORS.map(c => {
+          const dot = getColorDotAttrs(c.name);
+          return `
+            <button type="button" class="color-option ${state.formDraft.color === c.name ? 'selected' : ''}" data-pick-color="${c.name}">
+              <span class="${dot.cls}" style="${dot.style}"></span>
+              ${c.name}
+            </button>
+          `;
+        }).join('');
+        renderShadeRow('formShadeRow', state.formDraft.color, state.formDraft.visualHex, 'itemCustomHexInput');
+        const badge = document.getElementById('itemVisualHexBadge');
+        if (badge) badge.textContent = (state.formDraft.visualHex || '').toUpperCase();
         renderFormSilhouettePicker();
       }
 
       function renderFormSilhouettePicker() {
         const el = document.getElementById('formSilhouettePicker');
         if (!el) return;
+        const cat = document.getElementById('itemCategoryInput').value;
+        const fit = FIT_CATEGORIES.has(cat) ? (state.formDraft.fit || '') : '';
         const previewItem = {
           name: document.getElementById('itemNameInput').value.trim(),
-          category: document.getElementById('itemCategoryInput').value,
+          category: cat,
           color: state.formDraft.color,
-          subColor: document.getElementById('itemSubColorInput').value.trim()
+          visualHex: state.formDraft.visualHex,
+          fit
         };
         const hex = resolveVisualHex(previewItem);
         const autoType = inferSilhouetteType({ ...previewItem, iconType: 'auto' });
         const cur = state.formDraft.iconType || 'auto';
 
+        const toggleBtn = document.getElementById('toggleAllSilBtn');
+        if (toggleBtn) {
+          toggleBtn.textContent = state.formDraft.showAllSil ? '仅看当前品类' : `展开全部(${SILHOUETTES.length})`;
+        }
+
+        let keysToShow = state.formDraft.showAllSil
+          ? SILHOUETTES.map(s => s.key)
+          : [...(CATEGORY_SILHOUETTES[cat] || SILHOUETTES.map(s => s.key))];
+        if (cur !== 'auto' && cur !== 'none' && VALID_SILHOUETTE_KEYS.has(cur) && !keysToShow.includes(cur)) {
+          keysToShow.push(cur);
+        }
+
         const autoTile = `
           <button type="button" class="sil-opt ${cur === 'auto' ? 'selected' : ''}" data-pick-sil="auto">
-            <img src="${buildDemoSvgUri(autoType, hex)}" alt="自动" />
+            <img src="${buildDemoSvgUri(autoType, hex, fit)}" alt="自动" />
             <span>自动匹配</span>
           </button>
         `;
-        const silTiles = SILHOUETTES.map(s => `
-          <button type="button" class="sil-opt ${cur === s.key ? 'selected' : ''}" data-pick-sil="${s.key}">
-            <img src="${buildDemoSvgUri(s.key, hex)}" alt="${s.label}" />
-            <span>${s.label}</span>
-          </button>
-        `).join('');
+        const silTiles = keysToShow.map(k => {
+          const s = SILHOUETTE_MAP[k];
+          return `
+            <button type="button" class="sil-opt ${cur === s.key ? 'selected' : ''}" data-pick-sil="${s.key}">
+              <img src="${buildDemoSvgUri(s.key, hex, fit)}" alt="${s.label}" />
+              <span>${s.label}</span>
+            </button>
+          `;
+        }).join('');
         const noneTile = `
           <button type="button" class="sil-opt ${cur === 'none' ? 'selected' : ''}" data-pick-sil="none">
             <span class="color-dot" style="width:26px;height:26px;margin:7px 0;background:${hex};"></span>
@@ -5342,15 +5811,22 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
         document.getElementById('itemNotesInput').value = item ? (item.notes || '') : '';
         document.getElementById('photoFileInput').value = '';
 
-        state.formDraft.color = item ? (item.color || '黑色') : '黑色';
+        const resolvedColor = item ? migrateLegacyColor(item) : '黑色';
+        state.formDraft.color = resolvedColor;
+        state.formDraft.visualHex = item ? resolveVisualHex(item) : (COLOR_MAP[resolvedColor] || '#232322');
+        state.formDraft.fit = item ? inferFitFromItem(item) : '';
         state.formDraft.seasons = item && Array.isArray(item.seasons) ? [...item.seasons] : ['春', '秋'];
         state.formDraft.location = item ? getItemLocation(item) : (state.filters.location === 'remote' ? 'remote' : 'local');
-        state.formDraft.iconType = item && item.iconType ? item.iconType : 'auto';
+        state.formDraft.iconType = item && item.iconType === 'none'
+          ? 'none'
+          : (item && item.v4IconLocked && VALID_SILHOUETTE_KEYS.has(item.iconType) ? item.iconType : 'auto');
+        state.formDraft.showAllSil = false;
         state.formDraft.image = item ? (item.image || '') : '';
 
         const nextBtn = document.getElementById('saveAndNextBtn');
         nextBtn.style.display = hasNext ? 'inline-flex' : 'none';
 
+        renderFormFitPicker();
         renderFormColorPicker();
         renderFormSeasonPicker('formSeasonPicker', state.formDraft.seasons);
         renderFormLocationPicker();
@@ -5386,16 +5862,21 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
         const existing = editId ? state.items.find(i => i.id === editId) : null;
         const now = Date.now();
 
+        const pickedCategory = document.getElementById('itemCategoryInput').value;
+        const pickedIcon = state.formDraft.iconType || 'auto';
         const record = {
           id: existing ? existing.id : genId('item'),
           name,
-          category: document.getElementById('itemCategoryInput').value,
+          category: pickedCategory,
           color: state.formDraft.color,
+          visualHex: state.formDraft.visualHex || COLOR_MAP[state.formDraft.color] || '#94938E',
           subColor: document.getElementById('itemSubColorInput').value.trim(),
+          fit: FIT_CATEGORIES.has(pickedCategory) ? (state.formDraft.fit || '') : '',
           material: document.getElementById('itemMaterialInput').value.trim(),
           seasons: [...state.formDraft.seasons],
           location: state.formDraft.location,
-          iconType: state.formDraft.iconType || 'auto',
+          iconType: pickedIcon,
+          v4IconLocked: pickedIcon !== 'auto',
           size: document.getElementById('itemSizeInput').value.trim(),
           price,
           purchaseDate,
@@ -5450,6 +5931,8 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
         const idle = getIdleInfo(item, state.config);
         const isRemote = getItemLocation(item) === 'remote';
         const colorHex = resolveVisualHex(item);
+        const dDot = getColorDotAttrs(item.color, item.color === '多色/印花' && !item.visualHex ? '' : colorHex);
+        const fitStr = FIT_CATEGORIES.has(item.category) ? (item.fit || '') : '';
         const recentHistory = Array.isArray(item.wearHistory) ? item.wearHistory.slice(0, 12) : [];
         const seasonStr = formatSeasonsCompact(item.seasons);
 
@@ -5466,9 +5949,10 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
             <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-size:12px; color:var(--ink-secondary);">
               <span class="mini-tag" style="color:var(--ink); font-weight:600;">${escapeHtml(item.category)}</span>
               <span style="display:inline-flex; align-items:center; gap:5px;">
-                <span class="color-dot" style="background:${colorHex};"></span>${escapeHtml(formatColorFull(item))}
+                <span class="${dDot.cls}" style="${dDot.style}"></span>${escapeHtml(formatColorFull(item))}
               </span>
               ${item.size ? `<span class="mini-tag">尺码 ${escapeHtml(item.size)}</span>` : ''}
+              ${fitStr ? `<span class="mini-tag">版型 ${escapeHtml(fitStr)}</span>` : ''}
               ${seasonStr ? `<span class="mini-tag olive">${escapeHtml(seasonStr)}</span>` : ''}
               ${isRemote ? `<span class="mini-tag earth">异地存放</span>` : ''}
             </div>
@@ -5574,7 +6058,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
         const filtered = state.items.filter(i => {
           if (state.outfitDraft.pickerCat !== '全部' && i.category !== state.outfitDraft.pickerCat) return false;
           if (q) {
-            const hay = `${i.name} ${i.color} ${i.subColor || ''} ${i.material || ''} ${i.size || ''}`.toLowerCase();
+            const hay = `${i.name} ${i.fit || ''} ${i.color} ${i.subColor || ''} ${i.material || ''} ${i.size || ''}`.toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
@@ -5683,7 +6167,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
         const calFiltered = state.items.filter(item => {
           if (state.calendar.logPickerCat !== '全部' && item.category !== state.calendar.logPickerCat) return false;
           if (q) {
-            const hay = `${item.name} ${item.color} ${item.subColor || ''} ${item.material || ''} ${item.size || ''}`.toLowerCase();
+            const hay = `${item.name} ${item.fit || ''} ${item.color} ${item.subColor || ''} ${item.material || ''} ${item.size || ''}`.toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
@@ -5757,14 +6241,16 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
          ====================================================================== */
       function renderWishColorPicker() {
         const container = document.getElementById('wishColorPicker');
-        container.innerHTML = COLORS.map(c => `
-          <button type="button" class="color-option ${state.wishDraft.color === c.name ? 'selected' : ''}" data-wish-color="${c.name}">
-            <span class="color-dot" style="background:${c.hex};"></span>
-            ${c.name}
-          </button>
-        `).join('');
-        const subVal = document.getElementById('wishSubColorInput').value.trim();
-        renderSubColorPresets('wishSubColorPresets', state.wishDraft.color, subVal);
+        container.innerHTML = COLORS.map(c => {
+          const dot = getColorDotAttrs(c.name);
+          return `
+            <button type="button" class="color-option ${state.wishDraft.color === c.name ? 'selected' : ''}" data-wish-color="${c.name}">
+              <span class="${dot.cls}" style="${dot.style}"></span>
+              ${c.name}
+            </button>
+          `;
+        }).join('');
+        renderShadeRow('wishShadeRow', state.wishDraft.color, state.wishDraft.visualHex, 'wishCustomHexInput');
       }
 
       function updateWishPhotoPreview(dataUrl, hintText = '') {
@@ -5795,7 +6281,9 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
         document.getElementById('wishReasonInput').value = wish ? (wish.reason || '') : '';
         document.getElementById('wishPhotoFileInput').value = '';
 
-        state.wishDraft.color = wish ? (wish.color || '大地色') : '大地色';
+        const wColor = wish ? migrateLegacyColor(wish) : '米/卡其';
+        state.wishDraft.color = wColor;
+        state.wishDraft.visualHex = wish ? resolveVisualHex(wish) : (COLOR_MAP[wColor] || '#D3C2A8');
         state.wishDraft.seasons = wish && Array.isArray(wish.seasons) ? [...wish.seasons] : ['秋', '冬'];
         state.wishDraft.image = wish ? (wish.image || '') : '';
 
@@ -5829,6 +6317,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
           name,
           category: document.getElementById('wishCategoryInput').value,
           color: state.wishDraft.color,
+          visualHex: state.wishDraft.visualHex || COLOR_MAP[state.wishDraft.color] || '#94938E',
           subColor: document.getElementById('wishSubColorInput').value.trim(),
           material: document.getElementById('wishMaterialInput').value.trim(),
           seasons: [...state.wishDraft.seasons],
@@ -5867,7 +6356,8 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
           id: genId('item'),
           name: wish.name,
           category: wish.category,
-          color: wish.color,
+          color: migrateLegacyColor(wish),
+          visualHex: wish.visualHex || resolveVisualHex(wish),
           subColor: wish.subColor || '',
           material: wish.material || '',
           seasons: Array.isArray(wish.seasons) ? [...wish.seasons] : [],
@@ -6300,9 +6790,9 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
         state.config = { ...state.config, ...settings, key: 'config', initialized: true };
         state.config.tombstones = normalizeTombstones(state.config.tombstones);
         await db.put('settings', state.config);
-        state.items = items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        state.items = items.map(normalizeItemRecord).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         state.outfits = outfits.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        state.wishlist = wishlist.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        state.wishlist = wishlist.map(normalizeWishRecord).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         renderAll();
       }
 
@@ -6817,9 +7307,9 @@ ${jsonStr}
                       state.config = { ...state.config, ...inSettings, key: 'config', initialized: true };
                       await db.put('settings', state.config);
                     }
-                    state.items = (await db.getAll('items')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    state.items = (await db.getAll('items')).map(normalizeItemRecord).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                     state.outfits = (await db.getAll('outfits')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-                    state.wishlist = (await db.getAll('wishlist')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    state.wishlist = (await db.getAll('wishlist')).map(normalizeWishRecord).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                     markLocalDirty();
                     renderAll();
                     showToast(`已合并导入 ${inItems.length} 件单品`);
@@ -6839,9 +7329,9 @@ ${jsonStr}
                       state.config = { ...state.config, ...inSettings, key: 'config', initialized: true };
                       await db.put('settings', state.config);
                     }
-                    state.items = (await db.getAll('items')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    state.items = (await db.getAll('items')).map(normalizeItemRecord).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                     state.outfits = (await db.getAll('outfits')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-                    state.wishlist = (await db.getAll('wishlist')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    state.wishlist = (await db.getAll('wishlist')).map(normalizeWishRecord).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                     markLocalDirty();
                     renderAll();
                     showToast(`已覆盖恢复 ${inItems.length} 件单品`);
@@ -7427,24 +7917,52 @@ ${jsonStr}
         document.getElementById('formColorPicker').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-pick-color]');
           if (!btn) return;
-          state.formDraft.color = btn.dataset.pickColor;
+          const nextColor = btn.dataset.pickColor;
+          state.formDraft.color = nextColor;
+          state.formDraft.visualHex = COLOR_MAP[nextColor] || '#94938E';
           renderFormColorPicker();
         });
-        document.getElementById('itemSubColorPresets').addEventListener('click', (e) => {
-          const btn = e.target.closest('[data-preset-subcolor]');
+        document.getElementById('formShadeRow').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-pick-shade]');
           if (!btn) return;
-          document.getElementById('itemSubColorInput').value = btn.dataset.presetSubcolor;
-          renderSubColorPresets('itemSubColorPresets', state.formDraft.color, btn.dataset.presetSubcolor);
+          state.formDraft.visualHex = btn.dataset.pickShade;
+          renderFormColorPicker();
         });
-        document.getElementById('itemSubColorInput').addEventListener('input', (e) => {
-          renderSubColorPresets('itemSubColorPresets', state.formDraft.color, e.target.value.trim());
+        document.getElementById('formShadeRow').addEventListener('input', (e) => {
+          if (e.target && e.target.id === 'itemCustomHexInput') {
+            state.formDraft.visualHex = e.target.value;
+            const badge = document.getElementById('itemVisualHexBadge');
+            if (badge) badge.textContent = e.target.value.toUpperCase();
+            document.querySelectorAll('#formShadeRow .shade-dot').forEach(d => d.classList.remove('selected'));
+            const trig = e.target.closest('.custom-color-trigger');
+            if (trig) {
+              trig.classList.add('selected');
+              const inner = trig.querySelector('.custom-color-inner');
+              if (inner) { inner.style.background = e.target.value; inner.style.color = 'transparent'; }
+            }
+            renderFormSilhouettePicker();
+          }
+        });
+        document.getElementById('formFitPicker').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-pick-fit]');
+          if (!btn) return;
+          const val = btn.dataset.pickFit;
+          state.formDraft.fit = state.formDraft.fit === val ? '' : val;
+          renderFormFitPicker();
           renderFormSilhouettePicker();
         });
         document.getElementById('itemNameInput').addEventListener('input', () => {
           if (state.formDraft.iconType === 'auto') renderFormSilhouettePicker();
         });
         document.getElementById('itemCategoryInput').addEventListener('change', () => {
-          if (state.formDraft.iconType === 'auto') renderFormSilhouettePicker();
+          const cat = document.getElementById('itemCategoryInput').value;
+          if (!FIT_CATEGORIES.has(cat)) state.formDraft.fit = '';
+          renderFormFitPicker();
+          renderFormSilhouettePicker();
+        });
+        document.getElementById('toggleAllSilBtn').addEventListener('click', () => {
+          state.formDraft.showAllSil = !state.formDraft.showAllSil;
+          renderFormSilhouettePicker();
         });
         document.getElementById('formSilhouettePicker').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-pick-sil]');
@@ -7536,17 +8054,28 @@ ${jsonStr}
         document.getElementById('wishColorPicker').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-wish-color]');
           if (!btn) return;
-          state.wishDraft.color = btn.dataset.wishColor;
+          const nextColor = btn.dataset.wishColor;
+          state.wishDraft.color = nextColor;
+          state.wishDraft.visualHex = COLOR_MAP[nextColor] || '#94938E';
           renderWishColorPicker();
         });
-        document.getElementById('wishSubColorPresets').addEventListener('click', (e) => {
-          const btn = e.target.closest('[data-preset-subcolor]');
+        document.getElementById('wishShadeRow').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-pick-shade]');
           if (!btn) return;
-          document.getElementById('wishSubColorInput').value = btn.dataset.presetSubcolor;
-          renderSubColorPresets('wishSubColorPresets', state.wishDraft.color, btn.dataset.presetSubcolor);
+          state.wishDraft.visualHex = btn.dataset.pickShade;
+          renderWishColorPicker();
         });
-        document.getElementById('wishSubColorInput').addEventListener('input', (e) => {
-          renderSubColorPresets('wishSubColorPresets', state.wishDraft.color, e.target.value.trim());
+        document.getElementById('wishShadeRow').addEventListener('input', (e) => {
+          if (e.target && e.target.id === 'wishCustomHexInput') {
+            state.wishDraft.visualHex = e.target.value;
+            document.querySelectorAll('#wishShadeRow .shade-dot').forEach(d => d.classList.remove('selected'));
+            const trig = e.target.closest('.custom-color-trigger');
+            if (trig) {
+              trig.classList.add('selected');
+              const inner = trig.querySelector('.custom-color-inner');
+              if (inner) { inner.style.background = e.target.value; inner.style.color = 'transparent'; }
+            }
+          }
         });
         document.getElementById('wishSeasonPicker').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-pick-season]');
@@ -7709,9 +8238,9 @@ ${jsonStr}
           await db.putMany('items', items);
           await db.putMany('outfits', outfits);
           await db.putMany('wishlist', wishlist);
-          state.items = (await db.getAll('items')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          state.items = (await db.getAll('items')).map(normalizeItemRecord).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
           state.outfits = (await db.getAll('outfits')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-          state.wishlist = (await db.getAll('wishlist')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          state.wishlist = (await db.getAll('wishlist')).map(normalizeWishRecord).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
           renderAll();
           showToast('已重新写入演示用示例数据');
         });
