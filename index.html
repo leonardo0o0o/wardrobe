@@ -2024,12 +2024,434 @@
       pointer-events: auto;
     }
 
+
     .toast-undo {
       color: var(--toast-undo);
       font-weight: 600;
       padding: 2px 4px;
       white-space: nowrap;
     }
+
+    /* Location & Incomplete Filter Toolbar */
+    .quick-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .loc-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip.earth-active {
+      background: var(--accent-earth-soft);
+      border-color: var(--accent-earth);
+      color: var(--accent-earth);
+      font-weight: 600;
+    }
+
+    .badge-remote {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--glass-badge-bg);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid var(--glass-badge-border);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    /* SVG Silhouette Display */
+    .item-photo.svg-art {
+      object-fit: contain !important;
+      padding: 8px 6px 14px;
+    }
+
+    .silhouette-picker {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 6px;
+      max-height: 184px;
+      overflow-y: auto;
+      padding: 6px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .sil-opt {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border-radius: 7px;
+      border: 1.5px solid transparent;
+      background: var(--bg-card);
+      color: var(--ink-secondary);
+      font-size: 10px;
+      transition: all 0.14s ease;
+    }
+
+    .sil-opt img {
+      width: 34px;
+      height: 40px;
+      object-fit: contain;
+    }
+
+    .sil-opt.selected {
+      border-color: var(--accent-olive);
+      background: var(--accent-olive-soft);
+      color: var(--accent-olive);
+      font-weight: 600;
+    }
+
+    /* Batch Multi-Select Wear Mode */
+    .item-card.batch-selectable {
+      position: relative;
+    }
+
+    .item-card.batch-selected {
+      border-color: var(--accent-olive);
+      box-shadow: 0 0 0 2px var(--accent-olive-soft);
+    }
+
+    .batch-check-overlay {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 4;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--glass-badge-border);
+      background: var(--glass-badge-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: transparent;
+      transition: all 0.14s ease;
+    }
+
+    .item-card.batch-selected .batch-check-overlay {
+      background: var(--accent-olive);
+      border-color: var(--accent-olive);
+      color: #FFFFFF;
+    }
+
+    .batch-bar {
+      position: fixed;
+      left: 50%;
+      bottom: calc(68px + var(--safe-bottom));
+      transform: translateX(-50%);
+      width: calc(min(100vw, 480px) - 24px);
+      z-index: 45;
+      background: var(--bg-card);
+      border: 1px solid var(--accent-olive-border);
+      box-shadow: var(--shadow-float);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .batch-bar.show {
+      display: flex;
+      animation: fadeIn 0.16s ease;
+    }
+
+    .dust-season-select {
+      height: 28px;
+      padding: 0 24px 0 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--accent-olive-border);
+      background-color: var(--accent-olive-soft);
+      color: var(--accent-olive);
+      font-size: 11px;
+      font-weight: 600;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: var(--select-chevron);
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+    }
+
+    .paste-tip-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--accent-olive);
+      background: var(--accent-olive-soft);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      margin-top: 2px;
+      width: fit-content;
+    }
+
+    /* ==========================================================================
+       10. Responsive Wide-Screen Layout (Tablet / Desktop >= 768px)
+       ========================================================================== */
+    @media (min-width: 768px) {
+      .app-shell {
+        max-width: 1080px;
+      }
+
+      .main-content {
+        padding: 18px 24px calc(96px + var(--safe-bottom));
+      }
+
+      .app-header {
+        padding: 14px 24px;
+      }
+
+      .item-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .outfit-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .bottom-nav {
+        max-width: 640px;
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+        border-radius: 16px 16px 0 0;
+        box-shadow: 0 -4px 20px rgba(30, 30, 28, 0.06);
+      }
+
+      .fab {
+        right: max(24px, calc(50% - 512px));
+        bottom: calc(28px + var(--safe-bottom));
+      }
+
+      .batch-bar {
+        width: 560px;
+        bottom: calc(74px + var(--safe-bottom));
+      }
+
+      .toast {
+        max-width: 520px;
+      }
+
+      .modal-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+
+      .modal-sheet {
+        max-width: 580px;
+        max-height: 88dvh;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-float);
+      }
+
+      .picker-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .silhouette-picker {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .item-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+
+    /* ==========================================================================
+       11. Cloud Sync Controls & Indicators
+       ========================================================================== */
+    .sync-header-btn {
+      position: relative;
+    }
+
+    .sync-dot {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ink-muted);
+      border: 1.5px solid var(--bg-card);
+      transition: background-color 0.2s ease;
+    }
+
+    .sync-dot.synced {
+      background: var(--accent-olive);
+    }
+
+    .sync-dot.dirty {
+      background: #D4883A;
+    }
+
+    .sync-dot.error {
+      background: var(--danger);
+    }
+
+    @keyframes spinIcon {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .sync-spinning {
+      animation: spinIcon 1s linear infinite;
+    }
+
+    .sync-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+    }
+
+    .sync-status-pill.synced {
+      background: var(--accent-olive-soft);
+      color: var(--accent-olive);
+    }
+
+    .sync-status-pill.dirty {
+      background: var(--accent-earth-soft);
+      color: var(--accent-earth);
+    }
+
+    .sync-status-pill.error {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .sync-panel-box {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .sync-panel-box .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .input-with-btn {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+
+    .input-with-btn .form-input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .input-inline-btn {
+      flex-shrink: 0;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sync-guide {
+      margin-top: 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      padding: 8px 10px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .sync-guide summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--ink);
+      user-select: none;
+    }
+
+    .sync-guide ol {
+      margin: 8px 0 4px;
+      padding-left: 18px;
+      line-height: 1.65;
+    }
+
+    .sync-guide code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      color: var(--ink);
+      word-break: break-all;
+    }
+
+    .sync-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .sync-security-note {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .origin-copy-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      margin-bottom: 12px;
+    }
+
+    .origin-copy-bar code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+
   </style>
 </head>
 <body>
@@ -2041,9 +2463,17 @@
         <span class="brand-sub">WARDROBE</span>
       </div>
       <div class="header-actions">
+        <button id="batchWearToggleBtn" class="header-action" type="button" title="勾选今日穿搭单品一键记次">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span id="batchWearLabel">多选记次</span>
+        </button>
         <button id="fitToggleBtn" class="header-action" type="button" title="切换图片展示比例">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
           <span id="fitToggleLabel">填满图</span>
+        </button>
+        <button id="headerSyncBtn" class="header-action header-icon-btn sync-header-btn" type="button" title="云端同步：未配置">
+          <svg id="headerSyncIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+          <span id="headerSyncDot" class="sync-dot"></span>
         </button>
         <button id="themeCycleBtn" class="header-action header-icon-btn" type="button" title="外观模式：跟随系统">
           <span id="themeCycleIcon" style="display:flex;align-items:center;"></span>
@@ -2085,6 +2515,12 @@
             <option value="wear_asc">穿着次数最少</option>
             <option value="price_desc">购入价从高到低</option>
           </select>
+        </div>
+
+        <!-- Location & Incomplete Quick Bar -->
+        <div class="quick-bar">
+          <div id="locationFilterRow" class="loc-pills" role="tablist" aria-label="存放位置"></div>
+          <button id="incompleteFilterBtn" class="chip chip-sm" type="button" title="筛选缺少价格或缺少图片的单品">待补全</button>
         </div>
 
         <!-- Category Filter Row -->
@@ -2194,12 +2630,22 @@
       <section id="tab-insights" class="tab-panel" aria-label="洞察">
         <!-- 吃灰榜 -->
         <div class="panel-card">
-          <div class="panel-header">
+          <div class="panel-header" style="flex-wrap:wrap;">
             <h2 class="panel-title">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
               吃灰榜
             </h2>
-            <span id="dustThresholdHint" class="panel-subtitle tabular">60天未穿 / 30天零穿</span>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span id="dustThresholdHint" class="panel-subtitle tabular">60天未穿 / 30天零穿</span>
+              <select id="dustSeasonSelect" class="dust-season-select" aria-label="吃灰榜季节过滤">
+                <option value="auto">自动当季</option>
+                <option value="春">仅看春季</option>
+                <option value="夏">仅看夏季</option>
+                <option value="秋">仅看秋季</option>
+                <option value="冬">仅看冬季</option>
+                <option value="all">全部(含过季)</option>
+              </select>
+            </div>
           </div>
           <div id="dustListContainer"></div>
         </div>
@@ -2247,6 +2693,128 @@
           <div class="metric-cell">
             <div class="metric-label">本地占用</div>
             <div id="storageSize" class="metric-value accent tabular">0 KB</div>
+          </div>
+        </div>
+
+        <!-- 云端双向同步（双引擎） -->
+        <div id="cloudSyncCard" class="panel-card">
+          <div class="panel-header" style="flex-wrap:wrap;">
+            <h2 class="panel-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-olive)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+              云端双向同步
+            </h2>
+            <span id="syncStatusPill" class="sync-status-pill">未启用</span>
+          </div>
+
+          <div class="segmented three">
+            <button id="syncProvNone" class="seg-btn active" data-sync-provider="none" type="button">停用</button>
+            <button id="syncProvGithub" class="seg-btn" data-sync-provider="github" type="button">GitHub 私有库</button>
+            <button id="syncProvGdrive" class="seg-btn" data-sync-provider="gdrive" type="button">Google 云盘</button>
+          </div>
+
+          <!-- GitHub Private Repo Config -->
+          <div id="syncGithubBox" class="sync-panel-box" style="display:none;">
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label" for="ghOwnerInput">GitHub 用户名 *</label>
+                <input id="ghOwnerInput" class="form-input" style="padding:8px 10px; font-size:13px;" type="text" placeholder="如 leonardo0o0o" autocomplete="off" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ghRepoInput">私有仓库名 *</label>
+                <input id="ghRepoInput" class="form-input" style="padding:8px 10px; font-size:13px;" type="text" placeholder="如 wardrobe-data" autocomplete="off" />
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label" for="ghBranchInput">分支名</label>
+                <input id="ghBranchInput" class="form-input" style="padding:8px 10px; font-size:13px;" type="text" placeholder="main" autocomplete="off" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ghPathInput">备份文件路径</label>
+                <input id="ghPathInput" class="form-input" style="padding:8px 10px; font-size:13px;" type="text" placeholder="wardrobe-sync.json" autocomplete="off" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="ghTokenInput">Fine-grained Token (PAT) *</label>
+              <div class="input-with-btn">
+                <input id="ghTokenInput" class="form-input" style="padding:8px 10px; font-size:13px;" type="password" placeholder="github_pat_...（仅保存在本机浏览器）" autocomplete="off" />
+                <button id="ghTokenToggleBtn" class="input-inline-btn" type="button">显示</button>
+              </div>
+            </div>
+            <details class="sync-guide">
+              <summary>查看 2 分钟 GitHub 私有库配置步骤</summary>
+              <ol>
+                <li>在 GitHub 新建一个 <strong>Private（私有）</strong> 仓库（例如 <code>wardrobe-data</code>），勾选 Add a README file 即可。</li>
+                <li>进入 GitHub <strong>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</strong>。</li>
+                <li>在 <strong>Repository access</strong> 中选择 <code>Only select repositories</code>，仅勾选你的私有数据仓库。</li>
+                <li>展开 <strong>Repository permissions</strong>，将 <strong>Contents</strong> 设为 <code>Read and write</code>，点击底部生成并复制 Token 填到上方。</li>
+                <li>优点：Token 长期免弹窗静默同步，且支持高达 100 MB 含图 JSON 与 Git 历史版本回滚。</li>
+              </ol>
+            </details>
+          </div>
+
+          <!-- Google Drive (5T) Config -->
+          <div id="syncGdriveBox" class="sync-panel-box" style="display:none;">
+            <div class="origin-copy-bar">
+              <span style="color:var(--ink-secondary); flex-shrink:0;">当前来源：</span>
+              <code id="currentOriginCode"></code>
+              <button id="copyOriginBtn" class="text-link" style="flex-shrink:0;" type="button">复制</button>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="gdClientIdInput">Google OAuth 2.0 Client ID *</label>
+              <input id="gdClientIdInput" class="form-input" style="padding:8px 10px; font-size:13px;" type="text" placeholder="xxxx-xxxx.apps.googleusercontent.com" autocomplete="off" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="gdFileNameInput">云盘备份文件名</label>
+              <input id="gdFileNameInput" class="form-input" style="padding:8px 10px; font-size:13px;" type="text" placeholder="wardrobe-sync.json" autocomplete="off" />
+            </div>
+            <details class="sync-guide">
+              <summary>查看 5 分钟 Google Drive API 配置步骤</summary>
+              <ol>
+                <li>打开 <code>console.cloud.google.com</code>，新建项目，在 <strong>API 和服务 → 库</strong> 中搜索并启用 <strong>Google Drive API</strong>。</li>
+                <li>进入 <strong>OAuth 同意屏幕</strong>（或 Google Auth Platform → 目标对象），选择「外部」，在测试用户中添加你自己的 Gmail。</li>
+                <li>进入 <strong>凭据 → 创建凭据 → OAuth 客户端 ID</strong>，应用类型选「Web 应用」。</li>
+                <li>在「已获授权的 JavaScript 来源」中点击添加，粘贴上方复制的 <strong>当前来源</strong>（注意末尾不要带斜杠），保存后复制 <code>Client ID</code> 填入上方。</li>
+                <li>权限采用最小化 <code>drive.file</code>，仅能读写本网页创建的这一个备份文件，无法访问你云盘里的其他任何文件；超过 4 MB 自动切换断点续传协议。</li>
+              </ol>
+            </details>
+          </div>
+
+          <!-- Sync Actions -->
+          <div id="syncActionsWrap" style="display:none;">
+            <div class="action-stack">
+              <button id="syncNowBtn" class="btn-block btn-olive" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                <span id="syncNowBtnLabel">立即智能双向同步</span>
+              </button>
+              <div class="sync-btn-row">
+                <button id="syncSaveCfgBtn" class="btn-block btn-outline" style="height:36px; font-size:12px;" type="button">保存同步配置</button>
+                <button id="syncTestBtn" class="btn-block btn-outline" style="height:36px; font-size:12px;" type="button">测试云端连接</button>
+              </div>
+            </div>
+
+            <div id="syncMetaLine" style="margin-top:8px; font-size:11px; color:var(--ink-secondary); display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;" class="tabular">
+              <span id="syncLastTimeText">尚未同步</span>
+              <span id="syncDirtyText"></span>
+            </div>
+
+            <details class="sync-guide" style="margin-top:10px;">
+              <summary>高级选项 / 强制覆盖（应急使用）</summary>
+              <div style="margin-top:8px; display:flex; flex-direction:column; gap:8px;">
+                <p style="margin:0; font-size:11px; color:var(--ink-secondary); line-height:1.5;">
+                  日常请直接用「智能双向同步」（按单品更新时间合并，穿着记录自动取并集不丢失）。仅在需要重置某端数据时使用下方强制覆盖：
+                </p>
+                <div class="sync-btn-row">
+                  <button id="syncForcePushBtn" class="btn-block btn-outline" style="height:34px; font-size:12px;" type="button">本地覆盖云端 ↑</button>
+                  <button id="syncForcePullBtn" class="btn-block btn-danger-outline" style="height:34px; font-size:12px;" type="button">云端覆盖本地 ↓</button>
+                </div>
+                <button id="gdSwitchAccountBtn" class="text-link" style="display:none; text-align:left; font-size:11px;" type="button">重新授权 / 切换 Google 账号</button>
+              </div>
+            </details>
+
+            <div class="sync-security-note">
+              安全保障：Token 与 Client ID 仅存在当前设备的浏览器本地数据库中，绝不会写入公开网页代码，也不会包含在导出的 JSON 或云端备份文件中。
+            </div>
           </div>
         </div>
 
@@ -2339,6 +2907,18 @@
       </section>
     </main>
 
+    <!-- Multi-Select Batch Wear Action Bar -->
+    <div id="batchBar" class="batch-bar" role="region" aria-label="批量记次操作栏">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <strong id="batchCountText" class="tabular" style="font-size:13px; color:var(--ink);">已选 0 件</strong>
+        <button id="batchClearBtn" class="text-link" type="button">清空</button>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button id="batchCancelBtn" class="btn-ghost-sm" type="button">退出</button>
+        <button id="batchSubmitBtn" class="btn-primary-sm" type="button">写入今日穿搭 (+1)</button>
+      </div>
+    </div>
+
     <!-- Floating Action Button -->
     <button id="fabBtn" class="fab" type="button" aria-label="新增">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -2391,10 +2971,16 @@
             <div class="photo-upload-controls">
               <button id="choosePhotoBtn" class="btn-outline btn-block" style="height:36px; font-size:12px;" type="button">从相册选择图片</button>
               <button id="removePhotoBtn" class="text-link" style="display:none; text-align:left;" type="button">移除当前图片</button>
-              <span id="photoSizeHint" style="font-size:11px; color:var(--ink-muted);">无图时将用色系与细分色色卡展示</span>
+              <span id="photoSizeHint" style="font-size:11px; color:var(--ink-muted);">无图时将自动显示对应版型线稿插画</span>
+              <span class="paste-tip-pill">电脑端支持 Ctrl+V 直接粘贴截图</span>
               <input id="photoFileInput" type="file" accept="image/*" style="display:none;" />
             </div>
           </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">无图插画版型<span class="form-hint">（未传实拍图时自动按色系上色展示）</span></label>
+          <div id="formSilhouettePicker" class="silhouette-picker"></div>
         </div>
 
         <div class="form-group">
@@ -2430,15 +3016,27 @@
           <input id="itemMaterialInput" class="form-input" type="text" placeholder="如：100% 美丽诺羊毛、重磅纯棉、90%白鸭绒" maxlength="60" />
         </div>
 
-        <div class="form-group">
-          <label class="form-label">适用季节<span class="form-hint">（可多选）</span></label>
-          <div id="formSeasonPicker" class="pill-picker-grid"></div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">适用季节<span class="form-hint">（可多选）</span></label>
+            <div id="formSeasonPicker" class="pill-picker-grid"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">存放位置<span class="form-hint">（异地不进吃灰榜）</span></label>
+            <div id="formLocationPicker" class="pill-picker-grid">
+              <button type="button" class="season-option selected" data-pick-loc="local">手边可穿</button>
+              <button type="button" class="season-option" data-pick-loc="remote">异地存放</button>
+            </div>
+          </div>
         </div>
 
         <div class="form-row-2">
           <div class="form-group">
-            <label class="form-label" for="itemPriceInput">购入价 (¥) *</label>
-            <input id="itemPriceInput" class="form-input tabular" type="number" min="0" step="0.01" placeholder="0" required />
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+              <label class="form-label" for="itemPriceInput" style="margin:0;">购入价 (¥)<span class="form-hint">（可留空）</span></label>
+              <button id="setZeroPriceBtn" class="text-link" type="button" style="font-size:11px;">旧衣设¥0</button>
+            </div>
+            <input id="itemPriceInput" class="form-input tabular" type="number" min="0" step="0.01" placeholder="留空显示「待填价」" />
           </div>
           <div class="form-group">
             <label class="form-label" for="itemWearInput">已穿次数</label>
@@ -2447,8 +3045,11 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="itemDateInput">购入日期</label>
-          <input id="itemDateInput" class="form-input tabular" type="date" required />
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+            <label class="form-label" for="itemDateInput" style="margin:0;">购入日期<span class="form-hint">（旧衣可留空）</span></label>
+            <button id="setTodayDateBtn" class="text-link" type="button" style="font-size:11px;">设为今天</button>
+          </div>
+          <input id="itemDateInput" class="form-input tabular" type="date" />
         </div>
 
         <div class="form-group" style="margin-bottom:4px;">
@@ -2458,7 +3059,8 @@
       </form>
       <div class="modal-footer">
         <button class="btn-outline btn-block" data-close="itemFormModal" type="button" style="flex:1;">取消</button>
-        <button id="saveItemBtn" class="btn-dark btn-block" type="button" style="flex:2;">保存单品</button>
+        <button id="saveItemBtn" class="btn-dark btn-block" type="button" style="flex:1.5;">保存</button>
+        <button id="saveAndNextBtn" class="btn-olive btn-block" type="button" style="flex:1.8; display:none;">保存并下一件</button>
       </div>
     </div>
   </div>
@@ -2505,6 +3107,7 @@
             <label class="form-label" style="margin:0;">点选包含的单品</label>
             <span id="outfitPickerSummary" style="font-size:12px; color:var(--accent-olive); font-weight:600;" class="tabular">已选 0 件 · ¥0</span>
           </div>
+          <input id="outfitPickerSearch" class="form-input" style="padding:8px 10px; font-size:13px; margin-bottom:8px;" type="text" placeholder="搜索名称、颜色、材质..." autocomplete="off" />
           <div id="outfitPickerCatRow" class="filter-scroll"></div>
           <div id="outfitPickerGrid" class="picker-grid"></div>
         </div>
@@ -2537,6 +3140,8 @@
             <label class="form-label" style="margin:0;">点选当日穿着单品</label>
             <span id="calLogSummary" style="font-size:12px; color:var(--accent-olive); font-weight:600;" class="tabular">已选 0 件</span>
           </div>
+          <input id="calLogSearch" class="form-input" style="padding:8px 10px; font-size:13px; margin-bottom:8px;" type="text" placeholder="搜索单品名称、颜色、材质..." autocomplete="off" />
+          <div id="calLogCatRow" class="filter-scroll"></div>
           <div id="calLogGrid" class="picker-grid"></div>
         </div>
       </div>
@@ -2567,7 +3172,7 @@
             <div class="photo-upload-controls">
               <button id="chooseWishPhotoBtn" class="btn-outline btn-block" style="height:36px; font-size:12px;" type="button">选择截图/商品图</button>
               <button id="removeWishPhotoBtn" class="text-link" style="display:none; text-align:left;" type="button">移除图片</button>
-              <span id="wishPhotoSizeHint" style="font-size:11px; color:var(--ink-muted);">无图时将以色系与细分色色卡展示</span>
+              <span id="wishPhotoSizeHint" style="font-size:11px; color:var(--ink-muted);">支持相册上传或 Ctrl+V 直接粘贴截图</span>
               <input id="wishPhotoFileInput" type="file" accept="image/*" style="display:none;" />
             </div>
           </div>
@@ -2730,13 +3335,36 @@
         return seasons.join('/');
       }
 
+      function hasPrice(item) {
+        return Boolean(item) && item.price !== '' && item.price !== null && item.price !== undefined && !isNaN(Number(item.price));
+      }
+
+      function formatPriceDisplay(item) {
+        return hasPrice(item) ? formatMoney(item.price) : '待填价';
+      }
+
+      function getItemLocation(item) {
+        if (!item) return 'local';
+        if (item.location === 'remote') return 'remote';
+        if (item.location === 'local') return 'local';
+        const txt = `${item.notes || ''} ${item.name || ''}`;
+        if (/新疆|不在身边|很远的地方/.test(txt)) return 'remote';
+        return 'local';
+      }
+
+      function isIncompleteItem(item) {
+        return !hasPrice(item) || !item.image;
+      }
+
       function getEffectiveCpw(item) {
+        if (!hasPrice(item)) return -1;
         const price = Number(item.price) || 0;
         const wears = Number(item.wearCount) || 0;
         return wears > 0 ? price / wears : price;
       }
 
       function formatCpwLabel(item) {
+        if (!hasPrice(item)) return '待填价';
         const price = Number(item.price) || 0;
         const wears = Number(item.wearCount) || 0;
         if (wears === 0) return `未穿 · ${formatMoney(price)}`;
@@ -2745,17 +3373,49 @@
         return `¥${formatted}/次`;
       }
 
+      function getCurrentSeason(date = new Date()) {
+        const m = date.getMonth() + 1;
+        if (m >= 3 && m <= 5) return '春';
+        if (m >= 6 && m <= 8) return '夏';
+        if (m >= 9 && m <= 11) return '秋';
+        return '冬';
+      }
+
+      function getEffectiveDustMode(config) {
+        if (config.dustSeasonMode) return config.dustSeasonMode;
+        if (config.excludeOffSeason === false) return 'all';
+        return 'auto';
+      }
+
+      function getActiveDustSeason(config) {
+        const mode = getEffectiveDustMode(config);
+        if (mode === 'all') return null;
+        if (mode === 'auto') return getCurrentSeason();
+        return mode;
+      }
+
       function getIdleInfo(item, config) {
+        if (getItemLocation(item) === 'remote') {
+          return { isIdle: false, days: 0, label: '', isRemote: true };
+        }
+        const activeSeason = getActiveDustSeason(config);
+        if (activeSeason) {
+          const seasons = Array.isArray(item.seasons) ? item.seasons : [];
+          if (seasons.length > 0 && !seasons.includes(activeSeason)) {
+            return { isIdle: false, days: 0, label: '', offSeason: true };
+          }
+        }
         const today = getLocalDateStr();
         const wears = Number(item.wearCount) || 0;
-        const ownedDays = daysBetween(item.purchaseDate, today);
+        const ownedDays = item.purchaseDate ? daysBetween(item.purchaseDate, today) : 0;
         if (wears === 0) {
-          if (ownedDays >= config.zeroWearDays) {
+          if (item.purchaseDate && ownedDays >= config.zeroWearDays) {
             return { isIdle: true, days: ownedDays, label: `购入 ${ownedDays} 天未穿` };
           }
           return { isIdle: false, days: ownedDays, label: '' };
         }
         const refDate = item.lastWornDate || item.purchaseDate;
+        if (!refDate) return { isIdle: false, days: 0, label: '' };
         const idleDays = daysBetween(refDate, today);
         if (idleDays >= config.idleDays) {
           return { isIdle: true, days: idleDays, label: `闲置 ${idleDays} 天` };
@@ -2824,51 +3484,196 @@
       }
 
       /* ======================================================================
-         4. Inline SVG Garment Illustrations (Transparent Backdrop for Dark/Light)
+         4. 15 Built-in Minimalist Garment Silhouette Illustrations
          ====================================================================== */
+      const SILHOUETTES = [
+        { key: 'puffer', label: '羽绒服' },
+        { key: 'coat', label: '大衣' },
+        { key: 'jacket', label: '夹克' },
+        { key: 'blazer', label: '西装/马甲' },
+        { key: 'shirt', label: '衬衫' },
+        { key: 'tshirt', label: 'T恤/打底' },
+        { key: 'sweater', label: '毛衣/卫衣' },
+        { key: 'cardigan', label: '开衫' },
+        { key: 'pants', label: '长裤' },
+        { key: 'shorts', label: '短裤' },
+        { key: 'sneaker', label: '板鞋/运动' },
+        { key: 'boot', label: '靴子/皮鞋' },
+        { key: 'backpack', label: '双肩包' },
+        { key: 'tote', label: '帆布袋' },
+        { key: 'accessory', label: '围巾/配饰' }
+      ];
+      const VALID_SILHOUETTE_KEYS = new Set(SILHOUETTES.map(s => s.key));
+
+      function resolveVisualHex(item) {
+        const sub = String(item.subColor || '').toLowerCase();
+        const name = String(item.name || '').toLowerCase();
+        const hay = `${sub} ${name}`;
+        if (/藏青|藏蓝|深蓝/.test(hay)) return '#2A3B52';
+        if (/靛蓝|66号|丹宁/.test(hay)) return '#3C597E';
+        if (/雾蓝|雾霾蓝|灰蓝/.test(hay)) return '#768EA6';
+        if (/海蓝/.test(hay)) return '#3F6B94';
+        if (/紫灰|06/.test(hay)) return '#7B747E';
+        if (/岩兰|雾灰|米灰/.test(hay)) return '#92918A';
+        if (/青灰|07|冷灰/.test(hay)) return '#858B8C';
+        if (/浅灰|灰白|银灰/.test(hay)) return '#C6C5BF';
+        if (/碳黑|炭黑|水洗黑|渐变灰/.test(hay)) return '#343432';
+        if (/橄榄|57深橄榄|深军绿/.test(hay)) return '#526149';
+        if (/军绿|浅军绿/.test(hay)) return '#6B7A5E';
+        if (/森林绿|墨绿|青绿|55青绿/.test(hay)) return '#3E6555';
+        if (/浅青|青色/.test(hay)) return '#799D94';
+        if (/燕麦|浅米|原色|米色|杏色/.test(hay)) return '#D3C3AB';
+        if (/小麦|麦色|卡其|驼色/.test(hay)) return '#B99870';
+        if (/深棕|深咖|棕色/.test(hay)) return '#6B4E3B';
+        if (/蜜褐|焦糖|灰褐/.test(hay)) return '#8F6A50';
+        if (/橙褐|27橙褐|陶土|砖红/.test(hay)) return '#BC6C46';
+        if (/枣红|酒红|红黑/.test(hay)) return '#8A4240';
+        if (/脏粉|梅子/.test(hay)) return '#AD7C83';
+        if (/米白|奶白|30浅米|白垩/.test(hay)) return '#F2EDE2';
+        return COLOR_MAP[item.color] || '#94938E';
+      }
+
+      function inferSilhouetteType(item) {
+        if (!item) return 'tshirt';
+        if (item.iconType === 'none') return 'none';
+        if (item.iconType && VALID_SILHOUETTE_KEYS.has(item.iconType)) return item.iconType;
+
+        const name = String(item.name || '');
+        const cat = String(item.category || '');
+
+        if (/羽绒|面包服|棉服/.test(name)) return 'puffer';
+        if (/大衣|风衣|派克/.test(name)) return 'coat';
+        if (/西服|西装|马甲/.test(name)) return 'blazer';
+        if (/猎装|夹克|机能外套|按扣外套|拉链外套/.test(name)) return 'jacket';
+        if (/开衫|睡衣/.test(name)) return 'cardigan';
+        if (/毛衣|针织|羊绒衫|羊毛衫|羊羔毛|卫衣|绒长袖/.test(name)) return 'sweater';
+        if (/衬衫/.test(name)) return 'shirt';
+        if (/短裤/.test(name)) return 'shorts';
+        if (/裤|黑牛|连体衣/.test(name)) return 'pants';
+        if (/登山鞋|皮鞋|德比|皮靴|短靴|靴|AF1|勃肯/.test(name)) return 'boot';
+        if (/鞋|板鞋|德训|跑鞋|网球鞋|溯溪/.test(name)) return 'sneaker';
+        if (/双肩包/.test(name)) return 'backpack';
+        if (/帆布袋|托特|单肩|手提/.test(name)) return 'tote';
+        if (/围巾|头巾|皮带|表|手环|手串|袜/.test(name)) return 'accessory';
+
+        if (cat === '外套') return 'jacket';
+        if (cat === '上装') return 'tshirt';
+        if (cat === '打底') return 'tshirt';
+        if (cat === '裤装') return 'pants';
+        if (cat === '鞋履') return 'sneaker';
+        if (cat === '包袋') return 'backpack';
+        if (cat === '配饰') return 'accessory';
+        return 'tshirt';
+      }
+
       function buildDemoSvgUri(kind, fillHex, strokeHex = '#3D3B36') {
+        const k = kind === 'jeans' ? 'pants' : (kind === 'safari' ? 'jacket' : kind);
+        const s = strokeHex;
         let shape = '';
-        if (kind === 'puffer') {
+
+        if (k === 'puffer') {
           shape = `
-            <path d="M96 58 L144 58 L150 76 L194 98 L178 134 L158 126 L158 228 L82 228 L82 126 L62 134 L46 98 L90 76 Z" fill="${fillHex}" stroke="${strokeHex}" stroke-width="3" stroke-linejoin="round"/>
-            <line x1="120" y1="58" x2="120" y2="228" stroke="${strokeHex}" stroke-width="2.2"/>
-            <path d="M84 114 H156 M84 152 H156 M84 190 H156" stroke="${strokeHex}" stroke-opacity="0.35" stroke-width="2"/>
-            <rect x="98" y="48" width="44" height="16" rx="4" fill="${fillHex}" stroke="${strokeHex}" stroke-width="3"/>
+            <path d="M96 58 L144 58 L150 76 L194 98 L178 134 L158 126 L158 228 L82 228 L82 126 L62 134 L46 98 L90 76 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+            <line x1="120" y1="58" x2="120" y2="228" stroke="${s}" stroke-width="2.2"/>
+            <path d="M84 114 H156 M84 152 H156 M84 190 H156" stroke="${s}" stroke-opacity="0.35" stroke-width="2"/>
+            <rect x="98" y="48" width="44" height="16" rx="4" fill="${fillHex}" stroke="${s}" stroke-width="2.8"/>
           `;
-        } else if (kind === 'sweater') {
+        } else if (k === 'coat') {
           shape = `
-            <path d="M95 66 Q120 84 145 66 L192 92 L176 132 L156 122 L156 226 L84 226 L84 122 L64 132 L48 92 Z" fill="${fillHex}" stroke="${strokeHex}" stroke-width="3" stroke-linejoin="round"/>
-            <path d="M95 66 Q120 86 145 66" fill="none" stroke="${strokeHex}" stroke-width="3"/>
-            <line x1="84" y1="212" x2="156" y2="212" stroke="${strokeHex}" stroke-opacity="0.4" stroke-width="2.5"/>
+            <path d="M96 48 L120 68 L144 48 L192 80 L178 126 L160 118 L166 252 L74 252 L80 118 L62 126 L48 80 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M96 48 L106 88 L120 72 L134 88 L144 48" fill="none" stroke="${s}" stroke-width="2.4" stroke-linejoin="round"/>
+            <line x1="120" y1="72" x2="120" y2="252" stroke="${s}" stroke-opacity="0.55" stroke-width="2"/>
+            <rect x="86" y="168" width="22" height="28" rx="2" fill="none" stroke="${s}" stroke-opacity="0.45" stroke-width="2"/>
+            <rect x="132" y="168" width="22" height="28" rx="2" fill="none" stroke="${s}" stroke-opacity="0.45" stroke-width="2"/>
           `;
-        } else if (kind === 'jeans') {
+        } else if (k === 'jacket') {
           shape = `
-            <path d="M80 56 H160 L166 238 H130 L120 128 L110 238 H74 Z" fill="${fillHex}" stroke="${strokeHex}" stroke-width="3" stroke-linejoin="round"/>
-            <line x1="80" y1="74" x2="160" y2="74" stroke="${strokeHex}" stroke-width="2.2"/>
-            <line x1="120" y1="74" x2="120" y2="112" stroke="${strokeHex}" stroke-width="2.2"/>
-            <path d="M83 84 Q96 96 102 74 M157 84 Q144 96 138 74" fill="none" stroke="${strokeHex}" stroke-opacity="0.45" stroke-width="2"/>
+            <path d="M96 60 L120 78 L144 60 L190 88 L176 130 L158 122 L158 230 L82 230 L82 122 L64 130 L50 88 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+            <line x1="120" y1="78" x2="120" y2="230" stroke="${s}" stroke-width="2"/>
+            <rect x="90" y="106" width="22" height="24" rx="2" fill="none" stroke="${s}" stroke-opacity="0.5" stroke-width="2"/>
+            <rect x="128" y="106" width="22" height="24" rx="2" fill="none" stroke="${s}" stroke-opacity="0.5" stroke-width="2"/>
+            <rect x="88" y="160" width="24" height="32" rx="2" fill="none" stroke="${s}" stroke-opacity="0.5" stroke-width="2"/>
+            <rect x="128" y="160" width="24" height="32" rx="2" fill="none" stroke="${s}" stroke-opacity="0.5" stroke-width="2"/>
           `;
-        } else if (kind === 'sneaker') {
+        } else if (k === 'blazer') {
           shape = `
-            <path d="M44 176 L58 118 L92 126 Q116 144 152 146 L190 156 Q200 162 198 178 L194 190 H46 Z" fill="${fillHex}" stroke="${strokeHex}" stroke-width="3" stroke-linejoin="round"/>
-            <rect x="44" y="182" width="154" height="16" rx="6" fill="#E3DDD2" stroke="${strokeHex}" stroke-width="3"/>
-            <path d="M104 134 L118 144 M116 140 L130 148 M128 144 L142 150" stroke="${strokeHex}" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M98 56 L120 96 L142 56 L186 84 L174 128 L156 120 L156 232 L84 232 L84 120 L66 128 L54 84 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M98 56 L92 100 L120 124 L148 100 L142 56" fill="none" stroke="${s}" stroke-width="2.2" stroke-linejoin="round"/>
+            <line x1="120" y1="124" x2="120" y2="232" stroke="${s}" stroke-opacity="0.55" stroke-width="2"/>
+            <circle cx="120" cy="154" r="3" fill="${s}"/>
+            <circle cx="120" cy="180" r="3" fill="${s}"/>
           `;
-        } else if (kind === 'safari') {
+        } else if (k === 'shirt') {
           shape = `
-            <path d="M96 60 L120 78 L144 60 L190 88 L176 130 L158 122 L158 232 L82 232 L82 122 L64 130 L50 88 Z" fill="${fillHex}" stroke="${strokeHex}" stroke-width="3" stroke-linejoin="round"/>
-            <line x1="120" y1="78" x2="120" y2="232" stroke="${strokeHex}" stroke-width="2"/>
-            <rect x="90" y="106" width="22" height="24" rx="2" fill="none" stroke="${strokeHex}" stroke-opacity="0.55" stroke-width="2"/>
-            <rect x="128" y="106" width="22" height="24" rx="2" fill="none" stroke="${strokeHex}" stroke-opacity="0.55" stroke-width="2"/>
-            <rect x="88" y="160" width="24" height="32" rx="2" fill="none" stroke="${strokeHex}" stroke-opacity="0.55" stroke-width="2"/>
-            <rect x="128" y="160" width="24" height="32" rx="2" fill="none" stroke="${strokeHex}" stroke-opacity="0.55" stroke-width="2"/>
+            <path d="M96 58 L120 76 L144 58 L188 86 L174 128 L156 120 L156 228 Q120 238 84 228 L84 120 L66 128 L52 86 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M96 58 L106 84 L120 76 L134 84 L144 58" fill="none" stroke="${s}" stroke-width="2.3" stroke-linejoin="round"/>
+            <line x1="120" y1="76" x2="120" y2="232" stroke="${s}" stroke-opacity="0.45" stroke-width="2"/>
+            <rect x="129" y="108" width="19" height="22" rx="2" fill="none" stroke="${s}" stroke-opacity="0.45" stroke-width="2"/>
+          `;
+        } else if (k === 'tshirt') {
+          shape = `
+            <path d="M94 64 Q120 82 146 64 L188 90 L172 130 L154 120 L154 228 L86 228 L86 120 L68 130 L52 90 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M94 64 Q120 86 146 64" fill="none" stroke="${s}" stroke-width="2.4"/>
+          `;
+        } else if (k === 'sweater') {
+          shape = `
+            <path d="M95 62 Q120 80 145 62 L192 92 L176 134 L156 122 L156 226 L84 226 L84 122 L64 134 L48 92 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+            <rect x="96" y="54" width="48" height="14" rx="5" fill="${fillHex}" stroke="${s}" stroke-width="2.6"/>
+            <line x1="84" y1="210" x2="156" y2="210" stroke="${s}" stroke-opacity="0.4" stroke-width="2.4"/>
+          `;
+        } else if (k === 'cardigan') {
+          shape = `
+            <path d="M96 60 L120 112 L144 60 L192 90 L176 132 L156 122 L156 228 L84 228 L84 122 L64 132 L48 90 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+            <line x1="120" y1="112" x2="120" y2="228" stroke="${s}" stroke-width="2.2"/>
+            <circle cx="120" cy="142" r="2.8" fill="${s}"/>
+            <circle cx="120" cy="170" r="2.8" fill="${s}"/>
+            <circle cx="120" cy="198" r="2.8" fill="${s}"/>
+          `;
+        } else if (k === 'pants') {
+          shape = `
+            <path d="M80 56 H160 L166 238 H130 L120 128 L110 238 H74 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+            <line x1="80" y1="74" x2="160" y2="74" stroke="${s}" stroke-width="2.2"/>
+            <line x1="120" y1="74" x2="120" y2="112" stroke="${s}" stroke-width="2.2"/>
+            <path d="M83 84 Q96 96 102 74 M157 84 Q144 96 138 74" fill="none" stroke="${s}" stroke-opacity="0.45" stroke-width="2"/>
+          `;
+        } else if (k === 'shorts') {
+          shape = `
+            <path d="M74 82 H166 L176 202 H132 L120 154 L108 202 H64 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+            <line x1="74" y1="100" x2="166" y2="100" stroke="${s}" stroke-width="2.2"/>
+            <line x1="120" y1="100" x2="120" y2="140" stroke="${s}" stroke-width="2.2"/>
+          `;
+        } else if (k === 'sneaker') {
+          shape = `
+            <path d="M44 176 L58 118 L92 126 Q116 144 152 146 L190 156 Q200 162 198 178 L194 190 H46 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+            <rect x="44" y="182" width="154" height="16" rx="6" fill="#E3DDD2" stroke="${s}" stroke-width="2.8"/>
+            <path d="M104 134 L118 144 M116 140 L130 148 M128 144 L142 150" stroke="${s}" stroke-width="2.2" stroke-linecap="round"/>
+          `;
+        } else if (k === 'boot') {
+          shape = `
+            <path d="M62 84 H114 L120 148 Q144 156 178 164 Q194 170 192 190 H58 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M56 190 H194 V206 H128 L114 202 H56 Z" fill="#3B3935" stroke="${s}" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M106 106 H116 M108 122 H118 M110 138 H120" stroke="${s}" stroke-opacity="0.55" stroke-width="2.2" stroke-linecap="round"/>
+          `;
+        } else if (k === 'backpack') {
+          shape = `
+            <path d="M98 76 Q120 50 142 76" fill="none" stroke="${s}" stroke-width="3" stroke-linecap="round"/>
+            <rect x="66" y="78" width="108" height="148" rx="28" fill="${fillHex}" stroke="${s}" stroke-width="2.8"/>
+            <rect x="84" y="148" width="72" height="58" rx="12" fill="${fillHex}" stroke="${s}" stroke-width="2.2"/>
+            <line x1="94" y1="164" x2="146" y2="164" stroke="${s}" stroke-opacity="0.5" stroke-width="2.2" stroke-linecap="round"/>
+          `;
+        } else if (k === 'tote') {
+          shape = `
+            <path d="M92 106 V68 Q120 48 148 68 V106" fill="none" stroke="${s}" stroke-width="3" stroke-linecap="round"/>
+            <path d="M66 106 H174 L166 232 H74 Z" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+            <line x1="72" y1="126" x2="168" y2="126" stroke="${s}" stroke-opacity="0.35" stroke-width="2"/>
           `;
         } else {
+          // accessory: minimalist folded scarf / ribbon
           shape = `
-            <path d="M96 58 L120 76 L144 58 L188 86 L174 128 L156 120 L156 228 Q120 238 84 228 L84 120 L66 128 L52 86 Z" fill="${fillHex}" stroke="${strokeHex}" stroke-width="3" stroke-linejoin="round"/>
-            <path d="M96 58 L106 84 L120 76 L134 84 L144 58" fill="none" stroke="${strokeHex}" stroke-width="2.4" stroke-linejoin="round"/>
-            <line x1="120" y1="76" x2="120" y2="232" stroke="${strokeHex}" stroke-opacity="0.45" stroke-width="2"/>
-            <rect x="129" y="108" width="19" height="22" rx="2" fill="none" stroke="${strokeHex}" stroke-opacity="0.45" stroke-width="2"/>
+            <rect x="74" y="72" width="92" height="54" rx="16" fill="${fillHex}" stroke="${s}" stroke-width="2.8"/>
+            <path d="M84 124 V224 H116 V124" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M124 124 V206 H156 V124" fill="${fillHex}" stroke="${s}" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M88 224 V236 M98 224 V236 M108 224 V236 M128 206 V218 M138 206 V218 M148 206 V218" stroke="${s}" stroke-width="2.2" stroke-linecap="round"/>
           `;
         }
 
@@ -2876,8 +3681,22 @@
         return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
       }
 
+      function getItemVisualSrc(item) {
+        if (item.image) return { src: item.image, isSvg: false };
+        const sil = inferSilhouetteType(item);
+        if (sil === 'none') return { src: '', isSvg: false };
+        return { src: buildDemoSvgUri(sil, resolveVisualHex(item)), isSvg: true };
+      }
+
       function renderNoPhotoCard(item, compact = false) {
-        const hex = COLOR_MAP[item.color] || '#94938E';
+        const visual = getItemVisualSrc(item);
+        if (visual.src) {
+          if (compact) {
+            return `<img src="${visual.src}" alt="${escapeHtml(item.name || '')}" style="object-fit:contain; padding:4px; background:var(--bg-subtle);" />`;
+          }
+          return `<img class="item-photo svg-art" src="${visual.src}" alt="${escapeHtml(item.name || '')}" loading="lazy" />`;
+        }
+        const hex = resolveVisualHex(item);
         const mainText = item.subColor || item.color || '未标注色';
         const subText = item.subColor ? `${item.color} · ${item.category || ''}` : (item.category || '');
         if (compact) {
@@ -3013,21 +3832,57 @@
           key: 'config',
           idleDays: 60,
           zeroWearDays: 30,
+          excludeOffSeason: true,
+          dustSeasonMode: 'auto', // 'auto' | '春' | '夏' | '秋' | '冬' | 'all'
+          tombstones: { items: {}, outfits: {}, wishlist: {} },
           initialized: true,
           imageFitMode: 'cover',
           theme: 'system' // 'system' | 'light' | 'dark'
         },
+        syncConfig: {
+          key: 'syncConfig',
+          provider: 'none', // 'none' | 'github' | 'gdrive'
+          github: {
+            owner: '',
+            repo: '',
+            branch: 'main',
+            path: 'wardrobe-sync.json',
+            token: ''
+          },
+          gdrive: {
+            clientId: '',
+            fileName: 'wardrobe-sync.json',
+            fileId: ''
+          },
+          lastSyncedAt: 0,
+          lastRemoteVersion: '',
+          dirty: false
+        },
+        syncRuntime: {
+          syncing: false,
+          lastError: '',
+          gdriveAccessToken: '',
+          gdriveTokenExpiresAt: 0,
+          gisLoaded: false
+        },
         activeTab: 'wardrobe',
         outfitsSubTab: 'templates', // 'templates' | 'calendar'
+        batchMode: false,
+        batchSelectedIds: new Set(),
+        editQueueIds: [],
         calendar: {
           year: todayDate.getFullYear(),
           month: todayDate.getMonth(), // 0-indexed
           selectedDate: getLocalDateStr(todayDate),
-          logSelectedIds: new Set()
+          logSelectedIds: new Set(),
+          logPickerCat: '全部',
+          logPickerSearch: ''
         },
         wishlistFilter: 'cooling', // 'cooling' | 'done'
         filters: {
           search: '',
+          location: 'local', // 'local' | 'remote' | 'all'
+          incompleteOnly: false,
           category: '全部',
           color: '全部',
           season: '全部',
@@ -3040,7 +3895,9 @@
         formDraft: {
           image: '',
           color: '黑色',
-          seasons: ['春', '秋']
+          seasons: ['春', '秋'],
+          location: 'local',
+          iconType: 'auto'
         },
         wishDraft: {
           image: '',
@@ -3049,7 +3906,8 @@
         },
         outfitDraft: {
           selectedIds: new Set(),
-          pickerCat: '全部'
+          pickerCat: '全部',
+          pickerSearch: ''
         },
         detailItemId: null,
         detailFitCover: false,
@@ -3082,10 +3940,21 @@
               canvas.width = width;
               canvas.height = height;
               const ctx = canvas.getContext('2d');
-              ctx.fillStyle = '#F0EDE7';
-              ctx.fillRect(0, 0, width, height);
-              ctx.drawImage(img, 0, 0, width, height);
-              const dataUrl = canvas.toDataURL('image/jpeg', quality);
+              const wantsAlpha = file && (file.type === 'image/png' || file.type === 'image/webp');
+              let dataUrl = '';
+              if (wantsAlpha) {
+                ctx.drawImage(img, 0, 0, width, height);
+                const webpUrl = canvas.toDataURL('image/webp', 0.82);
+                if (webpUrl.startsWith('data:image/webp')) {
+                  dataUrl = webpUrl;
+                }
+              }
+              if (!dataUrl) {
+                ctx.fillStyle = '#F0EDE7';
+                ctx.fillRect(0, 0, width, height);
+                ctx.drawImage(img, 0, 0, width, height);
+                dataUrl = canvas.toDataURL('image/jpeg', quality);
+              }
               const approxKb = Math.round((dataUrl.length * 3) / 4 / 1024);
               resolve({ dataUrl, approxKb });
             };
@@ -3300,6 +4169,17 @@
               await db.put('settings', state.config);
             }
           }
+          state.config.tombstones = normalizeTombstones(state.config.tombstones);
+          const savedSync = await db.get('settings', 'syncConfig');
+          if (savedSync) {
+            state.syncConfig = {
+              ...state.syncConfig,
+              ...savedSync,
+              key: 'syncConfig',
+              github: { ...state.syncConfig.github, ...(savedSync.github || {}) },
+              gdrive: { ...state.syncConfig.gdrive, ...(savedSync.gdrive || {}) }
+            };
+          }
           state.items = (await db.getAll('items')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
           state.outfits = (await db.getAll('outfits')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
           state.wishlist = (await db.getAll('wishlist')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
@@ -3412,6 +4292,7 @@
         item.updatedAt = Date.now();
         await db.put('items', item);
         state.items[idx] = item;
+        markLocalDirty();
         renderAll();
         if (state.detailItemId === itemId) renderDetailModal(itemId);
 
@@ -3477,6 +4358,7 @@
 
         await db.putMany('items', updatedItems);
         await db.put('outfits', outfit);
+        markLocalDirty();
         renderAll();
 
         showToast(`已穿「${outfit.name}」，${updatedItems.length} 件单品同步 +1`, async () => {
@@ -3496,6 +4378,7 @@
 
       async function deleteItemById(itemId) {
         await db.delete('items', itemId);
+        await recordTombstone('items', itemId);
         state.items = state.items.filter(i => i.id !== itemId);
 
         const touchedOutfits = [];
@@ -3510,6 +4393,7 @@
         if (touchedOutfits.length > 0) {
           await db.putMany('outfits', touchedOutfits);
         }
+        markLocalDirty();
         closeModal('itemDetailModal');
         renderAll();
         showToast('已删除该单品');
@@ -3518,7 +4402,72 @@
       /* ======================================================================
          11. Rendering: Tab 1 (Wardrobe)
          ====================================================================== */
+      async function submitBatchWear() {
+        const ids = Array.from(state.batchSelectedIds);
+        if (ids.length === 0) {
+          showToast('请先点选今天穿过的单品');
+          return;
+        }
+        const targetDate = getLocalDateStr();
+        const origItems = [];
+        const updatedItems = [];
+
+        for (const id of ids) {
+          const idx = state.items.findIndex(i => i.id === id);
+          if (idx !== -1) {
+            const orig = structuredClone(state.items[idx]);
+            origItems.push(orig);
+            const next = structuredClone(orig);
+            next.wearCount = (Number(next.wearCount) || 0) + 1;
+            if (!next.lastWornDate || targetDate >= next.lastWornDate) {
+              next.lastWornDate = targetDate;
+            }
+            const hist = Array.isArray(next.wearHistory) ? [...next.wearHistory] : [];
+            hist.unshift(targetDate);
+            hist.sort((a, b) => b.localeCompare(a));
+            next.wearHistory = hist.slice(0, 120);
+            next.updatedAt = Date.now();
+            state.items[idx] = next;
+            updatedItems.push(next);
+          }
+        }
+
+        await db.putMany('items', updatedItems);
+        state.batchMode = false;
+        state.batchSelectedIds.clear();
+        markLocalDirty();
+        renderAll();
+
+        showToast(`已记录今日 ${updatedItems.length} 件单品穿着 (+1)`, async () => {
+          await db.putMany('items', origItems);
+          origItems.forEach(orig => {
+            const idx = state.items.findIndex(i => i.id === orig.id);
+            if (idx !== -1) state.items[idx] = orig;
+          });
+          renderAll();
+          showToast('已撤销本次批量穿着记录');
+        });
+      }
+
       function renderFilterChips() {
+        const localCount = state.items.filter(i => getItemLocation(i) === 'local').length;
+        const remoteCount = state.items.length - localCount;
+        const locRow = document.getElementById('locationFilterRow');
+        const locs = [
+          { key: 'local', label: `手边可穿 (${localCount})` },
+          { key: 'remote', label: `异地 (${remoteCount})` },
+          { key: 'all', label: `全部 (${state.items.length})` }
+        ];
+        locRow.innerHTML = locs.map(l => `
+          <button class="chip chip-sm ${state.filters.location === l.key ? 'active' : ''}" data-loc="${l.key}" type="button">${l.label}</button>
+        `).join('');
+
+        const scopeItems = state.items.filter(i => state.filters.location === 'all' || getItemLocation(i) === state.filters.location);
+        const incompleteCount = scopeItems.filter(isIncompleteItem).length;
+        const incBtn = document.getElementById('incompleteFilterBtn');
+        incBtn.textContent = `待补全 (${incompleteCount})`;
+        incBtn.classList.toggle('earth-active', state.filters.incompleteOnly);
+
         const catRow = document.getElementById('categoryFilterRow');
         const cats = ['全部', ...CATEGORIES];
         catRow.innerHTML = cats.map(c => `
@@ -3546,6 +4495,8 @@
       function getFilteredItems() {
         const q = state.filters.search.trim().toLowerCase();
         let list = state.items.filter(item => {
+          if (state.filters.location !== 'all' && getItemLocation(item) !== state.filters.location) return false;
+          if (state.filters.incompleteOnly && !isIncompleteItem(item)) return false;
           if (state.filters.category !== '全部' && item.category !== state.filters.category) return false;
           if (state.filters.color !== '全部' && item.color !== state.filters.color) return false;
           if (state.filters.season !== '全部') {
@@ -3562,35 +4513,53 @@
         const sort = state.filters.sort;
         list = [...list].sort((a, b) => {
           if (sort === 'cpw_desc') return getEffectiveCpw(b) - getEffectiveCpw(a);
-          if (sort === 'cpw_asc') return getEffectiveCpw(a) - getEffectiveCpw(b);
-          if (sort === 'wear_asc') return (a.wearCount || 0) - (b.wearCount || 0) || (b.price || 0) - (a.price || 0);
-          if (sort === 'price_desc') return (b.price || 0) - (a.price || 0);
+          if (sort === 'cpw_asc') {
+            const ca = hasPrice(a) ? getEffectiveCpw(a) : Infinity;
+            const cb = hasPrice(b) ? getEffectiveCpw(b) : Infinity;
+            return ca - cb;
+          }
+          if (sort === 'wear_asc') return (a.wearCount || 0) - (b.wearCount || 0) || (Number(b.price) || 0) - (Number(a.price) || 0);
+          if (sort === 'price_desc') return (hasPrice(b) ? Number(b.price) : -1) - (hasPrice(a) ? Number(a.price) : -1);
           return (b.createdAt || 0) - (a.createdAt || 0);
         });
         return list;
       }
 
+      function renderBatchBar() {
+        const bar = document.getElementById('batchBar');
+        const show = state.batchMode && state.activeTab === 'wardrobe';
+        bar.classList.toggle('show', show);
+        document.getElementById('batchCountText').textContent = `已选 ${state.batchSelectedIds.size} 件`;
+        const fab = document.getElementById('fabBtn');
+        if (state.activeTab === 'wardrobe') {
+          fab.classList.toggle('hidden', state.batchMode);
+        }
+      }
+
       function renderWardrobe() {
         const totalCount = state.items.length;
-        const totalValue = state.items.reduce((sum, i) => sum + (Number(i.price) || 0), 0);
-        const totalWears = state.items.reduce((sum, i) => sum + (Number(i.wearCount) || 0), 0);
+        const pricedItems = state.items.filter(hasPrice);
+        const totalValue = pricedItems.reduce((sum, i) => sum + (Number(i.price) || 0), 0);
+        const pricedWears = pricedItems.reduce((sum, i) => sum + (Number(i.wearCount) || 0), 0);
         document.getElementById('metricCount').textContent = `${totalCount} 件`;
         document.getElementById('metricValue').textContent = formatMoney(Math.round(totalValue));
-        document.getElementById('metricCpw').textContent = totalWears > 0
-          ? `¥${(totalValue / totalWears).toFixed(1)}/次`
+        document.getElementById('metricCpw').textContent = pricedWears > 0
+          ? `¥${(totalValue / pricedWears).toFixed(1)}/次`
           : (totalCount > 0 ? '暂无穿着' : '—');
 
         renderFilterChips();
+        renderBatchBar();
 
         const filtered = getFilteredItems();
         const isFiltered = state.filters.category !== '全部'
           || state.filters.color !== '全部'
           || state.filters.season !== '全部'
+          || state.filters.incompleteOnly
           || state.filters.search.trim() !== '';
         const summaryEl = document.getElementById('filterSummary');
         if (isFiltered) {
           summaryEl.style.display = 'flex';
-          document.getElementById('filterSummaryText').textContent = `筛选结果：${filtered.length} / ${totalCount} 件`;
+          document.getElementById('filterSummaryText').textContent = `当前显示：${filtered.length} 件`;
         } else {
           summaryEl.style.display = 'none';
         }
@@ -3603,7 +4572,7 @@
           grid.innerHTML = `
             <div class="empty-state">
               <div style="font-weight:600; color:var(--ink);">${totalCount === 0 ? '衣匣还是空的' : '没有符合条件的单品'}</div>
-              <p>${totalCount === 0 ? '点击右下角 + 录入你的第一件高频常穿衣物' : '尝试切换品类、色系、季节或清空搜索关键词'}</p>
+              <p>${totalCount === 0 ? '点击右下角 + 录入你的第一件高频常穿衣物' : '尝试切换存放位置、品类、色系、季节或清空搜索关键词'}</p>
             </div>
           `;
           return;
@@ -3612,20 +4581,25 @@
         grid.style.display = 'grid';
         grid.innerHTML = filtered.map(item => {
           const idle = getIdleInfo(item, state.config);
-          const colorHex = COLOR_MAP[item.color] || '#94938E';
-          const isUnworn = (Number(item.wearCount) || 0) === 0;
+          const isRemote = getItemLocation(item) === 'remote';
+          const colorHex = resolveVisualHex(item);
+          const isUnworn = !hasPrice(item) || (Number(item.wearCount) || 0) === 0;
           const seasonStr = formatSeasonsCompact(item.seasons);
           const colorTagText = item.subColor ? `${item.category} · ${item.subColor}` : item.category;
+          const isSelected = state.batchMode && state.batchSelectedIds.has(item.id);
 
           return `
-            <article class="item-card" data-open-detail="${escapeHtml(item.id)}">
+            <article class="item-card ${state.batchMode ? 'batch-selectable' : ''} ${isSelected ? 'batch-selected' : ''}" data-open-detail="${escapeHtml(item.id)}">
               <div class="item-photo-wrap">
                 ${item.image
                   ? `<img class="item-photo" src="${item.image}" alt="${escapeHtml(item.name)}" loading="lazy" />`
                   : renderNoPhotoCard(item)
                 }
                 ${item.size ? `<span class="badge-size">${escapeHtml(item.size)}</span>` : ''}
-                ${idle.isIdle ? `<span class="badge-idle-dot">吃灰</span>` : ''}
+                ${state.batchMode
+                  ? `<span class="batch-check-overlay"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>`
+                  : (idle.isIdle ? `<span class="badge-idle-dot">吃灰</span>` : (isRemote ? `<span class="badge-remote">异地</span>` : ''))
+                }
                 ${seasonStr ? `<span class="badge-season-float">${escapeHtml(seasonStr)}</span>` : ''}
                 <span class="badge-wear tabular">${item.wearCount || 0}次</span>
               </div>
@@ -3636,12 +4610,12 @@
                     <span class="color-dot" style="background:${colorHex};"></span>
                     <span>${escapeHtml(colorTagText)}</span>
                   </span>
-                  <span class="tabular" style="flex-shrink:0;">${formatMoney(item.price)}</span>
+                  <span class="tabular" style="flex-shrink:0; ${!hasPrice(item) ? 'color:var(--accent-earth);' : ''}">${formatPriceDisplay(item)}</span>
                 </div>
                 ${item.material ? `<div class="item-material-line">${escapeHtml(item.material)}</div>` : ''}
                 <div class="item-footer">
                   <span class="cpw-text tabular ${isUnworn ? 'unworn' : ''}">${formatCpwLabel(item)}</span>
-                  <button class="quick-wear-btn" data-quick-wear="${escapeHtml(item.id)}" type="button">+1 穿</button>
+                  ${state.batchMode ? '' : `<button class="quick-wear-btn" data-quick-wear="${escapeHtml(item.id)}" type="button">+1 穿</button>`}
                 </div>
               </div>
             </article>
@@ -3683,10 +4657,12 @@
                 <div class="outfit-top">
                   <div class="outfit-collage ${collageClass}">
                     ${thumbs.length > 0
-                      ? thumbs.map(i => i.image
-                        ? `<img src="${i.image}" alt="${escapeHtml(i.name)}" loading="lazy" />`
-                        : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:var(--bg-subtle);"><span class="color-dot" style="width:18px;height:18px;background:${COLOR_MAP[i.color] || '#94938E'};"></span></div>`
-                      ).join('')
+                      ? thumbs.map(i => {
+                        const vis = getItemVisualSrc(i);
+                        return vis.src
+                          ? `<img src="${vis.src}" alt="${escapeHtml(i.name)}" loading="lazy" style="${vis.isSvg ? 'object-fit:contain;padding:2px;' : ''}" />`
+                          : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:var(--bg-subtle);"><span class="color-dot" style="width:18px;height:18px;background:${resolveVisualHex(i)};"></span></div>`;
+                      }).join('')
                       : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--ink-muted);">空</div>`
                     }
                     ${extraCount > 0 ? `<span class="outfit-more-badge">+${extraCount}</span>` : ''}
@@ -3820,10 +4796,12 @@
 
           dayContainer.innerHTML = outfitPills + `<div class="rank-list">` + uniqueItems.map(item => `
             <div class="rank-row" data-open-detail="${escapeHtml(item.id)}">
-              ${item.image
-                ? `<img class="rank-thumb" src="${item.image}" alt="${escapeHtml(item.name)}" />`
-                : `<div class="rank-thumb-swatch"><span class="color-dot" style="width:20px;height:20px;background:${COLOR_MAP[item.color] || '#94938E'};"></span></div>`
-              }
+              ${(() => {
+                const vis = getItemVisualSrc(item);
+                return vis.src
+                  ? `<img class="rank-thumb" src="${vis.src}" alt="${escapeHtml(item.name)}" style="${vis.isSvg ? 'object-fit:contain;padding:2px;' : ''}" />`
+                  : `<div class="rank-thumb-swatch"><span class="color-dot" style="width:20px;height:20px;background:${resolveVisualHex(item)};"></span></div>`;
+              })()}
               <div class="rank-info">
                 <div class="rank-name">${escapeHtml(item.name)}</div>
                 <div class="rank-meta">
@@ -3957,6 +4935,12 @@
          ====================================================================== */
       function renderInsights() {
         document.getElementById('dustThresholdHint').textContent = `${state.config.idleDays}天未穿 / ${state.config.zeroWearDays}天零穿`;
+        const dustSelect = document.getElementById('dustSeasonSelect');
+        if (dustSelect) {
+          const curSeason = getCurrentSeason();
+          dustSelect.options[0].textContent = `自动 (当前${curSeason}季)`;
+          dustSelect.value = getEffectiveDustMode(state.config);
+        }
 
         const dustItems = state.items
           .map(item => ({ item, idle: getIdleInfo(item, state.config) }))
@@ -3988,15 +4972,17 @@
             <div class="rank-list">
               ${dustItems.map(({ item, idle }) => `
                 <div class="rank-row" data-open-detail="${escapeHtml(item.id)}">
-                  ${item.image
-                    ? `<img class="rank-thumb" src="${item.image}" alt="${escapeHtml(item.name)}" />`
-                    : `<div class="rank-thumb-swatch"><span class="color-dot" style="width:20px;height:20px;background:${COLOR_MAP[item.color] || '#94938E'};"></span></div>`
-                  }
+                  ${(() => {
+                    const vis = getItemVisualSrc(item);
+                    return vis.src
+                      ? `<img class="rank-thumb" src="${vis.src}" alt="${escapeHtml(item.name)}" style="${vis.isSvg ? 'object-fit:contain;padding:2px;' : ''}" />`
+                      : `<div class="rank-thumb-swatch"><span class="color-dot" style="width:20px;height:20px;background:${resolveVisualHex(item)};"></span></div>`;
+                  })()}
                   <div class="rank-info">
                     <div class="rank-name">${escapeHtml(item.name)}</div>
                     <div class="rank-meta">
                       <span class="pill-alert tabular">${idle.label}</span>
-                      <span class="tabular">沉没 ${formatMoney(item.price)}</span>
+                      <span class="tabular">${hasPrice(item) ? `沉没 ${formatMoney(item.price)}` : '待填价'}</span>
                       <span class="tabular">${item.wearCount || 0}次</span>
                     </div>
                   </div>
@@ -4014,17 +5000,18 @@
 
         const cpwContainer = document.getElementById('cpwRankContainer');
         let ranked = [];
+        const pricedPool = state.items.filter(hasPrice);
         if (isHigh) {
-          ranked = [...state.items].sort((a, b) => getEffectiveCpw(b) - getEffectiveCpw(a)).slice(0, 8);
+          ranked = [...pricedPool].sort((a, b) => getEffectiveCpw(b) - getEffectiveCpw(a)).slice(0, 8);
         } else {
-          ranked = state.items
+          ranked = pricedPool
             .filter(i => (Number(i.wearCount) || 0) > 0)
             .sort((a, b) => getEffectiveCpw(a) - getEffectiveCpw(b))
             .slice(0, 8);
         }
 
         if (ranked.length === 0) {
-          cpwContainer.innerHTML = `<div style="text-align:center; padding:18px; color:var(--ink-muted); font-size:12px;">${isHigh ? '暂无单品数据' : '暂无已穿单品，去衣橱点一次 +1 穿吧'}</div>`;
+          cpwContainer.innerHTML = `<div style="text-align:center; padding:18px; color:var(--ink-muted); font-size:12px;">${isHigh ? '暂无已填价格的单品' : '暂无已填价且已穿的单品，去衣橱点一次 +1 穿吧'}</div>`;
         } else {
           const maxCpw = Math.max(...ranked.map(getEffectiveCpw), 1);
           const maxWears = Math.max(...ranked.map(i => Number(i.wearCount) || 1), 1);
@@ -4033,12 +5020,13 @@
             const pct = isHigh
               ? Math.max(8, Math.round((cpw / maxCpw) * 100))
               : Math.max(12, Math.round(((Number(item.wearCount) || 0) / maxWears) * 100));
+            const vis = getItemVisualSrc(item);
             return `
               <div class="rank-row" data-open-detail="${escapeHtml(item.id)}">
                 <div class="rank-num tabular ${idx < 3 ? 'top' : ''}">${idx + 1}</div>
-                ${item.image
-                  ? `<img class="rank-thumb" src="${item.image}" alt="${escapeHtml(item.name)}" />`
-                  : `<div class="rank-thumb-swatch"><span class="color-dot" style="width:20px;height:20px;background:${COLOR_MAP[item.color] || '#94938E'};"></span></div>`
+                ${vis.src
+                  ? `<img class="rank-thumb" src="${vis.src}" alt="${escapeHtml(item.name)}" style="${vis.isSvg ? 'object-fit:contain;padding:2px;' : ''}" />`
+                  : `<div class="rank-thumb-swatch"><span class="color-dot" style="width:20px;height:20px;background:${resolveVisualHex(item)};"></span></div>`
                 }
                 <div class="rank-info">
                   <div class="rank-name-row">
@@ -4046,7 +5034,7 @@
                     <span class="rank-value tabular" style="color:${isHigh ? 'var(--accent-earth)' : 'var(--accent-olive)'};">${formatCpwLabel(item)}</span>
                   </div>
                   <div class="rank-meta tabular">
-                    <span>购入 ${formatMoney(item.price)}</span>
+                    <span>购入 ${formatPriceDisplay(item)}</span>
                     <span>·</span>
                     <span>已穿 ${item.wearCount || 0} 次</span>
                     ${item.size ? `<span>· ${escapeHtml(item.size)}</span>` : ''}
@@ -4165,7 +5153,7 @@
           : '- 暂无冷静期愿望单品';
 
         const allTable = state.items.map(i =>
-          `| ${i.name} | ${i.category} | ${formatColorFull(i)} | ${i.material || '-'} | ${formatSeasonsCompact(i.seasons) || '-'} | ${i.size || '-'} | ${formatMoney(i.price)} | ${i.wearCount || 0} | ${formatCpwLabel(i)} |`
+          `| ${i.name}${getItemLocation(i) === 'remote' ? '（异地）' : ''} | ${i.category} | ${formatColorFull(i)} | ${i.material || '-'} | ${formatSeasonsCompact(i.seasons) || '-'} | ${i.size || '-'} | ${formatPriceDisplay(i)} | ${i.wearCount || 0} | ${formatCpwLabel(i)} |`
         ).join('\n');
 
         return `# 衣橱长期主义复盘清单（${today}）
@@ -4181,7 +5169,7 @@
 ## 2. 品类结构
 ${catLines}
 
-## 3. 吃灰榜预警（${state.config.idleDays}天未穿 / ${state.config.zeroWearDays}天零穿）
+## 3. 吃灰榜预警（${state.config.idleDays}天未穿 / ${state.config.zeroWearDays}天零穿${getActiveDustSeason(state.config) ? ` · 仅看${getActiveDustSeason(state.config)}季 · 已排除异地` : ' · 已排除异地'}）
 ${dustBlock}
 
 ## 4. 买前冷静期愿望单（待审查）
@@ -4196,6 +5184,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
       }
 
       function renderBackupTab() {
+        updateSyncUI();
         document.getElementById('storageItems').textContent = `${state.items.length} / ${state.wishlist.length}`;
         document.getElementById('storageOutfits').textContent = `${state.outfits.length} 套`;
         document.getElementById('storageSize').textContent = formatBytes(estimateStorageBytes());
@@ -4215,6 +5204,12 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
         btn.classList.toggle('active', isContain);
         label.textContent = isContain ? '完整图' : '填满图';
         btn.style.display = state.activeTab === 'wardrobe' ? 'inline-flex' : 'none';
+
+        const batchBtn = document.getElementById('batchWearToggleBtn');
+        const batchLbl = document.getElementById('batchWearLabel');
+        batchBtn.style.display = state.activeTab === 'wardrobe' ? 'inline-flex' : 'none';
+        batchBtn.classList.toggle('active', state.batchMode);
+        batchLbl.textContent = state.batchMode ? '退出多选' : '多选记次';
       }
 
       function renderAll() {
@@ -4254,6 +5249,47 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
         `).join('');
         const subVal = document.getElementById('itemSubColorInput').value.trim();
         renderSubColorPresets('itemSubColorPresets', state.formDraft.color, subVal);
+        renderFormSilhouettePicker();
+      }
+
+      function renderFormSilhouettePicker() {
+        const el = document.getElementById('formSilhouettePicker');
+        if (!el) return;
+        const previewItem = {
+          name: document.getElementById('itemNameInput').value.trim(),
+          category: document.getElementById('itemCategoryInput').value,
+          color: state.formDraft.color,
+          subColor: document.getElementById('itemSubColorInput').value.trim()
+        };
+        const hex = resolveVisualHex(previewItem);
+        const autoType = inferSilhouetteType({ ...previewItem, iconType: 'auto' });
+        const cur = state.formDraft.iconType || 'auto';
+
+        const autoTile = `
+          <button type="button" class="sil-opt ${cur === 'auto' ? 'selected' : ''}" data-pick-sil="auto">
+            <img src="${buildDemoSvgUri(autoType, hex)}" alt="自动" />
+            <span>自动匹配</span>
+          </button>
+        `;
+        const silTiles = SILHOUETTES.map(s => `
+          <button type="button" class="sil-opt ${cur === s.key ? 'selected' : ''}" data-pick-sil="${s.key}">
+            <img src="${buildDemoSvgUri(s.key, hex)}" alt="${s.label}" />
+            <span>${s.label}</span>
+          </button>
+        `).join('');
+        const noneTile = `
+          <button type="button" class="sil-opt ${cur === 'none' ? 'selected' : ''}" data-pick-sil="none">
+            <span class="color-dot" style="width:26px;height:26px;margin:7px 0;background:${hex};"></span>
+            <span>仅色卡</span>
+          </button>
+        `;
+        el.innerHTML = autoTile + silTiles + noneTile;
+      }
+
+      function renderFormLocationPicker() {
+        document.querySelectorAll('#formLocationPicker [data-pick-loc]').forEach(btn => {
+          btn.classList.toggle('selected', btn.dataset.pickLoc === state.formDraft.location);
+        });
       }
 
       function renderFormSeasonPicker(containerId, selectedSeasons) {
@@ -4275,52 +5311,74 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
           removeBtn.style.display = 'inline-block';
           hintEl.textContent = hintText || '已准备就绪，保存后写入本地数据库';
         } else {
-          box.textContent = '暂无图片';
+          box.textContent = '暂无实拍';
           removeBtn.style.display = 'none';
-          hintEl.textContent = '无图时将用色系与细分色色卡展示';
+          hintEl.textContent = '无图时将自动显示下方选中的线稿插画';
         }
       }
 
-      function openItemForm(editItemId = null) {
+      function openItemForm(editItemId = null, keepQueue = false) {
         const item = editItemId ? state.items.find(i => i.id === editItemId) : null;
-        document.getElementById('itemFormTitle').textContent = item ? '编辑单品信息' : '录入新单品';
+        if (item && !keepQueue) {
+          state.editQueueIds = getFilteredItems().map(i => i.id);
+        } else if (!item) {
+          state.editQueueIds = [];
+        }
+
+        const qIdx = item ? state.editQueueIds.indexOf(item.id) : -1;
+        const hasNext = item && qIdx !== -1 && qIdx < state.editQueueIds.length - 1;
+        const titleSuffix = item && qIdx !== -1 ? ` (${qIdx + 1}/${state.editQueueIds.length})` : '';
+
+        document.getElementById('itemFormTitle').textContent = item ? `编辑单品${titleSuffix}` : '录入新单品';
         document.getElementById('itemIdField').value = item ? item.id : '';
         document.getElementById('itemNameInput').value = item ? item.name : '';
         document.getElementById('itemCategoryInput').value = item ? item.category : CATEGORIES[0];
         document.getElementById('itemSizeInput').value = item ? (item.size || '') : '';
         document.getElementById('itemSubColorInput').value = item ? (item.subColor || '') : '';
         document.getElementById('itemMaterialInput').value = item ? (item.material || '') : '';
-        document.getElementById('itemPriceInput').value = item ? item.price : '';
+        document.getElementById('itemPriceInput').value = item && hasPrice(item) ? item.price : '';
         document.getElementById('itemWearInput').value = item ? (item.wearCount || 0) : 0;
-        document.getElementById('itemDateInput').value = item ? (item.purchaseDate || getLocalDateStr()) : getLocalDateStr();
+        document.getElementById('itemDateInput').value = item ? (item.purchaseDate || '') : getLocalDateStr();
         document.getElementById('itemNotesInput').value = item ? (item.notes || '') : '';
         document.getElementById('photoFileInput').value = '';
 
         state.formDraft.color = item ? (item.color || '黑色') : '黑色';
         state.formDraft.seasons = item && Array.isArray(item.seasons) ? [...item.seasons] : ['春', '秋'];
+        state.formDraft.location = item ? getItemLocation(item) : (state.filters.location === 'remote' ? 'remote' : 'local');
+        state.formDraft.iconType = item && item.iconType ? item.iconType : 'auto';
         state.formDraft.image = item ? (item.image || '') : '';
+
+        const nextBtn = document.getElementById('saveAndNextBtn');
+        nextBtn.style.display = hasNext ? 'inline-flex' : 'none';
 
         renderFormColorPicker();
         renderFormSeasonPicker('formSeasonPicker', state.formDraft.seasons);
+        renderFormLocationPicker();
         updateFormPhotoPreview(state.formDraft.image);
+        const formEl = document.getElementById('itemForm');
+        if (formEl) formEl.scrollTop = 0;
         openModal('itemFormModal');
       }
 
-      async function saveItemForm() {
+      async function saveItemForm(andNext = false) {
         const name = document.getElementById('itemNameInput').value.trim();
-        const priceRaw = document.getElementById('itemPriceInput').value;
-        const price = Number(priceRaw);
+        const priceRaw = document.getElementById('itemPriceInput').value.trim();
+        let price = '';
+        if (priceRaw !== '') {
+          const num = Number(priceRaw);
+          if (isNaN(num) || num < 0) {
+            showToast('请填写正确的购入价格，或留空待填');
+            document.getElementById('itemPriceInput').focus();
+            return;
+          }
+          price = num;
+        }
         const wearCount = Math.max(0, parseInt(document.getElementById('itemWearInput').value, 10) || 0);
-        const purchaseDate = document.getElementById('itemDateInput').value || getLocalDateStr();
+        const purchaseDate = document.getElementById('itemDateInput').value || '';
 
         if (!name) {
           showToast('请填写单品名称');
           document.getElementById('itemNameInput').focus();
-          return;
-        }
-        if (priceRaw === '' || isNaN(price) || price < 0) {
-          showToast('请填写正确的购入价格');
-          document.getElementById('itemPriceInput').focus();
           return;
         }
 
@@ -4336,6 +5394,8 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
           subColor: document.getElementById('itemSubColorInput').value.trim(),
           material: document.getElementById('itemMaterialInput').value.trim(),
           seasons: [...state.formDraft.seasons],
+          location: state.formDraft.location,
+          iconType: state.formDraft.iconType || 'auto',
           size: document.getElementById('itemSizeInput').value.trim(),
           price,
           purchaseDate,
@@ -4352,6 +5412,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
         };
 
         await db.put('items', record);
+        clearTombstone('items', record.id);
         if (existing) {
           const idx = state.items.findIndex(i => i.id === record.id);
           if (idx !== -1) state.items[idx] = record;
@@ -4359,8 +5420,20 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
           state.items.unshift(record);
         }
 
-        closeModal('itemFormModal');
+        markLocalDirty();
         renderAll();
+
+        if (andNext && existing) {
+          const curIdx = state.editQueueIds.indexOf(existing.id);
+          if (curIdx !== -1 && curIdx < state.editQueueIds.length - 1) {
+            const nextId = state.editQueueIds[curIdx + 1];
+            openItemForm(nextId, true);
+            showToast(`已保存，切换至下一件 (${curIdx + 2}/${state.editQueueIds.length})`);
+            return;
+          }
+        }
+
+        closeModal('itemFormModal');
         if (state.detailItemId === record.id) renderDetailModal(record.id);
         showToast(existing ? '单品信息已更新' : '新单品已加入衣匣');
       }
@@ -4373,9 +5446,10 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
         if (!item) return;
         state.detailItemId = itemId;
 
-        const ownedDays = daysBetween(item.purchaseDate);
+        const ownedDays = item.purchaseDate ? daysBetween(item.purchaseDate) : null;
         const idle = getIdleInfo(item, state.config);
-        const colorHex = COLOR_MAP[item.color] || '#94938E';
+        const isRemote = getItemLocation(item) === 'remote';
+        const colorHex = resolveVisualHex(item);
         const recentHistory = Array.isArray(item.wearHistory) ? item.wearHistory.slice(0, 12) : [];
         const seasonStr = formatSeasonsCompact(item.seasons);
 
@@ -4396,6 +5470,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
               </span>
               ${item.size ? `<span class="mini-tag">尺码 ${escapeHtml(item.size)}</span>` : ''}
               ${seasonStr ? `<span class="mini-tag olive">${escapeHtml(seasonStr)}</span>` : ''}
+              ${isRemote ? `<span class="mini-tag earth">异地存放</span>` : ''}
             </div>
             ${idle.isIdle ? `<span class="pill-alert tabular">${idle.label}</span>` : ''}
           </div>
@@ -4409,7 +5484,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
           <div class="detail-stat-grid">
             <div class="detail-stat-box">
               <div class="detail-stat-k">购入价格</div>
-              <div class="detail-stat-v tabular">${formatMoney(item.price)}</div>
+              <div class="detail-stat-v tabular" style="${!hasPrice(item) ? 'color:var(--accent-earth);' : ''}">${formatPriceDisplay(item)}</div>
             </div>
             <div class="detail-stat-box">
               <div class="detail-stat-k">累计穿着</div>
@@ -4417,15 +5492,15 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
             </div>
             <div class="detail-stat-box">
               <div class="detail-stat-k">当前 CPW</div>
-              <div class="detail-stat-v tabular" style="color:${item.wearCount > 0 ? 'var(--accent-olive)' : 'var(--accent-earth)'};">${formatCpwLabel(item)}</div>
+              <div class="detail-stat-v tabular" style="color:${hasPrice(item) && item.wearCount > 0 ? 'var(--accent-olive)' : 'var(--accent-earth)'};">${formatCpwLabel(item)}</div>
             </div>
             <div class="detail-stat-box">
               <div class="detail-stat-k">购入日期</div>
-              <div class="detail-stat-v tabular" style="font-size:12px;">${escapeHtml(item.purchaseDate || '—')}</div>
+              <div class="detail-stat-v tabular" style="font-size:12px;">${escapeHtml(item.purchaseDate || '未填')}</div>
             </div>
             <div class="detail-stat-box">
               <div class="detail-stat-k">已持有</div>
-              <div class="detail-stat-v tabular">${ownedDays} 天</div>
+              <div class="detail-stat-v tabular">${ownedDays !== null ? `${ownedDays} 天` : '—'}</div>
             </div>
             <div class="detail-stat-box">
               <div class="detail-stat-k">最近穿着</div>
@@ -4494,8 +5569,16 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
           <button class="chip ${state.outfitDraft.pickerCat === c ? 'active' : ''}" data-picker-cat="${c}" type="button">${c}</button>
         `).join('');
 
+        const q = (state.outfitDraft.pickerSearch || '').trim().toLowerCase();
         const grid = document.getElementById('outfitPickerGrid');
-        const filtered = state.items.filter(i => state.outfitDraft.pickerCat === '全部' || i.category === state.outfitDraft.pickerCat);
+        const filtered = state.items.filter(i => {
+          if (state.outfitDraft.pickerCat !== '全部' && i.category !== state.outfitDraft.pickerCat) return false;
+          if (q) {
+            const hay = `${i.name} ${i.color} ${i.subColor || ''} ${i.material || ''} ${i.size || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
 
         if (filtered.length === 0) {
           grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:20px; font-size:12px; color:var(--ink-muted);">该分类下暂无可选单品</div>`;
@@ -4527,6 +5610,9 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
         document.getElementById('outfitNotesInput').value = outfit ? (outfit.notes || '') : '';
         state.outfitDraft.selectedIds = new Set(outfit ? outfit.itemIds : []);
         state.outfitDraft.pickerCat = '全部';
+        state.outfitDraft.pickerSearch = '';
+        const oSearch = document.getElementById('outfitPickerSearch');
+        if (oSearch) oSearch.value = '';
         renderOutfitPicker();
         openModal('outfitFormModal');
       }
@@ -4562,6 +5648,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
         };
 
         await db.put('outfits', record);
+        clearTombstone('outfits', record.id);
         if (existing) {
           const idx = state.outfits.findIndex(o => o.id === record.id);
           if (idx !== -1) state.outfits[idx] = record;
@@ -4569,6 +5656,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
           state.outfits.unshift(record);
         }
 
+        markLocalDirty();
         closeModal('outfitFormModal');
         renderAll();
         showToast(existing ? '搭配已更新' : '搭配模板已保存');
@@ -4585,11 +5673,27 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
           outfitsSec.style.display = 'none';
         }
 
+        const calCatRow = document.getElementById('calLogCatRow');
+        const cats = ['全部', ...CATEGORIES];
+        calCatRow.innerHTML = cats.map(c => `
+          <button class="chip chip-sm ${state.calendar.logPickerCat === c ? 'active' : ''}" data-cal-picker-cat="${c}" type="button">${c}</button>
+        `).join('');
+
+        const q = (state.calendar.logPickerSearch || '').trim().toLowerCase();
+        const calFiltered = state.items.filter(item => {
+          if (state.calendar.logPickerCat !== '全部' && item.category !== state.calendar.logPickerCat) return false;
+          if (q) {
+            const hay = `${item.name} ${item.color} ${item.subColor || ''} ${item.material || ''} ${item.size || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
         const grid = document.getElementById('calLogGrid');
-        if (state.items.length === 0) {
-          grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:20px; font-size:12px; color:var(--ink-muted);">衣橱暂无单品</div>`;
+        if (calFiltered.length === 0) {
+          grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:20px; font-size:12px; color:var(--ink-muted);">没有匹配的单品</div>`;
         } else {
-          grid.innerHTML = state.items.map(item => {
+          grid.innerHTML = calFiltered.map(item => {
             const selected = state.calendar.logSelectedIds.has(item.id);
             return `
               <div class="picker-tile ${selected ? 'selected' : ''}" data-cal-toggle-item="${escapeHtml(item.id)}">
@@ -4608,6 +5712,10 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
       function openCalLogModal() {
         document.getElementById('calLogTitle').textContent = `记录 ${state.calendar.selectedDate} 穿搭`;
         state.calendar.logSelectedIds = new Set();
+        state.calendar.logPickerCat = '全部';
+        state.calendar.logPickerSearch = '';
+        const cSearch = document.getElementById('calLogSearch');
+        if (cSearch) cSearch.value = '';
         renderCalLogPicker();
         openModal('calLogModal');
       }
@@ -4638,6 +5746,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
           }
         }
         await db.putMany('items', updated);
+        markLocalDirty();
         closeModal('calLogModal');
         renderAll();
         showToast(`已记录 ${targetDate} 的 ${updated.length} 件单品穿搭`);
@@ -4735,6 +5844,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
         };
 
         await db.put('wishlist', record);
+        clearTombstone('wishlist', record.id);
         if (existing) {
           const idx = state.wishlist.findIndex(w => w.id === record.id);
           if (idx !== -1) state.wishlist[idx] = record;
@@ -4742,6 +5852,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
           state.wishlist.unshift(record);
         }
 
+        markLocalDirty();
         closeModal('wishFormModal');
         renderAll();
         showToast(existing ? '愿望单已更新' : `已加入 ${record.coolDays} 天冷静期`);
@@ -4778,23 +5889,892 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
         await db.put('wishlist', updatedWish);
         state.items.unshift(newItem);
         state.wishlist[idx] = updatedWish;
+        markLocalDirty();
         renderAll();
         showToast(`「${wish.name}」已转入衣橱`);
+      }
+
+      /* ======================================================================
+         19B. Dual Cloud Sync Engine (GitHub Private Repo + Google Drive 5T)
+         ====================================================================== */
+      function normalizeTombstones(raw) {
+        const src = raw && typeof raw === 'object' ? raw : {};
+        return {
+          items: src.items && typeof src.items === 'object' ? { ...src.items } : {},
+          outfits: src.outfits && typeof src.outfits === 'object' ? { ...src.outfits } : {},
+          wishlist: src.wishlist && typeof src.wishlist === 'object' ? { ...src.wishlist } : {}
+        };
+      }
+
+      async function saveSyncConfig() {
+        state.syncConfig.key = 'syncConfig';
+        await db.put('settings', state.syncConfig);
+        updateSyncUI();
+      }
+
+      function markLocalDirty() {
+        if (!state.syncConfig.dirty) {
+          state.syncConfig.dirty = true;
+          db.put('settings', state.syncConfig).catch(() => {});
+        }
+        updateSyncUI();
+      }
+
+      async function recordTombstone(col, id) {
+        if (!id) return;
+        state.config.tombstones = normalizeTombstones(state.config.tombstones);
+        state.config.tombstones[col][id] = Date.now();
+        await db.put('settings', state.config);
+      }
+
+      function clearTombstone(col, id) {
+        if (!id || !state.config.tombstones || !state.config.tombstones[col]) return;
+        if (state.config.tombstones[col][id]) {
+          delete state.config.tombstones[col][id];
+          db.put('settings', state.config).catch(() => {});
+        }
+      }
+
+      function buildSanitizedBackupPayload() {
+        const cleanSettings = {
+          key: 'config',
+          idleDays: state.config.idleDays,
+          zeroWearDays: state.config.zeroWearDays,
+          excludeOffSeason: state.config.excludeOffSeason,
+          dustSeasonMode: state.config.dustSeasonMode || 'auto',
+          initialized: true,
+          v2Migrated: true,
+          imageFitMode: state.config.imageFitMode || 'cover',
+          theme: state.config.theme || 'system',
+          tombstones: normalizeTombstones(state.config.tombstones)
+        };
+        return {
+          app: 'MinimalWardrobe',
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          settings: cleanSettings,
+          tombstones: cleanSettings.tombstones,
+          items: state.items,
+          outfits: state.outfits,
+          wishlist: state.wishlist
+        };
+      }
+
+      function isSyncConfigured(cfg = state.syncConfig) {
+        if (!cfg || cfg.provider === 'none') return false;
+        if (cfg.provider === 'github') {
+          const g = cfg.github || {};
+          return Boolean((g.owner || '').trim() && (g.repo || '').trim() && (g.token || '').trim());
+        }
+        if (cfg.provider === 'gdrive') {
+          const d = cfg.gdrive || {};
+          return Boolean((d.clientId || '').trim());
+        }
+        return false;
+      }
+
+      function formatRelativeSyncTime(ts) {
+        if (!ts) return '尚未同步';
+        const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+        if (diffSec < 60) return '刚刚同步';
+        if (diffSec < 3600) return `${Math.floor(diffSec / 60)} 分钟前`;
+        if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} 小时前`;
+        const d = new Date(ts);
+        return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+
+      function updateSyncUI() {
+        const cfg = state.syncConfig;
+        const configured = isSyncConfigured(cfg);
+        const online = navigator.onLine !== false;
+        const syncing = state.syncRuntime.syncing;
+
+        // 1. Header Cloud Sync Button
+        const dot = document.getElementById('headerSyncDot');
+        const icon = document.getElementById('headerSyncIcon');
+        const btn = document.getElementById('headerSyncBtn');
+        if (dot && icon && btn) {
+          dot.className = 'sync-dot';
+          icon.classList.toggle('sync-spinning', syncing);
+          if (syncing) {
+            dot.classList.add('dirty');
+            btn.title = '正在与云端同步...';
+          } else if (!configured) {
+            btn.title = '云端同步未配置（点击前往设置）';
+          } else if (!online) {
+            btn.title = '当前离线（联网后点击即可同步）';
+          } else if (state.syncRuntime.lastError) {
+            dot.classList.add('error');
+            btn.title = `上次同步失败：${state.syncRuntime.lastError}`;
+          } else if (cfg.dirty) {
+            dot.classList.add('dirty');
+            btn.title = '本地有未同步更改（点击一键同步）';
+          } else if (cfg.lastSyncedAt) {
+            dot.classList.add('synced');
+            btn.title = `云端已同步（${formatRelativeSyncTime(cfg.lastSyncedAt)}）`;
+          } else {
+            dot.classList.add('dirty');
+            btn.title = '点击执行首次云端同步';
+          }
+        }
+
+        // 2. Backup Tab Cloud Sync Panel
+        const prov = cfg.provider || 'none';
+        document.querySelectorAll('[data-sync-provider]').forEach(el => {
+          el.classList.toggle('active', el.dataset.syncProvider === prov);
+        });
+        const ghBox = document.getElementById('syncGithubBox');
+        const gdBox = document.getElementById('syncGdriveBox');
+        const actWrap = document.getElementById('syncActionsWrap');
+        if (ghBox) ghBox.style.display = prov === 'github' ? 'block' : 'none';
+        if (gdBox) gdBox.style.display = prov === 'gdrive' ? 'block' : 'none';
+        if (actWrap) actWrap.style.display = prov !== 'none' ? 'block' : 'none';
+
+        const switchAccBtn = document.getElementById('gdSwitchAccountBtn');
+        if (switchAccBtn) switchAccBtn.style.display = prov === 'gdrive' ? 'inline-block' : 'none';
+
+        const originCode = document.getElementById('currentOriginCode');
+        if (originCode) {
+          originCode.textContent = location.origin && location.origin !== 'null' ? location.origin : '需通过 https:// 网址打开';
+        }
+
+        const pill = document.getElementById('syncStatusPill');
+        if (pill) {
+          pill.className = 'sync-status-pill';
+          if (prov === 'none') {
+            pill.textContent = '未启用';
+          } else if (syncing) {
+            pill.classList.add('dirty');
+            pill.textContent = '同步中...';
+          } else if (!configured) {
+            pill.textContent = '待填写配置';
+          } else if (!online) {
+            pill.textContent = '当前离线';
+          } else if (state.syncRuntime.lastError) {
+            pill.classList.add('error');
+            pill.textContent = '同步异常';
+          } else if (cfg.dirty) {
+            pill.classList.add('dirty');
+            pill.textContent = '有更改待同步';
+          } else if (cfg.lastSyncedAt) {
+            pill.classList.add('synced');
+            pill.textContent = `已同步 · ${formatRelativeSyncTime(cfg.lastSyncedAt)}`;
+          } else {
+            pill.textContent = '待首次同步';
+          }
+        }
+
+        const syncNowBtn = document.getElementById('syncNowBtn');
+        const syncNowLbl = document.getElementById('syncNowBtnLabel');
+        if (syncNowBtn && syncNowLbl) {
+          syncNowBtn.disabled = syncing;
+          syncNowBtn.style.opacity = syncing ? '0.65' : '1';
+          syncNowLbl.textContent = syncing ? '正在与云端合并同步...' : '立即智能双向同步';
+        }
+
+        const lastTimeEl = document.getElementById('syncLastTimeText');
+        const dirtyEl = document.getElementById('syncDirtyText');
+        if (lastTimeEl) {
+          const engineName = prov === 'github' ? 'GitHub 私有库' : (prov === 'gdrive' ? 'Google 云盘' : '');
+          lastTimeEl.textContent = cfg.lastSyncedAt
+            ? `${engineName} · 上次同步：${formatRelativeSyncTime(cfg.lastSyncedAt)}`
+            : `${engineName} · 尚未执行同步`;
+        }
+        if (dirtyEl) {
+          dirtyEl.textContent = cfg.dirty ? '本地有未上传更改' : (cfg.lastSyncedAt ? '两端已一致' : '');
+          dirtyEl.style.color = cfg.dirty ? 'var(--accent-earth)' : 'var(--accent-olive)';
+        }
+      }
+
+      function populateSyncFormFields() {
+        const g = state.syncConfig.github || {};
+        const d = state.syncConfig.gdrive || {};
+        const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+        setVal('ghOwnerInput', g.owner);
+        setVal('ghRepoInput', g.repo);
+        setVal('ghBranchInput', g.branch || 'main');
+        setVal('ghPathInput', g.path || 'wardrobe-sync.json');
+        setVal('ghTokenInput', g.token);
+        setVal('gdClientIdInput', d.clientId);
+        setVal('gdFileNameInput', d.fileName || 'wardrobe-sync.json');
+        updateSyncUI();
+      }
+
+      function readSyncFormIntoState() {
+        const g = state.syncConfig.github;
+        const d = state.syncConfig.gdrive;
+        const prevGhKey = `${g.owner}/${g.repo}/${g.branch}/${g.path}`;
+        const prevGdKey = `${d.clientId}/${d.fileName}`;
+
+        g.owner = (document.getElementById('ghOwnerInput')?.value || '').trim();
+        g.repo = (document.getElementById('ghRepoInput')?.value || '').trim();
+        g.branch = (document.getElementById('ghBranchInput')?.value || '').trim() || 'main';
+        g.path = (document.getElementById('ghPathInput')?.value || '').trim().replace(/^\/+/, '') || 'wardrobe-sync.json';
+        g.token = (document.getElementById('ghTokenInput')?.value || '').trim();
+
+        d.clientId = (document.getElementById('gdClientIdInput')?.value || '').trim();
+        d.fileName = (document.getElementById('gdFileNameInput')?.value || '').trim() || 'wardrobe-sync.json';
+
+        if (`${g.owner}/${g.repo}/${g.branch}/${g.path}` !== prevGhKey && state.syncConfig.provider === 'github') {
+          state.syncConfig.lastRemoteVersion = '';
+        }
+        if (`${d.clientId}/${d.fileName}` !== prevGdKey && state.syncConfig.provider === 'gdrive') {
+          d.fileId = '';
+          state.syncConfig.lastRemoteVersion = '';
+          state.syncRuntime.gdriveAccessToken = '';
+          state.syncRuntime.gdriveTokenExpiresAt = 0;
+        }
+      }
+
+      /* ---------- UTF-8 Safe Base64 Helpers (No Stack Overflow on 10MB+ JSON) ---------- */
+      function utf8ToBase64(str) {
+        return new Promise((resolve, reject) => {
+          const blob = new Blob([str], { type: 'application/json;charset=utf-8' });
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('数据编码失败'));
+          reader.onload = () => {
+            const res = String(reader.result || '');
+            const idx = res.indexOf(',');
+            resolve(idx >= 0 ? res.slice(idx + 1) : res);
+          };
+          reader.readAsDataURL(blob);
+        });
+      }
+
+      function base64ToUtf8(b64) {
+        const clean = String(b64 || '').replace(/\s+/g, '');
+        const bin = atob(clean);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder('utf-8').decode(bytes);
+      }
+
+      /* ---------- Smart Bidirectional Merge (Tombstones + UpdatedAt + Wear Union) ---------- */
+      function mergeWearFields(newerRec, olderRec) {
+        const countDates = (arr) => {
+          const m = new Map();
+          if (Array.isArray(arr)) {
+            for (const d of arr) {
+              if (d) m.set(d, (m.get(d) || 0) + 1);
+            }
+          }
+          return m;
+        };
+        const mapNew = countDates(newerRec.wearHistory);
+        const mapOld = countDates(olderRec.wearHistory);
+        const allDates = new Set([...mapNew.keys(), ...mapOld.keys()]);
+
+        const mergedHist = [];
+        let extraWearsFromOlder = 0;
+        for (const d of allDates) {
+          const cNew = mapNew.get(d) || 0;
+          const cOld = mapOld.get(d) || 0;
+          if (cOld > cNew) extraWearsFromOlder += (cOld - cNew);
+          const maxC = Math.max(cNew, cOld);
+          for (let i = 0; i < maxC; i++) mergedHist.push(d);
+        }
+        mergedHist.sort((a, b) => b.localeCompare(a));
+        const cappedHist = mergedHist.slice(0, 120);
+
+        const newCount = Number(newerRec.wearCount) || 0;
+        const oldCount = Number(olderRec.wearCount) || 0;
+        const mergedCount = Math.max(newCount + extraWearsFromOlder, oldCount, cappedHist.length);
+        const mergedLast = mergedCount === 0
+          ? ''
+          : (cappedHist[0] || newerRec.lastWornDate || olderRec.lastWornDate || '');
+
+        return {
+          wearHistory: cappedHist,
+          wearCount: mergedCount,
+          lastWornDate: mergedLast,
+          wearChanged: extraWearsFromOlder > 0 || mergedCount !== newCount
+        };
+      }
+
+      function smartMergePayloads(localPayload, remotePayload) {
+        const localTombs = normalizeTombstones(localPayload.tombstones || localPayload.settings?.tombstones);
+        const remoteTombs = normalizeTombstones(remotePayload.tombstones || remotePayload.settings?.tombstones);
+        const mergedTombs = { items: {}, outfits: {}, wishlist: {} };
+
+        for (const col of ['items', 'outfits', 'wishlist']) {
+          const allDelIds = new Set([...Object.keys(localTombs[col]), ...Object.keys(remoteTombs[col])]);
+          for (const id of allDelIds) {
+            mergedTombs[col][id] = Math.max(Number(localTombs[col][id]) || 0, Number(remoteTombs[col][id]) || 0);
+          }
+        }
+
+        const stats = { fromRemoteAdded: 0, fromRemoteUpdated: 0, deletedCount: 0, localNewerOrMerged: 0 };
+
+        function mergeCollection(col, localArr, remoteArr, hasWear) {
+          const lMap = new Map((localArr || []).map(x => [x.id, x]));
+          const rMap = new Map((remoteArr || []).map(x => [x.id, x]));
+          const allIds = new Set([...lMap.keys(), ...rMap.keys()]);
+          const result = [];
+
+          for (const id of allIds) {
+            let L = lMap.get(id) || null;
+            let R = rMap.get(id) || null;
+            const delTs = mergedTombs[col][id] || 0;
+
+            if (L && (L.updatedAt || L.createdAt || 0) <= delTs) L = null;
+            if (R && (R.updatedAt || R.createdAt || 0) <= delTs) R = null;
+
+            if (!L && !R) {
+              stats.deletedCount++;
+              continue;
+            }
+            if (L && !R) {
+              result.push(structuredClone(L));
+              stats.localNewerOrMerged++;
+              continue;
+            }
+            if (!L && R) {
+              result.push(structuredClone(R));
+              if (col === 'items') stats.fromRemoteAdded++;
+              continue;
+            }
+
+            const lTs = Number(L.updatedAt || L.createdAt || 0);
+            const rTs = Number(R.updatedAt || R.createdAt || 0);
+            const newer = lTs >= rTs ? L : R;
+            const older = lTs >= rTs ? R : L;
+            const merged = structuredClone(newer);
+
+            if (hasWear) {
+              const wf = mergeWearFields(newer, older);
+              merged.wearHistory = wf.wearHistory;
+              merged.wearCount = wf.wearCount;
+              merged.lastWornDate = wf.lastWornDate;
+              if (wf.wearChanged) {
+                merged.updatedAt = Math.max(lTs, rTs, Date.now());
+                stats.localNewerOrMerged++;
+              }
+            }
+
+            if (rTs > lTs && col === 'items') {
+              stats.fromRemoteUpdated++;
+            } else if (lTs > rTs) {
+              stats.localNewerOrMerged++;
+            }
+            result.push(merged);
+          }
+
+          result.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          return result;
+        }
+
+        const mergedItems = mergeCollection('items', localPayload.items, remotePayload.items, true);
+        const mergedOutfits = mergeCollection('outfits', localPayload.outfits, remotePayload.outfits, true);
+        const mergedWishlist = mergeCollection('wishlist', localPayload.wishlist, remotePayload.wishlist, false);
+
+        const rSet = remotePayload.settings || {};
+        const mergedSettings = {
+          ...state.config,
+          idleDays: state.syncConfig.dirty ? state.config.idleDays : (rSet.idleDays || state.config.idleDays),
+          zeroWearDays: state.syncConfig.dirty ? state.config.zeroWearDays : (rSet.zeroWearDays || state.config.zeroWearDays),
+          dustSeasonMode: state.syncConfig.dirty ? state.config.dustSeasonMode : (rSet.dustSeasonMode || state.config.dustSeasonMode),
+          excludeOffSeason: state.syncConfig.dirty ? state.config.excludeOffSeason : (rSet.excludeOffSeason !== undefined ? rSet.excludeOffSeason : state.config.excludeOffSeason),
+          tombstones: mergedTombs,
+          key: 'config',
+          initialized: true,
+          v2Migrated: true
+        };
+
+        return {
+          items: mergedItems,
+          outfits: mergedOutfits,
+          wishlist: mergedWishlist,
+          settings: mergedSettings,
+          tombstones: mergedTombs,
+          stats
+        };
+      }
+
+      async function applyMergedStateToDB({ items, outfits, wishlist, settings }) {
+        await db.clear('items');
+        await db.clear('outfits');
+        await db.clear('wishlist');
+        await db.putMany('items', items);
+        await db.putMany('outfits', outfits);
+        await db.putMany('wishlist', wishlist);
+        state.config = { ...state.config, ...settings, key: 'config', initialized: true };
+        state.config.tombstones = normalizeTombstones(state.config.tombstones);
+        await db.put('settings', state.config);
+        state.items = items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        state.outfits = outfits.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        state.wishlist = wishlist.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        renderAll();
+      }
+
+      /* ---------- Engine 1: GitHub Private Repository Adapter ---------- */
+      function encodeRepoPath(p) {
+        return String(p || '').split('/').filter(Boolean).map(encodeURIComponent).join('/');
+      }
+
+      function githubHeaders(token) {
+        return {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2022-11-28'
+        };
+      }
+
+      async function githubCheckMeta(gh) {
+        const parts = (gh.path || 'wardrobe-sync.json').split('/').filter(Boolean);
+        const fileName = parts.pop() || 'wardrobe-sync.json';
+        const dirPath = parts.join('/');
+        const branchQ = gh.branch ? `?ref=${encodeURIComponent(gh.branch)}` : '';
+        const dirSeg = dirPath ? `/${encodeRepoPath(dirPath)}` : '';
+        const url = `https://api.github.com/repos/${encodeURIComponent(gh.owner)}/${encodeURIComponent(gh.repo)}/contents${dirSeg}${branchQ}`;
+
+        const resp = await fetch(url, { headers: githubHeaders(gh.token), cache: 'no-store' });
+        if (resp.status === 404) {
+          const repoResp = await fetch(`https://api.github.com/repos/${encodeURIComponent(gh.owner)}/${encodeURIComponent(gh.repo)}`, {
+            headers: githubHeaders(gh.token),
+            cache: 'no-store'
+          });
+          if (repoResp.status === 401) throw new Error('GitHub Token 无效或已过期');
+          if (repoResp.status === 403) throw new Error('GitHub Token 权限不足');
+          if (repoResp.status === 404) throw new Error('找不到指定的 GitHub 仓库，请检查用户名、仓库名及 Token 授权范围');
+          return { exists: false, version: '', sha: '' };
+        }
+        if (resp.status === 401) throw new Error('GitHub Token 无效或已过期');
+        if (resp.status === 403) throw new Error('GitHub 权限不足，请确认 Token 已勾选 Contents 读写权限');
+        if (!resp.ok) throw new Error(`GitHub 请求失败 (HTTP ${resp.status})`);
+
+        const list = await resp.json();
+        if (!Array.isArray(list)) return { exists: false, version: '', sha: '' };
+        const found = list.find(entry => entry.type === 'file' && entry.name === fileName);
+        if (!found) return { exists: false, version: '', sha: '' };
+        return { exists: true, version: found.sha, sha: found.sha, size: found.size || 0 };
+      }
+
+      async function githubDownload(gh, sha) {
+        const url = `https://api.github.com/repos/${encodeURIComponent(gh.owner)}/${encodeURIComponent(gh.repo)}/git/blobs/${encodeURIComponent(sha)}`;
+        const resp = await fetch(url, { headers: githubHeaders(gh.token), cache: 'no-store' });
+        if (!resp.ok) throw new Error(`拉取 GitHub 云端文件失败 (HTTP ${resp.status})`);
+        const blobData = await resp.json();
+        const text = base64ToUtf8(blobData.content || '');
+        const parsed = JSON.parse(text);
+        if (!parsed || !Array.isArray(parsed.items)) {
+          throw new Error('云端 JSON 格式无效（缺少 items 数组）');
+        }
+        return parsed;
+      }
+
+      async function githubUpload(gh, payloadObj, existingSha = '') {
+        const jsonStr = JSON.stringify(payloadObj);
+        const contentB64 = await utf8ToBase64(jsonStr);
+        const url = `https://api.github.com/repos/${encodeURIComponent(gh.owner)}/${encodeURIComponent(gh.repo)}/contents/${encodeRepoPath(gh.path || 'wardrobe-sync.json')}`;
+        const now = new Date();
+        const stamp = `${getLocalDateStr(now)} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const body = {
+          message: `sync wardrobe (${payloadObj.items.length} items) ${stamp}`,
+          content: contentB64
+        };
+        if (gh.branch) body.branch = gh.branch;
+        if (existingSha) body.sha = existingSha;
+
+        const resp = await fetch(url, {
+          method: 'PUT',
+          headers: { ...githubHeaders(gh.token), 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        if (resp.status === 401) throw new Error('GitHub Token 无效或已过期');
+        if (resp.status === 403) throw new Error('GitHub 写入被拒，请确认 Token 的 Contents 权限为 Read and write');
+        if (resp.status === 409) throw new Error('云端文件刚刚被其他设备修改，请再次点击同步以合并');
+        if (!resp.ok) {
+          let detail = '';
+          try { const errJson = await resp.json(); detail = errJson.message ? `：${errJson.message}` : ''; } catch {}
+          throw new Error(`上传至 GitHub 失败 (HTTP ${resp.status})${detail}`);
+        }
+        const res = await resp.json();
+        return { version: res?.content?.sha || '', sha: res?.content?.sha || '' };
+      }
+
+      /* ---------- Engine 2: Google Drive API v3 (5T) Adapter ---------- */
+      function ensureGisLoaded() {
+        if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+          state.syncRuntime.gisLoaded = true;
+          return Promise.resolve();
+        }
+        return new Promise((resolve, reject) => {
+          const existing = document.getElementById('gisClientScript');
+          let settled = false;
+          const timer = setTimeout(() => {
+            if (!settled) {
+              settled = true;
+              reject(new Error('加载 Google 授权服务超时，请确认当前网络可访问 Google'));
+            }
+          }, 12000);
+
+          const onReady = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+              state.syncRuntime.gisLoaded = true;
+              resolve();
+            } else {
+              reject(new Error('Google 授权组件初始化失败'));
+            }
+          };
+
+          if (existing) {
+            existing.addEventListener('load', onReady, { once: true });
+            existing.addEventListener('error', () => {
+              if (!settled) { settled = true; clearTimeout(timer); reject(new Error('无法加载 Google 授权脚本，请检查网络环境')); }
+            }, { once: true });
+            return;
+          }
+
+          const s = document.createElement('script');
+          s.id = 'gisClientScript';
+          s.src = 'https://accounts.google.com/gsi/client';
+          s.async = true;
+          s.defer = true;
+          s.onload = onReady;
+          s.onerror = () => {
+            if (!settled) {
+              settled = true;
+              clearTimeout(timer);
+              reject(new Error('无法加载 Google 授权组件，请确认当前网络可访问 Google 服务'));
+            }
+          };
+          document.head.appendChild(s);
+        });
+      }
+
+      async function getGdriveToken(clientId, forcePrompt = false) {
+        if (!forcePrompt && state.syncRuntime.gdriveAccessToken && Date.now() < state.syncRuntime.gdriveTokenExpiresAt) {
+          return state.syncRuntime.gdriveAccessToken;
+        }
+        await ensureGisLoaded();
+        return new Promise((resolve, reject) => {
+          try {
+            const client = window.google.accounts.oauth2.initTokenClient({
+              client_id: clientId,
+              scope: 'https://www.googleapis.com/auth/drive.file',
+              callback: (resp) => {
+                if (resp.error) {
+                  reject(new Error(`Google 授权失败：${resp.error_description || resp.error}`));
+                  return;
+                }
+                const expiresIn = Number(resp.expires_in) || 3500;
+                state.syncRuntime.gdriveAccessToken = resp.access_token;
+                state.syncRuntime.gdriveTokenExpiresAt = Date.now() + Math.max(60, expiresIn - 90) * 1000;
+                resolve(resp.access_token);
+              },
+              error_callback: (err) => {
+                reject(new Error(err?.type === 'popup_closed' ? '已取消 Google 账号授权弹窗' : 'Google 授权弹窗被拦截，请允许浏览器弹出窗口'));
+              }
+            });
+            client.requestAccessToken({ prompt: forcePrompt ? 'select_account consent' : '' });
+          } catch (err) {
+            reject(new Error(`初始化 Google 授权失败：${err.message || err}`));
+          }
+        });
+      }
+
+      async function gdriveCheckMeta(gd, token) {
+        const authHeader = { 'Authorization': `Bearer ${token}` };
+        if (gd.fileId) {
+          const r = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(gd.fileId)}?fields=id,name,modifiedTime,trashed,size`, {
+            headers: authHeader,
+            cache: 'no-store'
+          });
+          if (r.ok) {
+            const meta = await r.json();
+            if (meta && meta.id && !meta.trashed) {
+              return { exists: true, fileId: meta.id, version: meta.modifiedTime || '', size: Number(meta.size) || 0 };
+            }
+          }
+          if (r.status === 401) {
+            state.syncRuntime.gdriveAccessToken = '';
+            throw new Error('Google 登录凭证已过期，请再点一次重新授权');
+          }
+        }
+
+        const safeName = (gd.fileName || 'wardrobe-sync.json').replace(/'/g, "\'");
+        const q = `name='${safeName}' and trashed=false`;
+        const searchUrl = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name,modifiedTime,size)&orderBy=modifiedTime%20desc&pageSize=1&spaces=drive`;
+        const sr = await fetch(searchUrl, { headers: authHeader, cache: 'no-store' });
+        if (sr.status === 401) {
+          state.syncRuntime.gdriveAccessToken = '';
+          throw new Error('Google 登录凭证已过期，请再点一次重新授权');
+        }
+        if (!sr.ok) throw new Error(`查询 Google 云盘失败 (HTTP ${sr.status})`);
+        const sJson = await sr.json();
+        const file = Array.isArray(sJson.files) && sJson.files[0] ? sJson.files[0] : null;
+        if (!file) return { exists: false, fileId: '', version: '' };
+
+        gd.fileId = file.id;
+        return { exists: true, fileId: file.id, version: file.modifiedTime || '', size: Number(file.size) || 0 };
+      }
+
+      async function gdriveDownload(fileId, token) {
+        const resp = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
+          headers: { 'Authorization': `Bearer ${token}` },
+          cache: 'no-store'
+        });
+        if (!resp.ok) throw new Error(`下载 Google 云盘备份失败 (HTTP ${resp.status})`);
+        const parsed = await resp.json();
+        if (!parsed || !Array.isArray(parsed.items)) {
+          throw new Error('云端备份文件格式无效（缺少 items 数组）');
+        }
+        return parsed;
+      }
+
+      async function gdriveUpload(gd, token, payloadObj, existingFileId = '') {
+        const jsonStr = JSON.stringify(payloadObj);
+        const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+        const fileName = gd.fileName || 'wardrobe-sync.json';
+        const authHeaders = { 'Authorization': `Bearer ${token}` };
+
+        let result = null;
+        if (blob.size < 4 * 1024 * 1024) {
+          if (existingFileId) {
+            const resp = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(existingFileId)}?uploadType=media&fields=id,modifiedTime`, {
+              method: 'PATCH',
+              headers: { ...authHeaders, 'Content-Type': 'application/json; charset=UTF-8' },
+              body: blob
+            });
+            if (!resp.ok) throw new Error(`更新 Google 云盘文件失败 (HTTP ${resp.status})`);
+            result = await resp.json();
+          } else {
+            const boundary = 'wardrobe_sync_boundary_' + Date.now();
+            const metaPart = JSON.stringify({ name: fileName, mimeType: 'application/json' });
+            const multipartBody = `--${boundary}
+Content-Type: application/json; charset=UTF-8
+
+${metaPart}
+--${boundary}
+Content-Type: application/json; charset=UTF-8
+
+${jsonStr}
+--${boundary}--`;
+            const resp = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,modifiedTime', {
+              method: 'POST',
+              headers: { ...authHeaders, 'Content-Type': `multipart/related; boundary=${boundary}` },
+              body: multipartBody
+            });
+            if (!resp.ok) throw new Error(`创建 Google 云盘备份失败 (HTTP ${resp.status})`);
+            result = await resp.json();
+          }
+        } else {
+          const initUrl = existingFileId
+            ? `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(existingFileId)}?uploadType=resumable&fields=id,modifiedTime`
+            : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,modifiedTime';
+          const initResp = await fetch(initUrl, {
+            method: existingFileId ? 'PATCH' : 'POST',
+            headers: {
+              ...authHeaders,
+              'Content-Type': 'application/json; charset=UTF-8',
+              'X-Upload-Content-Type': 'application/json',
+              'X-Upload-Content-Length': String(blob.size)
+            },
+            body: JSON.stringify({ name: fileName, mimeType: 'application/json' })
+          });
+          if (!initResp.ok) throw new Error(`初始化 Google 大文件上传失败 (HTTP ${initResp.status})`);
+          const uploadUrl = initResp.headers.get('Location');
+          if (!uploadUrl) throw new Error('未能获取 Google 断点续传地址');
+
+          const putResp = await fetch(uploadUrl, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+            body: blob
+          });
+          if (!putResp.ok) throw new Error(`上传至 Google 云盘失败 (HTTP ${putResp.status})`);
+          result = await putResp.json();
+        }
+
+        if (result && result.id) gd.fileId = result.id;
+        return { fileId: result?.id || existingFileId, version: result?.modifiedTime || '' };
+      }
+
+      /* ---------- Unified Cloud Sync Orchestrator ---------- */
+      async function runCloudSync(mode = 'smart') {
+        if (state.syncRuntime.syncing) return;
+        readSyncFormIntoState();
+        const cfg = state.syncConfig;
+
+        if (!isSyncConfigured(cfg)) {
+          showToast('请先填写完整的云端同步配置');
+          return;
+        }
+        if (navigator.onLine === false) {
+          showToast('当前处于离线状态，联网后可随时同步');
+          updateSyncUI();
+          return;
+        }
+
+        state.syncRuntime.syncing = true;
+        state.syncRuntime.lastError = '';
+        updateSyncUI();
+
+        try {
+          let meta = null;
+          let gdToken = '';
+
+          if (cfg.provider === 'github') {
+            meta = await githubCheckMeta(cfg.github);
+          } else if (cfg.provider === 'gdrive') {
+            gdToken = await getGdriveToken(cfg.gdrive.clientId, false);
+            meta = await gdriveCheckMeta(cfg.gdrive, gdToken);
+          }
+
+          if (mode === 'test') {
+            state.syncRuntime.syncing = false;
+            await saveSyncConfig();
+            showToast(meta.exists
+              ? `连接成功！已发现云端备份（约 ${formatBytes(meta.size || 0)}）`
+              : '连接成功！云端暂无备份文件，点击「立即智能双向同步」即可创建');
+            return;
+          }
+
+          if (mode === 'forcePush') {
+            const payload = buildSanitizedBackupPayload();
+            const up = cfg.provider === 'github'
+              ? await githubUpload(cfg.github, payload, meta.sha || '')
+              : await gdriveUpload(cfg.gdrive, gdToken, payload, meta.fileId || '');
+            cfg.lastSyncedAt = Date.now();
+            cfg.lastRemoteVersion = up.version || '';
+            cfg.dirty = false;
+            state.syncRuntime.syncing = false;
+            await saveSyncConfig();
+            showToast(`已强制推送 ${state.items.length} 件单品覆盖云端`);
+            return;
+          }
+
+          if (mode === 'forcePull') {
+            if (!meta.exists) {
+              state.syncRuntime.syncing = false;
+              updateSyncUI();
+              showToast('云端还没有备份文件，无法拉取');
+              return;
+            }
+            const remoteData = cfg.provider === 'github'
+              ? await githubDownload(cfg.github, meta.sha)
+              : await gdriveDownload(meta.fileId, gdToken);
+
+            state.syncRuntime.syncing = false;
+            updateSyncUI();
+
+            const rItems = Array.isArray(remoteData.items) ? remoteData.items : [];
+            const rOutfits = Array.isArray(remoteData.outfits) ? remoteData.outfits : [];
+            const rWish = Array.isArray(remoteData.wishlist) ? remoteData.wishlist : [];
+
+            showDialog({
+              title: '确认以云端覆盖本地',
+              message: `已校验云端数据完整：云端共 ${rItems.length} 件单品、${rOutfits.length} 套搭配、${rWish.length} 条愿望（当前本地为 ${state.items.length} 件单品）。确认完全覆盖本地吗？`,
+              buttons: [
+                {
+                  label: '确认覆盖本地',
+                  variant: 'btn-danger-outline',
+                  onClick: async () => {
+                    const rSet = remoteData.settings && typeof remoteData.settings === 'object' ? remoteData.settings : {};
+                    const tombs = normalizeTombstones(remoteData.tombstones || rSet.tombstones);
+                    await applyMergedStateToDB({
+                      items: rItems,
+                      outfits: rOutfits,
+                      wishlist: rWish,
+                      settings: { ...state.config, ...rSet, tombstones: tombs, key: 'config', initialized: true }
+                    });
+                    cfg.lastSyncedAt = Date.now();
+                    cfg.lastRemoteVersion = meta.version || '';
+                    cfg.dirty = false;
+                    await saveSyncConfig();
+                    showToast(`已从云端覆盖恢复 ${rItems.length} 件单品`);
+                  }
+                },
+                { label: '取消', variant: 'btn-outline' }
+              ]
+            });
+            return;
+          }
+
+          // Smart Bidirectional Sync
+          if (!meta.exists) {
+            const payload = buildSanitizedBackupPayload();
+            const up = cfg.provider === 'github'
+              ? await githubUpload(cfg.github, payload, '')
+              : await gdriveUpload(cfg.gdrive, gdToken, payload, '');
+            cfg.lastSyncedAt = Date.now();
+            cfg.lastRemoteVersion = up.version || '';
+            cfg.dirty = false;
+            state.syncRuntime.syncing = false;
+            await saveSyncConfig();
+            showToast(`首次同步完成，已上传 ${state.items.length} 件单品至云端`);
+            return;
+          }
+
+          const remoteUnchanged = Boolean(meta.version && meta.version === cfg.lastRemoteVersion);
+          if (remoteUnchanged && !cfg.dirty) {
+            cfg.lastSyncedAt = Date.now();
+            state.syncRuntime.syncing = false;
+            await saveSyncConfig();
+            showToast('已是最新状态，无需传输数据');
+            return;
+          }
+
+          if (remoteUnchanged && cfg.dirty) {
+            const payload = buildSanitizedBackupPayload();
+            const up = cfg.provider === 'github'
+              ? await githubUpload(cfg.github, payload, meta.sha || '')
+              : await gdriveUpload(cfg.gdrive, gdToken, payload, meta.fileId || '');
+            cfg.lastSyncedAt = Date.now();
+            cfg.lastRemoteVersion = up.version || '';
+            cfg.dirty = false;
+            state.syncRuntime.syncing = false;
+            await saveSyncConfig();
+            showToast(`已将本地更新推送到云端（共 ${state.items.length} 件）`);
+            return;
+          }
+
+          const remoteData = cfg.provider === 'github'
+            ? await githubDownload(cfg.github, meta.sha)
+            : await gdriveDownload(meta.fileId, gdToken);
+
+          const localPayload = buildSanitizedBackupPayload();
+          const merged = smartMergePayloads(localPayload, remoteData);
+          await applyMergedStateToDB(merged);
+
+          const needsUpload = cfg.dirty || merged.stats.localNewerOrMerged > 0 || !cfg.lastRemoteVersion;
+          if (needsUpload) {
+            const uploadPayload = buildSanitizedBackupPayload();
+            const up = cfg.provider === 'github'
+              ? await githubUpload(cfg.github, uploadPayload, meta.sha || '')
+              : await gdriveUpload(cfg.gdrive, gdToken, uploadPayload, meta.fileId || '');
+            cfg.lastRemoteVersion = up.version || meta.version || '';
+          } else {
+            cfg.lastRemoteVersion = meta.version || '';
+          }
+
+          cfg.lastSyncedAt = Date.now();
+          cfg.dirty = false;
+          state.syncRuntime.syncing = false;
+          await saveSyncConfig();
+
+          const notes = [];
+          if (merged.stats.fromRemoteAdded > 0) notes.push(`新增 ${merged.stats.fromRemoteAdded} 件`);
+          if (merged.stats.fromRemoteUpdated > 0) notes.push(`更新 ${merged.stats.fromRemoteUpdated} 件`);
+          showToast(notes.length > 0
+            ? `双向同步完成（${notes.join('，')}，共 ${state.items.length} 件）`
+            : `双向同步完成（共 ${state.items.length} 件已一致）`);
+        } catch (err) {
+          console.error(err);
+          state.syncRuntime.syncing = false;
+          state.syncRuntime.lastError = err?.message || '同步失败';
+          updateSyncUI();
+          showToast(state.syncRuntime.lastError);
+        }
       }
 
       /* ======================================================================
          20. Export, Import & Clipboard
          ====================================================================== */
       function exportBackupJson() {
-        const payload = {
-          app: 'MinimalWardrobe',
-          version: 2,
-          exportedAt: new Date().toISOString(),
-          settings: state.config,
-          items: state.items,
-          outfits: state.outfits,
-          wishlist: state.wishlist
-        };
+        const payload = buildSanitizedBackupPayload();
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -4840,6 +6820,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
                     state.items = (await db.getAll('items')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                     state.outfits = (await db.getAll('outfits')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                     state.wishlist = (await db.getAll('wishlist')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    markLocalDirty();
                     renderAll();
                     showToast(`已合并导入 ${inItems.length} 件单品`);
                   }
@@ -4861,6 +6842,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
                     state.items = (await db.getAll('items')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                     state.outfits = (await db.getAll('outfits')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                     state.wishlist = (await db.getAll('wishlist')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    markLocalDirty();
                     renderAll();
                     showToast(`已覆盖恢复 ${inItems.length} 件单品`);
                   }
@@ -4912,8 +6894,13 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
             state.activeTab = tab;
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
             document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
+            if (tab !== 'wardrobe' && state.batchMode) {
+              state.batchMode = false;
+              state.batchSelectedIds.clear();
+            }
             const fab = document.getElementById('fabBtn');
             fab.classList.toggle('hidden', tab !== 'wardrobe' && tab !== 'outfits' && tab !== 'wishlist');
+            renderBatchBar();
             updateHeaderControls();
             if (tab === 'backup') renderBackupTab();
             if (tab === 'insights') renderInsights();
@@ -4922,6 +6909,135 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
             window.scrollTo({ top: 0, behavior: 'instant' });
           });
         });
+
+        // Header Cloud Sync Button
+        document.getElementById('headerSyncBtn').addEventListener('click', () => {
+          if (!isSyncConfigured(state.syncConfig)) {
+            const backupNav = document.querySelector('.nav-btn[data-tab="backup"]');
+            if (backupNav) backupNav.click();
+            setTimeout(() => {
+              const card = document.getElementById('cloudSyncCard');
+              if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 60);
+            showToast('请先选择同步引擎并填写配置');
+            return;
+          }
+          runCloudSync('smart');
+        });
+
+        // Cloud Sync Provider Switch
+        document.querySelectorAll('[data-sync-provider]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            readSyncFormIntoState();
+            const nextProv = btn.dataset.syncProvider;
+            if (state.syncConfig.provider !== nextProv) {
+              state.syncConfig.provider = nextProv;
+              state.syncConfig.lastRemoteVersion = '';
+              state.syncRuntime.lastError = '';
+              await saveSyncConfig();
+              const names = { none: '已停用云端同步', github: '已切换至 GitHub 私有库同步引擎', gdrive: '已切换至 Google 云盘 (5T) 同步引擎' };
+              showToast(names[nextProv] || '已切换同步引擎');
+            }
+          });
+        });
+
+        // Toggle GitHub PAT visibility
+        document.getElementById('ghTokenToggleBtn').addEventListener('click', (e) => {
+          const inp = document.getElementById('ghTokenInput');
+          const show = inp.type === 'password';
+          inp.type = show ? 'text' : 'password';
+          e.target.textContent = show ? '隐藏' : '显示';
+        });
+
+        // Copy current origin for Google Cloud OAuth
+        document.getElementById('copyOriginBtn').addEventListener('click', async () => {
+          const origin = location.origin && location.origin !== 'null' ? location.origin : '';
+          if (!origin) {
+            showToast('请先通过 https:// 托管网址打开页面');
+            return;
+          }
+          const ok = await copyTextToClipboard(origin);
+          showToast(ok ? `已复制来源地址：${origin}` : '复制失败，请手动复制');
+        });
+
+        // Save / Test / Smart Sync / Force Push / Force Pull / Switch Google Account
+        document.getElementById('syncSaveCfgBtn').addEventListener('click', async () => {
+          readSyncFormIntoState();
+          state.syncRuntime.lastError = '';
+          await saveSyncConfig();
+          showToast('同步配置已保存在本机浏览器');
+        });
+        document.getElementById('syncTestBtn').addEventListener('click', async () => {
+          readSyncFormIntoState();
+          await saveSyncConfig();
+          await runCloudSync('test');
+        });
+        document.getElementById('syncNowBtn').addEventListener('click', async () => {
+          readSyncFormIntoState();
+          await saveSyncConfig();
+          await runCloudSync('smart');
+        });
+        document.getElementById('syncForcePushBtn').addEventListener('click', () => {
+          readSyncFormIntoState();
+          if (!isSyncConfigured(state.syncConfig)) {
+            showToast('请先填写同步配置');
+            return;
+          }
+          showDialog({
+            title: '确认强制推送覆盖云端',
+            message: `将使用本机当前的 ${state.items.length} 件单品直接覆盖云端备份文件（不合并云端独有数据）。确定继续吗？`,
+            buttons: [
+              { label: '确认本地覆盖云端', variant: 'btn-dark', onClick: () => runCloudSync('forcePush') },
+              { label: '取消', variant: 'btn-outline' }
+            ]
+          });
+        });
+        document.getElementById('syncForcePullBtn').addEventListener('click', () => {
+          readSyncFormIntoState();
+          if (!isSyncConfigured(state.syncConfig)) {
+            showToast('请先填写同步配置');
+            return;
+          }
+          runCloudSync('forcePull');
+        });
+        document.getElementById('gdSwitchAccountBtn').addEventListener('click', async () => {
+          readSyncFormIntoState();
+          if (!state.syncConfig.gdrive.clientId) {
+            showToast('请先填写 Google Client ID');
+            return;
+          }
+          try {
+            state.syncConfig.gdrive.fileId = '';
+            state.syncConfig.lastRemoteVersion = '';
+            await getGdriveToken(state.syncConfig.gdrive.clientId, true);
+            await saveSyncConfig();
+            showToast('已重新授权 Google 账号，点击同步即可使用');
+          } catch (err) {
+            showToast(err?.message || '重新授权失败');
+          }
+        });
+
+        window.addEventListener('online', updateSyncUI);
+        window.addEventListener('offline', updateSyncUI);
+
+        // Header batch wear mode toggle
+        document.getElementById('batchWearToggleBtn').addEventListener('click', () => {
+          state.batchMode = !state.batchMode;
+          if (!state.batchMode) state.batchSelectedIds.clear();
+          updateHeaderControls();
+          renderWardrobe();
+        });
+        document.getElementById('batchClearBtn').addEventListener('click', () => {
+          state.batchSelectedIds.clear();
+          renderWardrobe();
+        });
+        document.getElementById('batchCancelBtn').addEventListener('click', () => {
+          state.batchMode = false;
+          state.batchSelectedIds.clear();
+          updateHeaderControls();
+          renderWardrobe();
+        });
+        document.getElementById('batchSubmitBtn').addEventListener('click', submitBatchWear);
 
         // Header photo fit mode toggle
         document.getElementById('fitToggleBtn').addEventListener('click', async () => {
@@ -4986,11 +7102,24 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
         });
         document.getElementById('resetFiltersBtn').addEventListener('click', () => {
           state.filters.search = '';
+          state.filters.incompleteOnly = false;
           state.filters.category = '全部';
           state.filters.color = '全部';
           state.filters.season = '全部';
           searchInput.value = '';
           searchClear.style.display = 'none';
+          renderWardrobe();
+        });
+
+        // Location & Incomplete quick filters
+        document.getElementById('locationFilterRow').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-loc]');
+          if (!btn) return;
+          state.filters.location = btn.dataset.loc;
+          renderWardrobe();
+        });
+        document.getElementById('incompleteFilterBtn').addEventListener('click', () => {
+          state.filters.incompleteOnly = !state.filters.incompleteOnly;
           renderWardrobe();
         });
 
@@ -5014,7 +7143,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
           renderWardrobe();
         });
 
-        // Wardrobe Grid delegation
+        // Wardrobe Grid delegation (supports multi-select batch wear mode)
         document.getElementById('wardrobeGrid').addEventListener('click', (e) => {
           const quickBtn = e.target.closest('[data-quick-wear]');
           if (quickBtn) {
@@ -5023,9 +7152,15 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
             return;
           }
           const card = e.target.closest('[data-open-detail]');
-          if (card) {
-            renderDetailModal(card.dataset.openDetail);
+          if (!card) return;
+          const id = card.dataset.openDetail;
+          if (state.batchMode) {
+            if (state.batchSelectedIds.has(id)) state.batchSelectedIds.delete(id);
+            else state.batchSelectedIds.add(id);
+            renderWardrobe();
+            return;
           }
+          renderDetailModal(id);
         });
 
         // Outfits / Calendar sub-tab toggle
@@ -5091,6 +7226,16 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
           });
           renderCalLogPicker();
         });
+        document.getElementById('calLogSearch').addEventListener('input', (e) => {
+          state.calendar.logPickerSearch = e.target.value;
+          renderCalLogPicker();
+        });
+        document.getElementById('calLogCatRow').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-cal-picker-cat]');
+          if (!btn) return;
+          state.calendar.logPickerCat = btn.dataset.calPickerCat;
+          renderCalLogPicker();
+        });
         document.getElementById('calLogGrid').addEventListener('click', (e) => {
           const tile = e.target.closest('[data-cal-toggle-item]');
           if (!tile) return;
@@ -5129,7 +7274,9 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
                   variant: 'btn-danger-outline',
                   onClick: async () => {
                     await db.delete('outfits', id);
+                    await recordTombstone('outfits', id);
                     state.outfits = state.outfits.filter(o => o.id !== id);
+                    markLocalDirty();
                     renderAll();
                     showToast('已删除该搭配');
                   }
@@ -5168,7 +7315,9 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
                   variant: 'btn-danger-outline',
                   onClick: async () => {
                     await db.delete('wishlist', id);
+                    await recordTombstone('wishlist', id);
                     state.wishlist = state.wishlist.filter(w => w.id !== id);
+                    markLocalDirty();
                     renderAll();
                     showToast('已删除该愿望');
                   }
@@ -5187,6 +7336,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
             const next = { ...orig, status: 'dropped', updatedAt: Date.now() };
             await db.put('wishlist', next);
             state.wishlist[idx] = next;
+            markLocalDirty();
             renderAll();
             showToast(`理性拔草「${next.name}」，省下 ${formatMoney(next.price)}`, async () => {
               await db.put('wishlist', orig);
@@ -5222,6 +7372,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
             if (idx === -1) return;
             state.wishlist[idx] = { ...state.wishlist[idx], status: 'cooling', updatedAt: Date.now() };
             await db.put('wishlist', state.wishlist[idx]);
+            markLocalDirty();
             renderAll();
             showToast('已放回冷静期');
           }
@@ -5239,6 +7390,17 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
           if (row) {
             renderDetailModal(row.dataset.openDetail);
           }
+        });
+        document.getElementById('dustSeasonSelect').addEventListener('change', async (e) => {
+          const val = e.target.value;
+          state.config.dustSeasonMode = val;
+          state.config.excludeOffSeason = val !== 'all';
+          await db.put('settings', state.config);
+          renderAll();
+          const msg = val === 'all'
+            ? '吃灰榜已显示全部季节衣物（仍自动排除异地）'
+            : (val === 'auto' ? `吃灰榜已设为自动匹配当前${getCurrentSeason()}季` : `吃灰榜已手动锁定仅看${val}季`);
+          showToast(msg);
         });
         document.getElementById('cpwHighBtn').addEventListener('click', () => {
           state.insights.cpwMode = 'high';
@@ -5276,6 +7438,31 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
         });
         document.getElementById('itemSubColorInput').addEventListener('input', (e) => {
           renderSubColorPresets('itemSubColorPresets', state.formDraft.color, e.target.value.trim());
+          renderFormSilhouettePicker();
+        });
+        document.getElementById('itemNameInput').addEventListener('input', () => {
+          if (state.formDraft.iconType === 'auto') renderFormSilhouettePicker();
+        });
+        document.getElementById('itemCategoryInput').addEventListener('change', () => {
+          if (state.formDraft.iconType === 'auto') renderFormSilhouettePicker();
+        });
+        document.getElementById('formSilhouettePicker').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-pick-sil]');
+          if (!btn) return;
+          state.formDraft.iconType = btn.dataset.pickSil;
+          renderFormSilhouettePicker();
+        });
+        document.getElementById('formLocationPicker').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-pick-loc]');
+          if (!btn) return;
+          state.formDraft.location = btn.dataset.pickLoc;
+          renderFormLocationPicker();
+        });
+        document.getElementById('setZeroPriceBtn').addEventListener('click', () => {
+          document.getElementById('itemPriceInput').value = '0';
+        });
+        document.getElementById('setTodayDateBtn').addEventListener('click', () => {
+          document.getElementById('itemDateInput').value = getLocalDateStr();
         });
         document.getElementById('formSeasonPicker').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-pick-season]');
@@ -5311,7 +7498,39 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
           document.getElementById('photoFileInput').value = '';
           updateFormPhotoPreview('');
         });
-        document.getElementById('saveItemBtn').addEventListener('click', saveItemForm);
+        document.getElementById('saveItemBtn').addEventListener('click', () => saveItemForm(false));
+        document.getElementById('saveAndNextBtn').addEventListener('click', () => saveItemForm(true));
+
+        // Global Ctrl+V clipboard image paste for Item & Wishlist modals
+        document.addEventListener('paste', async (e) => {
+          const itemOpen = document.getElementById('itemFormModal').classList.contains('open');
+          const wishOpen = document.getElementById('wishFormModal').classList.contains('open');
+          if (!itemOpen && !wishOpen) return;
+          const items = e.clipboardData && e.clipboardData.items;
+          if (!items) return;
+          for (const entry of items) {
+            if (entry.type && entry.type.startsWith('image/')) {
+              const file = entry.getAsFile();
+              if (!file) continue;
+              e.preventDefault();
+              try {
+                const { dataUrl, approxKb } = await compressImageFile(file, 720, 0.78);
+                if (itemOpen) {
+                  state.formDraft.image = dataUrl;
+                  updateFormPhotoPreview(dataUrl, `已从剪贴板粘贴压缩（约 ${approxKb} KB）`);
+                } else {
+                  state.wishDraft.image = dataUrl;
+                  updateWishPhotoPreview(dataUrl, `已从剪贴板粘贴压缩（约 ${approxKb} KB）`);
+                }
+                showToast(`已粘贴剪贴板图片（约 ${approxKb} KB）`);
+              } catch (err) {
+                console.error(err);
+                showToast('剪贴板图片处理失败，请重试');
+              }
+              break;
+            }
+          }
+        });
 
         // Wish Form controls
         document.getElementById('wishColorPicker').addEventListener('click', (e) => {
@@ -5365,6 +7584,10 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
         document.getElementById('saveWishBtn').addEventListener('click', saveWishForm);
 
         // Outfit Form picker delegation
+        document.getElementById('outfitPickerSearch').addEventListener('input', (e) => {
+          state.outfitDraft.pickerSearch = e.target.value;
+          renderOutfitPicker();
+        });
         document.getElementById('outfitPickerCatRow').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-picker-cat]');
           if (!btn) return;
@@ -5415,6 +7638,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
           state.config.idleDays = idle;
           state.config.zeroWearDays = zero;
           await db.put('settings', state.config);
+          markLocalDirty();
           renderAll();
           showToast(`已更新阈值：${idle}天未穿 / ${zero}天零穿`);
         };
@@ -5437,12 +7661,13 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
                 label: '确认清除示例',
                 variant: 'btn-dark',
                 onClick: async () => {
-                  for (const id of demoItemIds) await db.delete('items', id);
-                  for (const id of demoOutfitIds) await db.delete('outfits', id);
-                  for (const id of demoWishIds) await db.delete('wishlist', id);
+                  for (const id of demoItemIds) { await db.delete('items', id); await recordTombstone('items', id); }
+                  for (const id of demoOutfitIds) { await db.delete('outfits', id); await recordTombstone('outfits', id); }
+                  for (const id of demoWishIds) { await db.delete('wishlist', id); await recordTombstone('wishlist', id); }
                   state.items = state.items.filter(i => !i.isDemo);
                   state.outfits = state.outfits.filter(o => !o.isDemo);
                   state.wishlist = state.wishlist.filter(w => !w.isDemo);
+                  markLocalDirty();
                   renderAll();
                   showToast('已清除全部示例数据');
                 }
@@ -5549,6 +7774,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - |'}
         bindEvents();
         setupOfflinePwa();
         await loadAllData();
+        populateSyncFormFields();
         renderAll();
       }
 
