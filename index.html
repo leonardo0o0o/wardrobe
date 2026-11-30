@@ -800,6 +800,11 @@
       color: var(--accent-earth);
     }
 
+    .cpw-text.muted {
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
     .quick-wear-btn {
       flex-shrink: 0;
       height: 26px;
@@ -2553,6 +2558,25 @@
       margin-bottom: 0;
     }
 
+    .mute-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      margin-top: 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+    }
+
+    .rank-hint-line {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin: -2px 0 10px;
+      line-height: 1.45;
+    }
+
 
 
   </style>
@@ -2751,18 +2775,22 @@
             </div>
           </div>
           <div id="dustListContainer"></div>
+          <div id="dustMutedWrap"></div>
         </div>
 
-        <!-- CPW 排行榜 -->
+        <!-- 穿着价值榜 (3 栏 + 分类切换条) -->
         <div class="panel-card">
-          <div class="panel-header">
-            <h2 class="panel-title">CPW 排行榜</h2>
-            <span class="panel-subtitle">单次穿着成本</span>
+          <div class="panel-header" style="flex-wrap:wrap;">
+            <h2 class="panel-title">穿着价值榜</h2>
+            <span id="cpwRankSubtitle" class="panel-subtitle tabular">单次穿着成本</span>
           </div>
-          <div class="segmented">
-            <button id="cpwHighBtn" class="seg-btn active" type="button">回本警报 (CPW 最高)</button>
-            <button id="cpwLowBtn" class="seg-btn" type="button">性价比之王 (CPW 最低)</button>
+          <div class="segmented three">
+            <button id="cpwHighBtn" class="seg-btn active" type="button">回本警报</button>
+            <button id="cpwLowBtn" class="seg-btn" type="button">性价比之王</button>
+            <button id="cpwFreqBtn" class="seg-btn" type="button">高频常穿</button>
           </div>
+          <div id="cpwCatFilterRow" class="filter-scroll" style="margin-bottom:8px;" role="tablist" aria-label="榜单品类筛选"></div>
+          <div id="cpwRankHint" class="rank-hint-line" style="display:none;"></div>
           <div id="cpwRankContainer" class="rank-list"></div>
         </div>
 
@@ -2820,7 +2848,7 @@
             <div class="form-row-2">
               <div class="form-group">
                 <label class="form-label" for="ghOwnerInput">GitHub 用户名 *</label>
-                <input id="ghOwnerInput" class="form-input" style="padding:8px 10px; font-size:13px;" type="text" placeholder="如 leonardo0o0o" autocomplete="off" />
+                <input id="ghOwnerInput" class="form-input" style="padding:8px 10px; font-size:13px;" type="text" placeholder="如 your-username" autocomplete="off" />
               </div>
               <div class="form-group">
                 <label class="form-label" for="ghRepoInput">私有仓库名 *</label>
@@ -3163,12 +3191,21 @@
           </div>
         </div>
 
-        <div class="form-group">
-          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
-            <label class="form-label" for="itemDateInput" style="margin:0;">购入日期<span class="form-hint">（旧衣可留空）</span></label>
-            <button id="setTodayDateBtn" class="text-link" type="button" style="font-size:11px;">设为今天</button>
+        <div class="form-row-2">
+          <div class="form-group">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+              <label class="form-label" for="itemDateInput" style="margin:0;">购入日期<span class="form-hint">（可留空）</span></label>
+              <button id="setTodayDateBtn" class="text-link" type="button" style="font-size:11px;">设为今天</button>
+            </div>
+            <input id="itemDateInput" class="form-input tabular" type="date" />
           </div>
-          <input id="itemDateInput" class="form-input tabular" type="date" />
+          <div class="form-group">
+            <label class="form-label">预警状态<span class="form-hint">（吃灰 / 回本榜）</span></label>
+            <div id="formMutePicker" class="pill-picker-grid">
+              <button type="button" class="season-option selected" data-pick-mute="false">正常预警</button>
+              <button type="button" class="season-option" data-pick-mute="true">免预警</button>
+            </div>
+          </div>
         </div>
 
         <div class="form-group" style="margin-bottom:4px;">
@@ -3541,7 +3578,7 @@
         if (item.location === 'remote') return 'remote';
         if (item.location === 'local') return 'local';
         const txt = `${item.notes || ''} ${item.name || ''}`;
-        if (/新疆|不在身边|很远的地方/.test(txt)) return 'remote';
+        if (/异地|不在身边|老家|很远的地方/.test(txt)) return 'remote';
         return 'local';
       }
 
@@ -3549,8 +3586,12 @@
         return !hasPrice(item) || !item.image;
       }
 
+      function hasPaidPrice(item) {
+        return hasPrice(item) && Number(item.price) > 0;
+      }
+
       function getEffectiveCpw(item) {
-        if (!hasPrice(item)) return -1;
+        if (!hasPaidPrice(item)) return -1;
         const price = Number(item.price) || 0;
         const wears = Number(item.wearCount) || 0;
         return wears > 0 ? price / wears : price;
@@ -3559,6 +3600,7 @@
       function formatCpwLabel(item) {
         if (!hasPrice(item)) return '待填价';
         const price = Number(item.price) || 0;
+        if (price === 0) return '已回本 / 免费';
         const wears = Number(item.wearCount) || 0;
         if (wears === 0) return `未穿 · ${formatMoney(price)}`;
         const cpw = price / wears;
@@ -3588,6 +3630,9 @@
       }
 
       function getIdleInfo(item, config) {
+        if (item.muteAlerts) {
+          return { isIdle: false, days: 0, label: '', isMuted: true };
+        }
         if (getItemLocation(item) === 'remote') {
           return { isIdle: false, days: 0, label: '', isRemote: true };
         }
@@ -4291,7 +4336,8 @@
           sort: 'newest'
         },
         insights: {
-          cpwMode: 'high',
+          cpwMode: 'high', // 'high' | 'low' | 'freq'
+          rankCategory: '全部',
           distMode: 'category' // 'category' | 'color' | 'season'
         },
         formDraft: {
@@ -4301,6 +4347,7 @@
           fit: '',
           seasons: ['春', '秋'],
           location: 'local',
+          muteAlerts: false,
           iconType: 'auto',
           showAllSil: false
         },
@@ -4809,6 +4856,22 @@
         showToast('已删除该单品');
       }
 
+      async function toggleItemMuteAlerts(itemId, forceValue = null) {
+        const idx = state.items.findIndex(i => i.id === itemId);
+        if (idx === -1) return;
+        const next = structuredClone(state.items[idx]);
+        next.muteAlerts = forceValue === null ? !next.muteAlerts : Boolean(forceValue);
+        next.updatedAt = Date.now();
+        await db.put('items', next);
+        state.items[idx] = next;
+        markLocalDirty();
+        renderAll();
+        if (state.detailItemId === itemId && document.getElementById('itemDetailModal').classList.contains('open')) {
+          renderDetailModal(itemId);
+        }
+        showToast(next.muteAlerts ? `已将「${next.name}」设为免预警` : `已恢复「${next.name}」的吃灰与回本预警`);
+      }
+
       /* ======================================================================
          11. Rendering: Tab 1 (Wardrobe)
          ====================================================================== */
@@ -4929,8 +4992,8 @@
         list = [...list].sort((a, b) => {
           if (sort === 'cpw_desc') return getEffectiveCpw(b) - getEffectiveCpw(a);
           if (sort === 'cpw_asc') {
-            const ca = hasPrice(a) ? getEffectiveCpw(a) : Infinity;
-            const cb = hasPrice(b) ? getEffectiveCpw(b) : Infinity;
+            const ca = hasPaidPrice(a) ? getEffectiveCpw(a) : Infinity;
+            const cb = hasPaidPrice(b) ? getEffectiveCpw(b) : Infinity;
             return ca - cb;
           }
           if (sort === 'wear_asc') return (a.wearCount || 0) - (b.wearCount || 0) || (Number(b.price) || 0) - (Number(a.price) || 0);
@@ -4953,14 +5016,14 @@
 
       function renderWardrobe() {
         const totalCount = state.items.length;
-        const pricedItems = state.items.filter(hasPrice);
-        const totalValue = pricedItems.reduce((sum, i) => sum + (Number(i.price) || 0), 0);
-        const pricedWears = pricedItems.reduce((sum, i) => sum + (Number(i.wearCount) || 0), 0);
+        const paidItems = state.items.filter(hasPaidPrice);
+        const totalValue = paidItems.reduce((sum, i) => sum + (Number(i.price) || 0), 0);
+        const paidWears = paidItems.reduce((sum, i) => sum + (Number(i.wearCount) || 0), 0);
         document.getElementById('metricCount').textContent = `${totalCount} 件`;
         document.getElementById('metricValue').textContent = formatMoney(Math.round(totalValue));
-        document.getElementById('metricCpw').textContent = pricedWears > 0
-          ? `¥${(totalValue / pricedWears).toFixed(1)}/次`
-          : (totalCount > 0 ? '暂无穿着' : '—');
+        document.getElementById('metricCpw').textContent = paidWears > 0
+          ? `¥${(totalValue / paidWears).toFixed(1)}/次`
+          : (paidItems.length > 0 ? '暂无穿着' : '—');
 
         renderFilterChips();
         renderBatchBar();
@@ -4999,7 +5062,8 @@
           const isRemote = getItemLocation(item) === 'remote';
           const colorHex = resolveVisualHex(item);
           const dotAttrs = getColorDotAttrs(item.color, item.color === '多色/印花' && !item.visualHex ? '' : colorHex);
-          const isUnworn = !hasPrice(item) || (Number(item.wearCount) || 0) === 0;
+          const isFreeItem = hasPrice(item) && Number(item.price) === 0;
+          const isUnworn = !hasPrice(item) || (!isFreeItem && (Number(item.wearCount) || 0) === 0);
           const seasonStr = formatSeasonsCompact(item.seasons);
           const colorTagText = item.subColor ? `${item.category} · ${item.subColor}` : item.category;
           const isSelected = state.batchMode && state.batchSelectedIds.has(item.id);
@@ -5032,7 +5096,7 @@
                 </div>
                 ${item.material ? `<div class="item-material-line">${escapeHtml(item.material)}</div>` : ''}
                 <div class="item-footer">
-                  <span class="cpw-text tabular ${isUnworn ? 'unworn' : ''}">${formatCpwLabel(item)}</span>
+                  <span class="cpw-text tabular ${isFreeItem ? 'muted' : (isUnworn ? 'unworn' : '')}">${formatCpwLabel(item)}</span>
                   ${state.batchMode ? '' : `<button class="quick-wear-btn" data-quick-wear="${escapeHtml(item.id)}" type="button">+1 穿</button>`}
                 </div>
               </div>
@@ -5412,34 +5476,151 @@
           `;
         }
 
-        // CPW Ranking
-        const isHigh = state.insights.cpwMode === 'high';
-        document.getElementById('cpwHighBtn').classList.toggle('active', isHigh);
-        document.getElementById('cpwLowBtn').classList.toggle('active', !isHigh);
-
-        const cpwContainer = document.getElementById('cpwRankContainer');
-        let ranked = [];
-        const pricedPool = state.items.filter(hasPrice);
-        if (isHigh) {
-          ranked = [...pricedPool].sort((a, b) => getEffectiveCpw(b) - getEffectiveCpw(a)).slice(0, 8);
-        } else {
-          ranked = pricedPool
-            .filter(i => (Number(i.wearCount) || 0) > 0)
-            .sort((a, b) => getEffectiveCpw(a) - getEffectiveCpw(b))
-            .slice(0, 8);
+        // Muted Items Collapsible Manager (under Dust List)
+        const mutedItems = state.items.filter(i => i.muteAlerts);
+        const dustMutedWrap = document.getElementById('dustMutedWrap');
+        if (dustMutedWrap) {
+          if (mutedItems.length === 0) {
+            dustMutedWrap.innerHTML = '';
+          } else {
+            dustMutedWrap.innerHTML = `
+              <details class="sync-guide" style="margin-top:10px;">
+                <summary class="tabular">已屏蔽提醒：${mutedItems.length} 件 · 点击管理</summary>
+                <div class="rank-list" style="margin-top:8px;">
+                  ${mutedItems.map(item => {
+                    const vis = getItemVisualSrc(item);
+                    return `
+                      <div class="rank-row" data-open-detail="${escapeHtml(item.id)}">
+                        ${vis.src
+                          ? `<img class="rank-thumb" src="${vis.src}" alt="${escapeHtml(item.name)}" style="${vis.isSvg ? 'object-fit:contain;padding:2px;' : ''}" />`
+                          : `<div class="rank-thumb-swatch"><span class="color-dot" style="width:20px;height:20px;background:${resolveVisualHex(item)};"></span></div>`
+                        }
+                        <div class="rank-info">
+                          <div class="rank-name">${escapeHtml(item.name)}</div>
+                          <div class="rank-meta tabular">
+                            <span>${escapeHtml(item.category)}</span>
+                            <span>·</span>
+                            <span>${formatPriceDisplay(item)}</span>
+                            <span>·</span>
+                            <span>${item.wearCount || 0}次</span>
+                          </div>
+                        </div>
+                        <button class="btn-ghost-sm" data-unmute-item="${escapeHtml(item.id)}" type="button" style="height:28px; font-size:11px; flex-shrink:0;">恢复提醒</button>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </details>
+            `;
+          }
         }
 
+        // 3-Tab Value & Frequency Ranking + Dynamic Category Switcher Bar
+        const rankMode = state.insights.cpwMode || 'high';
+        document.getElementById('cpwHighBtn').classList.toggle('active', rankMode === 'high');
+        document.getElementById('cpwLowBtn').classList.toggle('active', rankMode === 'low');
+        document.getElementById('cpwFreqBtn').classList.toggle('active', rankMode === 'freq');
+
+        const paidPool = state.items.filter(hasPaidPrice);
+        const highBasePool = paidPool.filter(i => !i.muteAlerts);
+        const lowPrimaryPool = paidPool.filter(i => (Number(i.wearCount) || 0) >= 3);
+        const lowAnyWornPool = paidPool.filter(i => (Number(i.wearCount) || 0) >= 1);
+        const freqBasePool = state.items.filter(i => (Number(i.wearCount) || 0) > 0);
+
+        const catPoolRef = rankMode === 'high' ? highBasePool : (rankMode === 'low' ? lowAnyWornPool : freqBasePool);
+        const availRankCats = CATEGORIES.filter(c => catPoolRef.some(i => i.category === c));
+        if (state.insights.rankCategory !== '全部' && !availRankCats.includes(state.insights.rankCategory)) {
+          state.insights.rankCategory = '全部';
+        }
+        const activeCat = state.insights.rankCategory;
+
+        const cpwCatRow = document.getElementById('cpwCatFilterRow');
+        if (availRankCats.length > 0) {
+          cpwCatRow.style.display = 'flex';
+          const catChips = ['全部', ...availRankCats].map(c => `
+            <button class="chip chip-sm ${activeCat === c ? 'active' : ''}" data-rank-cat="${escapeHtml(c)}" type="button">${escapeHtml(c)}</button>
+          `).join('');
+          cpwCatRow.innerHTML = catChips;
+        } else {
+          cpwCatRow.style.display = 'none';
+          cpwCatRow.innerHTML = '';
+        }
+
+        const matchCat = (i) => activeCat === '全部' || i.category === activeCat;
+        let ranked = [];
+        let hintText = '';
+
+        if (rankMode === 'high') {
+          ranked = highBasePool.filter(matchCat)
+            .sort((a, b) => getEffectiveCpw(b) - getEffectiveCpw(a))
+            .slice(0, 8);
+          hintText = '统计购入价 > ¥0 且未屏蔽的单品（按 CPW 从高到低）';
+        } else if (rankMode === 'low') {
+          const strictCat = lowPrimaryPool.filter(matchCat);
+          if (strictCat.length > 0) {
+            ranked = [...strictCat]
+              .sort((a, b) => getEffectiveCpw(a) - getEffectiveCpw(b) || (b.wearCount || 0) - (a.wearCount || 0))
+              .slice(0, 8);
+            hintText = '仅统计购入价 > ¥0 且穿着 ≥ 3 次的常用付费单品（已排除 ¥0 旧衣与赠品）';
+          } else {
+            const relaxedCat = lowAnyWornPool.filter(matchCat);
+            ranked = [...relaxedCat]
+              .sort((a, b) => getEffectiveCpw(a) - getEffectiveCpw(b) || (b.wearCount || 0) - (a.wearCount || 0))
+              .slice(0, 8);
+            if (ranked.length > 0) {
+              hintText = `${activeCat === '全部' ? '当前' : activeCat}尚无穿满 3 次的付费单品，已自动放宽至 ≥ 1 次`;
+            }
+          }
+        } else {
+          ranked = freqBasePool.filter(matchCat)
+            .sort((a, b) => (b.wearCount || 0) - (a.wearCount || 0) || (Number(b.price) || 0) - (Number(a.price) || 0))
+            .slice(0, 8);
+          hintText = '不限价格（含 ¥0 旧衣与免费单品），纯按累计穿着次数排行';
+        }
+
+        // Dynamic contextual subtitle for selected tab + category
+        const subEl = document.getElementById('cpwRankSubtitle');
+        if (subEl) {
+          const scopeLabel = activeCat === '全部' ? '全品类' : activeCat;
+          if (rankMode === 'freq') {
+            const scopeWears = freqBasePool.filter(matchCat).reduce((s, i) => s + (Number(i.wearCount) || 0), 0);
+            subEl.textContent = scopeWears > 0 ? `${scopeLabel} · 累计 ${scopeWears} 次` : '累计穿着次数';
+          } else {
+            const catPaid = paidPool.filter(matchCat);
+            const catSpend = catPaid.reduce((s, i) => s + (Number(i.price) || 0), 0);
+            const catWears = catPaid.reduce((s, i) => s + (Number(i.wearCount) || 0), 0);
+            subEl.textContent = catWears > 0
+              ? `${scopeLabel} · 平均 CPW ¥${(catSpend / catWears).toFixed(1)}/次`
+              : `${scopeLabel} · 单次穿着成本`;
+          }
+        }
+
+        const hintEl = document.getElementById('cpwRankHint');
+        if (hintEl) {
+          hintEl.style.display = hintText && ranked.length > 0 ? 'block' : 'none';
+          hintEl.textContent = hintText;
+        }
+
+        const cpwContainer = document.getElementById('cpwRankContainer');
         if (ranked.length === 0) {
-          cpwContainer.innerHTML = `<div style="text-align:center; padding:18px; color:var(--ink-muted); font-size:12px;">${isHigh ? '暂无已填价格的单品' : '暂无已填价且已穿的单品，去衣橱点一次 +1 穿吧'}</div>`;
+          const emptyMsg = rankMode === 'high'
+            ? '暂无需要回本预警的付费单品'
+            : (rankMode === 'low' ? '暂无已穿的付费单品（¥0 旧衣可在「高频常穿」查看）' : '暂无穿着记录，去衣橱点一次 +1 穿吧');
+          cpwContainer.innerHTML = `<div style="text-align:center; padding:18px; color:var(--ink-muted); font-size:12px;">${emptyMsg}</div>`;
         } else {
           const maxCpw = Math.max(...ranked.map(getEffectiveCpw), 1);
           const maxWears = Math.max(...ranked.map(i => Number(i.wearCount) || 1), 1);
           cpwContainer.innerHTML = ranked.map((item, idx) => {
             const cpw = getEffectiveCpw(item);
-            const pct = isHigh
+            const isHighMode = rankMode === 'high';
+            const isFreqMode = rankMode === 'freq';
+            const pct = isHighMode
               ? Math.max(8, Math.round((cpw / maxCpw) * 100))
               : Math.max(12, Math.round(((Number(item.wearCount) || 0) / maxWears) * 100));
             const vis = getItemVisualSrc(item);
+            const rightValue = isFreqMode ? `${item.wearCount || 0} 次` : formatCpwLabel(item);
+            const rightColor = isHighMode ? 'var(--accent-earth)' : 'var(--accent-olive)';
+
             return `
               <div class="rank-row" data-open-detail="${escapeHtml(item.id)}">
                 <div class="rank-num tabular ${idx < 3 ? 'top' : ''}">${idx + 1}</div>
@@ -5450,16 +5631,19 @@
                 <div class="rank-info">
                   <div class="rank-name-row">
                     <span class="rank-name">${escapeHtml(item.name)}</span>
-                    <span class="rank-value tabular" style="color:${isHigh ? 'var(--accent-earth)' : 'var(--accent-olive)'};">${formatCpwLabel(item)}</span>
+                    <span class="rank-value tabular" style="color:${rightColor};">${rightValue}</span>
                   </div>
                   <div class="rank-meta tabular">
-                    <span>购入 ${formatPriceDisplay(item)}</span>
+                    <span>${escapeHtml(item.category)}</span>
                     <span>·</span>
-                    <span>已穿 ${item.wearCount || 0} 次</span>
+                    ${isFreqMode
+                      ? `<span>${formatCpwLabel(item)}</span>`
+                      : `<span>购入 ${formatPriceDisplay(item)}</span><span>·</span><span>已穿 ${item.wearCount || 0} 次</span>`
+                    }
                     ${item.size ? `<span>· ${escapeHtml(item.size)}</span>` : ''}
                   </div>
                   <div class="progress-track">
-                    <div class="progress-fill ${isHigh ? '' : 'olive'}" style="width:${pct}%;"></div>
+                    <div class="progress-fill ${isHighMode ? '' : 'olive'}" style="width:${pct}%;"></div>
                   </div>
                 </div>
               </div>
@@ -5539,9 +5723,11 @@
       function generateMarkdownReport() {
         const today = getLocalDateStr();
         const totalCount = state.items.length;
-        const totalValue = state.items.reduce((s, i) => s + (Number(i.price) || 0), 0);
+        const paidItems = state.items.filter(hasPaidPrice);
+        const totalValue = paidItems.reduce((s, i) => s + (Number(i.price) || 0), 0);
         const totalWears = state.items.reduce((s, i) => s + (Number(i.wearCount) || 0), 0);
-        const avgCpw = totalWears > 0 ? `¥${(totalValue / totalWears).toFixed(1)}/次` : '暂无穿着记录';
+        const paidWears = paidItems.reduce((s, i) => s + (Number(i.wearCount) || 0), 0);
+        const avgCpw = paidWears > 0 ? `¥${(totalValue / paidWears).toFixed(1)}/次` : '暂无付费穿着记录';
 
         const catLines = CATEGORIES.map(cat => {
           const list = state.items.filter(i => i.category === cat);
@@ -5761,6 +5947,13 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         });
       }
 
+      function renderFormMutePicker() {
+        const val = state.formDraft.muteAlerts ? 'true' : 'false';
+        document.querySelectorAll('#formMutePicker [data-pick-mute]').forEach(btn => {
+          btn.classList.toggle('selected', btn.dataset.pickMute === val);
+        });
+      }
+
       function renderFormSeasonPicker(containerId, selectedSeasons) {
         const el = document.getElementById(containerId);
         const allSelected = SEASONS.every(s => selectedSeasons.includes(s));
@@ -5817,6 +6010,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         state.formDraft.fit = item ? inferFitFromItem(item) : '';
         state.formDraft.seasons = item && Array.isArray(item.seasons) ? [...item.seasons] : ['春', '秋'];
         state.formDraft.location = item ? getItemLocation(item) : (state.filters.location === 'remote' ? 'remote' : 'local');
+        state.formDraft.muteAlerts = Boolean(item && item.muteAlerts);
         state.formDraft.iconType = item && item.iconType === 'none'
           ? 'none'
           : (item && item.v4IconLocked && VALID_SILHOUETTE_KEYS.has(item.iconType) ? item.iconType : 'auto');
@@ -5830,6 +6024,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         renderFormColorPicker();
         renderFormSeasonPicker('formSeasonPicker', state.formDraft.seasons);
         renderFormLocationPicker();
+        renderFormMutePicker();
         updateFormPhotoPreview(state.formDraft.image);
         const formEl = document.getElementById('itemForm');
         if (formEl) formEl.scrollTop = 0;
@@ -5875,6 +6070,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           material: document.getElementById('itemMaterialInput').value.trim(),
           seasons: [...state.formDraft.seasons],
           location: state.formDraft.location,
+          muteAlerts: Boolean(state.formDraft.muteAlerts),
           iconType: pickedIcon,
           v4IconLocked: pickedIcon !== 'auto',
           size: document.getElementById('itemSizeInput').value.trim(),
@@ -5955,6 +6151,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
               ${fitStr ? `<span class="mini-tag">版型 ${escapeHtml(fitStr)}</span>` : ''}
               ${seasonStr ? `<span class="mini-tag olive">${escapeHtml(seasonStr)}</span>` : ''}
               ${isRemote ? `<span class="mini-tag earth">异地存放</span>` : ''}
+              ${item.muteAlerts ? `<span class="mini-tag" style="background:var(--bg-muted); color:var(--ink-secondary);">已免预警</span>` : ''}
             </div>
             ${idle.isIdle ? `<span class="pill-alert tabular">${idle.label}</span>` : ''}
           </div>
@@ -5976,7 +6173,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
             </div>
             <div class="detail-stat-box">
               <div class="detail-stat-k">当前 CPW</div>
-              <div class="detail-stat-v tabular" style="color:${hasPrice(item) && item.wearCount > 0 ? 'var(--accent-olive)' : 'var(--accent-earth)'};">${formatCpwLabel(item)}</div>
+              <div class="detail-stat-v tabular" style="color:${!hasPrice(item) ? 'var(--accent-earth)' : (Number(item.price) === 0 ? 'var(--ink-secondary)' : (item.wearCount > 0 ? 'var(--accent-olive)' : 'var(--accent-earth)'))};">${formatCpwLabel(item)}</div>
             </div>
             <div class="detail-stat-box">
               <div class="detail-stat-k">购入日期</div>
@@ -6006,7 +6203,15 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
             }
           </div>
 
-          <div style="display:flex; gap:10px; margin-top:16px; padding-top:12px; border-top:1px solid var(--bg-subtle);">
+          <div class="mute-toggle-row">
+            <div>
+              <div style="font-size:12px; font-weight:600; color:var(--ink);">免预警（静默）</div>
+              <div style="font-size:11px; color:var(--ink-muted);">屏蔽后不进吃灰榜与回本警报，仍保留资产记录</div>
+            </div>
+            <button id="detailMuteBtn" class="chip chip-sm ${item.muteAlerts ? 'active' : ''}" type="button">${item.muteAlerts ? '已屏蔽' : '开启屏蔽'}</button>
+          </div>
+
+          <div style="display:flex; gap:10px; margin-top:12px; padding-top:12px; border-top:1px solid var(--bg-subtle);">
             <button id="detailEditBtn" class="btn-outline btn-block" style="height:36px; font-size:12px;" type="button">编辑资料</button>
             <button id="detailDeleteBtn" class="btn-danger-outline btn-block" style="height:36px; font-size:12px;" type="button">删除单品</button>
           </div>
@@ -6025,6 +6230,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         }
         document.getElementById('detailIncBtn').addEventListener('click', () => incrementItemWear(itemId, 1));
         document.getElementById('detailDecBtn').addEventListener('click', () => incrementItemWear(itemId, -1));
+        document.getElementById('detailMuteBtn').addEventListener('click', () => toggleItemMuteAlerts(itemId));
         document.getElementById('detailEditBtn').addEventListener('click', () => {
           closeModal('itemDetailModal');
           openItemForm(itemId);
@@ -7876,6 +8082,18 @@ ${jsonStr}
             incrementItemWear(actBtn.dataset.activateItem, 1, '已激活单品并记录今日穿着');
             return;
           }
+          const unmuteBtn = e.target.closest('[data-unmute-item]');
+          if (unmuteBtn) {
+            e.stopPropagation();
+            toggleItemMuteAlerts(unmuteBtn.dataset.unmuteItem, false);
+            return;
+          }
+          const rankCatBtn = e.target.closest('[data-rank-cat]');
+          if (rankCatBtn) {
+            state.insights.rankCategory = rankCatBtn.dataset.rankCat;
+            renderInsights();
+            return;
+          }
           const row = e.target.closest('[data-open-detail]');
           if (row) {
             renderDetailModal(row.dataset.openDetail);
@@ -7898,6 +8116,10 @@ ${jsonStr}
         });
         document.getElementById('cpwLowBtn').addEventListener('click', () => {
           state.insights.cpwMode = 'low';
+          renderInsights();
+        });
+        document.getElementById('cpwFreqBtn').addEventListener('click', () => {
+          state.insights.cpwMode = 'freq';
           renderInsights();
         });
         document.getElementById('distCatBtn').addEventListener('click', () => {
@@ -7975,6 +8197,12 @@ ${jsonStr}
           if (!btn) return;
           state.formDraft.location = btn.dataset.pickLoc;
           renderFormLocationPicker();
+        });
+        document.getElementById('formMutePicker').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-pick-mute]');
+          if (!btn) return;
+          state.formDraft.muteAlerts = btn.dataset.pickMute === 'true';
+          renderFormMutePicker();
         });
         document.getElementById('setZeroPriceBtn').addEventListener('click', () => {
           document.getElementById('itemPriceInput').value = '0';
