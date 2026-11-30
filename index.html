@@ -2564,6 +2564,111 @@
       margin: 0;
     }
 
+    /* Level-2 Sub-Silhouette Filter Chips */
+    .sub-sil-row {
+      margin-top: -2px;
+      padding-left: 2px;
+    }
+
+    .sub-sil-row .chip {
+      background: var(--bg-subtle);
+      border-color: transparent;
+    }
+
+    .sub-sil-row .chip.active {
+      background: var(--accent-olive-soft);
+      border-color: var(--accent-olive);
+      color: var(--accent-olive);
+      font-weight: 600;
+    }
+
+    /* Canvas Eyedropper Trigger & Modal */
+    .eyedrop-trigger-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--accent-olive-border);
+      background: var(--accent-olive-soft);
+      color: var(--accent-olive);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .eyedrop-modal {
+      z-index: 95;
+    }
+
+    .eyedrop-stage {
+      position: relative;
+      width: 100%;
+      max-height: 52dvh;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    #eyedropCanvas {
+      display: block;
+      max-width: 100%;
+      max-height: 52dvh;
+      width: auto;
+      height: auto;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .eyedrop-reticle {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.25);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      display: none;
+    }
+
+    .eyedrop-reticle::after {
+      content: "";
+      position: absolute;
+      inset: 50% auto auto 50%;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7);
+      transform: translate(-50%, -50%);
+    }
+
+    .eyedrop-preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+    }
+
+    .eyedrop-swatch {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1.5px solid var(--dot-border);
+      flex-shrink: 0;
+    }
+
 
 
   </style>
@@ -2623,7 +2728,8 @@
             </button>
           </div>
           <select id="sortSelect" class="sort-select" aria-label="排序方式">
-            <option value="newest">默认/最新</option>
+            <option value="grouped">按款式扎堆</option>
+            <option value="newest">按录入最新</option>
             <option value="cpw_desc">CPW 从高到低</option>
             <option value="cpw_asc">CPW 从低到高</option>
             <option value="wear_asc">穿着次数最少</option>
@@ -2639,6 +2745,8 @@
 
         <!-- Category Filter Row -->
         <div id="categoryFilterRow" class="filter-scroll" role="tablist" aria-label="品类筛选"></div>
+        <!-- Level-2 Sub-Silhouette Row (auto-appears when a category is selected) -->
+        <div id="subSilFilterRow" class="filter-scroll sub-sil-row" style="display:none;" role="tablist" aria-label="二级款式筛选"></div>
         <!-- Color Filter Row (Main Color Families Only — Sub-colors intentionally excluded) -->
         <div id="colorFilterRow" class="filter-scroll" role="tablist" aria-label="色系筛选"></div>
         <!-- Season Filter Row -->
@@ -2814,20 +2922,19 @@
           </div>
         </div>
 
-        <!-- 云端双向同步（双引擎） -->
+        <!-- 日常云端同步（GitHub 私有库） -->
         <div id="cloudSyncCard" class="panel-card">
           <div class="panel-header" style="flex-wrap:wrap;">
             <h2 class="panel-title">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-olive)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
-              云端双向同步
+              GitHub 自动双向同步
             </h2>
             <span id="syncStatusPill" class="sync-status-pill">未启用</span>
           </div>
 
-          <div class="segmented three">
+          <div class="segmented">
             <button id="syncProvNone" class="seg-btn active" data-sync-provider="none" type="button">停用</button>
-            <button id="syncProvGithub" class="seg-btn" data-sync-provider="github" type="button">GitHub 私有库</button>
-            <button id="syncProvGdrive" class="seg-btn" data-sync-provider="gdrive" type="button">Google 云盘</button>
+            <button id="syncProvGithub" class="seg-btn" data-sync-provider="github" type="button">启用 GitHub 私有库</button>
           </div>
 
           <!-- GitHub Private Repo Config -->
@@ -2848,7 +2955,7 @@
                 <input id="ghBranchInput" class="form-input" style="padding:8px 10px; font-size:13px;" type="text" placeholder="main" autocomplete="off" />
               </div>
               <div class="form-group">
-                <label class="form-label" for="ghPathInput">备份文件路径</label>
+                <label class="form-label" for="ghPathInput">同步文件路径</label>
                 <input id="ghPathInput" class="form-input" style="padding:8px 10px; font-size:13px;" type="text" placeholder="wardrobe-sync.json" autocomplete="off" />
               </div>
             </div>
@@ -2859,6 +2966,10 @@
                 <button id="ghTokenToggleBtn" class="input-inline-btn" type="button">显示</button>
               </div>
             </div>
+            <label class="inline-check-label" style="margin-top:2px; font-size:12px; color:var(--ink);">
+              <input id="ghAutoSyncCheck" type="checkbox" checked />
+              <span>打开页面时自动静默同步（切回前台满 5 分钟或恢复联网自动检测）</span>
+            </label>
             <details class="sync-guide">
               <summary>查看 2 分钟 GitHub 私有库配置步骤</summary>
               <ol>
@@ -2866,39 +2977,12 @@
                 <li>进入 GitHub <strong>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</strong>。</li>
                 <li>在 <strong>Repository access</strong> 中选择 <code>Only select repositories</code>，仅勾选你的私有数据仓库。</li>
                 <li>展开 <strong>Repository permissions</strong>，将 <strong>Contents</strong> 设为 <code>Read and write</code>，点击底部生成并复制 Token 填到上方。</li>
-                <li>优点：Token 长期免弹窗静默同步，且支持高达 100 MB 含图 JSON 与 Git 历史版本回滚。</li>
+                <li>优点：长期免弹窗静默双向同步，自带 Git 历史版本回滚，适合日常多端自动同步。</li>
               </ol>
             </details>
           </div>
 
-          <!-- Google Drive (5T) Config -->
-          <div id="syncGdriveBox" class="sync-panel-box" style="display:none;">
-            <div class="origin-copy-bar">
-              <span style="color:var(--ink-secondary); flex-shrink:0;">当前来源：</span>
-              <code id="currentOriginCode"></code>
-              <button id="copyOriginBtn" class="text-link" style="flex-shrink:0;" type="button">复制</button>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="gdClientIdInput">Google OAuth 2.0 Client ID *</label>
-              <input id="gdClientIdInput" class="form-input" style="padding:8px 10px; font-size:13px;" type="text" placeholder="xxxx-xxxx.apps.googleusercontent.com" autocomplete="off" />
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="gdFileNameInput">云盘备份文件名</label>
-              <input id="gdFileNameInput" class="form-input" style="padding:8px 10px; font-size:13px;" type="text" placeholder="wardrobe-sync.json" autocomplete="off" />
-            </div>
-            <details class="sync-guide">
-              <summary>查看 5 分钟 Google Drive API 配置步骤</summary>
-              <ol>
-                <li>打开 <code>console.cloud.google.com</code>，新建项目，在 <strong>API 和服务 → 库</strong> 中搜索并启用 <strong>Google Drive API</strong>。</li>
-                <li>进入 <strong>OAuth 同意屏幕</strong>（或 Google Auth Platform → 目标对象），选择「外部」，在测试用户中添加你自己的 Gmail。</li>
-                <li>进入 <strong>凭据 → 创建凭据 → OAuth 客户端 ID</strong>，应用类型选「Web 应用」。</li>
-                <li>在「已获授权的 JavaScript 来源」中点击添加，粘贴上方复制的 <strong>当前来源</strong>（注意末尾不要带斜杠），保存后复制 <code>Client ID</code> 填入上方。</li>
-                <li>权限采用最小化 <code>drive.file</code>，仅能读写本网页创建的这一个备份文件，无法访问你云盘里的其他任何文件；超过 4 MB 自动切换断点续传协议。</li>
-              </ol>
-            </details>
-          </div>
-
-          <!-- Sync Actions -->
+          <!-- GitHub Sync Actions -->
           <div id="syncActionsWrap" style="display:none;">
             <div class="action-stack">
               <button id="syncNowBtn" class="btn-block btn-olive" type="button">
@@ -2920,20 +3004,86 @@
               <summary>高级选项 / 强制覆盖（应急使用）</summary>
               <div style="margin-top:8px; display:flex; flex-direction:column; gap:8px;">
                 <p style="margin:0; font-size:11px; color:var(--ink-secondary); line-height:1.5;">
-                  日常请直接用「智能双向同步」（按单品更新时间合并，穿着记录自动取并集不丢失）。仅在需要重置某端数据时使用下方强制覆盖：
+                  日常直接依靠打开自动同步或点击「智能双向同步」即可（按更新时间合并，穿着日历自动去重并保留删除标记）。仅在需要重置某端数据时使用下方强制覆盖：
                 </p>
                 <div class="sync-btn-row">
                   <button id="syncForcePushBtn" class="btn-block btn-outline" style="height:34px; font-size:12px;" type="button">本地覆盖云端 ↑</button>
                   <button id="syncForcePullBtn" class="btn-block btn-danger-outline" style="height:34px; font-size:12px;" type="button">云端覆盖本地 ↓</button>
                 </div>
-                <button id="gdSwitchAccountBtn" class="text-link" style="display:none; text-align:left; font-size:11px;" type="button">重新授权 / 切换 Google 账号</button>
               </div>
             </details>
 
             <div class="sync-security-note">
-              安全保障：Token 与 Client ID 仅存在当前设备的浏览器本地数据库中，绝不会写入公开网页代码，也不会包含在导出的 JSON 或云端备份文件中。
+              安全保障：Token 仅保存在当前设备的浏览器本地数据库中，绝不会写入公开网页代码或云端备份文件。
             </div>
           </div>
+        </div>
+
+        <!-- Google 云盘 · 月度总结归档（与 GitHub 同步独立共存） -->
+        <div id="gdriveArchiveCard" class="panel-card">
+          <div class="panel-header" style="flex-wrap:wrap;">
+            <h2 class="panel-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-earth)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              Google 云盘 · 月度归档
+            </h2>
+            <span id="gdArchiveStatusPill" class="sync-status-pill">未配置</span>
+          </div>
+
+          <p style="margin:0 0 10px; font-size:12px; color:var(--ink-secondary); line-height:1.55;">
+            每月一键向 Google 云盘上传 <strong>月度复盘报告 (.md)</strong> 与 <strong>当月完整含图快照 (.json)</strong>，按年月独立留档，与 GitHub 日常自动同步互不干扰。
+          </p>
+
+          <div class="sync-panel-box">
+            <div class="origin-copy-bar">
+              <span style="color:var(--ink-secondary); flex-shrink:0;">当前来源：</span>
+              <code id="currentOriginCode"></code>
+              <button id="copyOriginBtn" class="text-link" style="flex-shrink:0;" type="button">复制</button>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="gdClientIdInput">Google OAuth 2.0 Client ID *</label>
+              <input id="gdClientIdInput" class="form-input" style="padding:8px 10px; font-size:13px;" type="text" placeholder="xxxx-xxxx.apps.googleusercontent.com" autocomplete="off" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="gdArchiveMonthInput">归档月份<span class="form-hint">（按年月命名，重复归档同月自动覆盖更新）</span></label>
+              <input id="gdArchiveMonthInput" class="form-input tabular" style="padding:8px 10px; font-size:13px;" type="month" />
+            </div>
+            <details class="sync-guide">
+              <summary>查看 Google Drive API 配置步骤</summary>
+              <ol>
+                <li>打开 <code>console.cloud.google.com</code>，新建项目并启用 <strong>Google Drive API</strong>。</li>
+                <li>在 <strong>OAuth 同意屏幕</strong> 选择「外部」，将自己的 Gmail 添加为测试用户。</li>
+                <li>进入 <strong>凭据 → 创建 OAuth 客户端 ID</strong>（Web 应用），在「已获授权的 JavaScript 来源」中粘贴上方复制的 <strong>当前来源</strong>，将生成的 <code>Client ID</code> 填入上方。</li>
+                <li>权限采用最小化 <code>drive.file</code>，仅能读写本网页创建的月度归档文件，大文件自动切换断点续传。</li>
+              </ol>
+            </details>
+          </div>
+
+          <div class="action-stack">
+            <button id="gdArchiveNowBtn" class="btn-block btn-dark" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span id="gdArchiveBtnLabel">一键归档本月总结 + 完整快照</span>
+            </button>
+            <div class="sync-btn-row">
+              <button id="gdSaveCfgBtn" class="btn-block btn-outline" style="height:36px; font-size:12px;" type="button">保存云盘配置</button>
+              <button id="gdTestBtn" class="btn-block btn-outline" style="height:36px; font-size:12px;" type="button">测试云盘连接</button>
+            </div>
+          </div>
+
+          <div id="gdArchiveMetaLine" style="margin-top:8px; font-size:11px; color:var(--ink-secondary); display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;" class="tabular">
+            <span id="gdArchiveLastText">尚未归档</span>
+            <span id="gdArchiveFilesHint"></span>
+          </div>
+
+          <details class="sync-guide" style="margin-top:10px;">
+            <summary>云盘历史快照恢复 / 账号切换</summary>
+            <div style="margin-top:8px; display:flex; flex-direction:column; gap:8px;">
+              <p style="margin:0; font-size:11px; color:var(--ink-secondary); line-height:1.5;">
+                可拉取上方所选月份的 <code>wardrobe-archive-YYYY-MM.json</code> 覆盖恢复本地（若该月未归档，会自动尝试兼容读取旧版 <code>wardrobe-sync.json</code>）。
+              </p>
+              <button id="gdRestoreMonthBtn" class="btn-block btn-danger-outline" style="height:34px; font-size:12px;" type="button">从 Google 云盘恢复所选月份快照 ↓</button>
+              <button id="gdSwitchAccountBtn" class="text-link" style="text-align:left; font-size:11px;" type="button">重新授权 / 切换 Google 账号</button>
+            </div>
+          </details>
         </div>
 
         <!-- 外观主题 -->
@@ -3130,9 +3280,12 @@
           <div id="formColorPicker" class="color-picker-grid"></div>
 
           <div class="visual-color-box">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-              <span class="form-label" style="margin:0;">视觉显色<span class="form-hint">（仅控制插画与色点，右侧可唤起系统色盘）</span></span>
-              <span id="itemVisualHexBadge" class="tabular" style="font-size:11px; color:var(--ink-muted);"></span>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+              <span class="form-label" style="margin:0;">视觉显色<span class="form-hint">（插画与色点）</span></span>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <button id="itemPickFromPhotoBtn" class="eyedrop-trigger-btn" type="button" style="display:none;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22l1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="M15 6l3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4z"/></svg>从图取色</button>
+                <span id="itemVisualHexBadge" class="tabular" style="font-size:11px; color:var(--ink-muted);"></span>
+              </div>
             </div>
             <div id="formShadeRow" class="shade-row"></div>
           </div>
@@ -3345,6 +3498,10 @@
           <label class="form-label">主色系 &amp; 视觉显色</label>
           <div id="wishColorPicker" class="color-picker-grid"></div>
           <div class="visual-color-box">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <span class="form-label" style="margin:0;">视觉显色</span>
+              <button id="wishPickFromPhotoBtn" class="eyedrop-trigger-btn" type="button" style="display:none;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22l1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="M15 6l3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4z"/></svg>从图取色</button>
+            </div>
             <div id="wishShadeRow" class="shade-row"></div>
           </div>
           <div style="margin-top:8px;">
@@ -3386,6 +3543,42 @@
   </div>
 
   <!-- ========================================================================
+       MODAL 7: Canvas Image Eyedropper
+       ======================================================================== -->
+  <div id="eyedropperModal" class="modal-backdrop eyedrop-modal" role="dialog" aria-modal="true" aria-labelledby="eyedropTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="eyedropTitle" class="modal-title">从商品图取色</h3>
+        <button class="close-btn" data-close="eyedropperModal" type="button" aria-label="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0 0 10px; font-size:12px; color:var(--ink-secondary);">
+          点击或拖动手指/鼠标在衣物面料上吸色（自动取周围 5×5 像素均值，避开织物纹理杂色）。
+        </p>
+        <div id="eyedropStage" class="eyedrop-stage">
+          <canvas id="eyedropCanvas"></canvas>
+          <div id="eyedropReticle" class="eyedrop-reticle"></div>
+        </div>
+        <div class="eyedrop-preview-bar">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span id="eyedropSwatch" class="eyedrop-swatch"></span>
+            <div>
+              <div id="eyedropHexText" class="tabular" style="font-size:13px; font-weight:600; color:var(--ink);">#94938E</div>
+              <div style="font-size:11px; color:var(--ink-muted);">仅更新视觉显色，不改变已选主色系</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline btn-block" data-close="eyedropperModal" type="button" style="flex:1;">取消</button>
+        <button id="eyedropConfirmBtn" class="btn-olive btn-block" type="button" style="flex:2;">使用该颜色</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
        MODAL 6: In-App Confirmation / Import Choice Dialog
        ======================================================================== -->
   <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
@@ -3415,6 +3608,7 @@
       const GD_SESSION_TOKEN_KEY = 'MinimalWardrobe_GDToken_v1';
 
       const CATEGORIES = ['外套', '上装', '打底', '裤装', '鞋履', '包袋', '配饰'];
+      const CATEGORY_ORDER = Object.fromEntries(CATEGORIES.map((c, idx) => [c, idx]));
       const FIT_CATEGORIES = new Set(['外套', '上装', '打底', '裤装']);
       const FITS = ['紧身', '修身', '合身', '宽松'];
       const SEASONS = ['春', '夏', '秋', '冬'];
@@ -3752,6 +3946,7 @@
         { key: 'waist_charm', label: '腰挂' }
       ];
       const SILHOUETTE_MAP = Object.fromEntries(SILHOUETTES.map(s => [s.key, s]));
+      const SILHOUETTE_ORDER = Object.fromEntries(SILHOUETTES.map((s, idx) => [s.key, idx]));
       const VALID_SILHOUETTE_KEYS = new Set(SILHOUETTES.map(s => s.key));
 
       const CATEGORY_SILHOUETTES = {
@@ -4288,18 +4483,21 @@
         },
         syncConfig: {
           key: 'syncConfig',
-          provider: 'none', // 'none' | 'github' | 'gdrive'
+          provider: 'none', // 'none' | 'github'
           github: {
             owner: '',
             repo: '',
             branch: 'main',
             path: 'wardrobe-sync.json',
-            token: ''
+            token: '',
+            autoSync: true
           },
           gdrive: {
             clientId: '',
             fileName: 'wardrobe-sync.json',
-            fileId: ''
+            fileId: '',
+            lastArchiveMonth: '',
+            lastArchiveAt: 0
           },
           lastSyncedAt: 0,
           lastRemoteVersion: '',
@@ -4307,7 +4505,9 @@
         },
         syncRuntime: {
           syncing: false,
+          archiving: false,
           lastError: '',
+          lastAutoCheckAt: 0,
           gdriveAccessToken: '',
           gdriveTokenExpiresAt: 0,
           gisLoaded: false
@@ -4331,9 +4531,15 @@
           location: 'local', // 'local' | 'remote' | 'all'
           incompleteOnly: false,
           category: '全部',
+          silhouette: '全部',
           color: '全部',
           season: '全部',
-          sort: 'newest'
+          sort: 'grouped'
+        },
+        eyedropper: {
+          target: 'item', // 'item' | 'wish'
+          hex: '#94938E',
+          dragging: false
         },
         insights: {
           cpwMode: 'high', // 'high' | 'low' | 'freq'
@@ -4632,12 +4838,17 @@
           state.config.tombstones = normalizeTombstones(state.config.tombstones);
           const savedSync = await db.get('settings', 'syncConfig');
           if (savedSync) {
+            const mergedGh = { ...state.syncConfig.github, ...(savedSync.github || {}) };
+            if (mergedGh.autoSync === undefined) mergedGh.autoSync = true;
+            const mergedGd = { ...state.syncConfig.gdrive, ...(savedSync.gdrive || {}) };
+            const migratedProv = savedSync.provider === 'github' ? 'github' : 'none';
             state.syncConfig = {
               ...state.syncConfig,
               ...savedSync,
+              provider: migratedProv,
               key: 'syncConfig',
-              github: { ...state.syncConfig.github, ...(savedSync.github || {}) },
-              gdrive: { ...state.syncConfig.gdrive, ...(savedSync.gdrive || {}) }
+              github: mergedGh,
+              gdrive: mergedGd
             };
           }
           await reloadAllCollectionsFromDB();
@@ -4971,6 +5182,38 @@
           <button class="chip ${state.filters.category === c ? 'active' : ''}" data-cat="${escapeHtml(c)}" type="button">${escapeHtml(c)}</button>
         `).join('');
 
+        // Level-2 Sub-Silhouette Chips: appear cleanly only when a specific category has >= 2 styles
+        const subSilRow = document.getElementById('subSilFilterRow');
+        if (state.filters.category === '全部') {
+          state.filters.silhouette = '全部';
+          subSilRow.style.display = 'none';
+          subSilRow.innerHTML = '';
+        } else {
+          const catItems = scopeItems.filter(i => i.category === state.filters.category);
+          const silCounts = new Map();
+          catItems.forEach(i => {
+            const k = inferSilhouetteType(i);
+            if (k && k !== 'none' && SILHOUETTE_MAP[k]) {
+              silCounts.set(k, (silCounts.get(k) || 0) + 1);
+            }
+          });
+          const availSils = SILHOUETTES.filter(s => silCounts.has(s.key));
+          if (state.filters.silhouette !== '全部' && !silCounts.has(state.filters.silhouette)) {
+            state.filters.silhouette = '全部';
+          }
+          if (availSils.length >= 2) {
+            subSilRow.style.display = 'flex';
+            const allSilChip = `<button class="chip chip-sm ${state.filters.silhouette === '全部' ? 'active' : ''}" data-sil="全部" type="button">全部款式 (${catItems.length})</button>`;
+            const silChips = availSils.map(s => `
+              <button class="chip chip-sm ${state.filters.silhouette === s.key ? 'active' : ''}" data-sil="${s.key}" type="button">${escapeHtml(s.label)} (${silCounts.get(s.key)})</button>
+            `).join('');
+            subSilRow.innerHTML = allSilChip + silChips;
+          } else {
+            subSilRow.style.display = 'none';
+            subSilRow.innerHTML = '';
+          }
+        }
+
         // Dynamic Color Filter: only display color families present in current wardrobe
         const ownedColors = new Set(state.items.map(i => i.color));
         const colorRow = document.getElementById('colorFilterRow');
@@ -5000,13 +5243,15 @@
           if (state.filters.location !== 'all' && getItemLocation(item) !== state.filters.location) return false;
           if (state.filters.incompleteOnly && !isIncompleteItem(item)) return false;
           if (state.filters.category !== '全部' && item.category !== state.filters.category) return false;
+          if (state.filters.category !== '全部' && state.filters.silhouette !== '全部' && inferSilhouetteType(item) !== state.filters.silhouette) return false;
           if (state.filters.color !== '全部' && item.color !== state.filters.color) return false;
           if (state.filters.season !== '全部') {
             const sArr = Array.isArray(item.seasons) ? item.seasons : [];
             if (!sArr.includes(state.filters.season)) return false;
           }
           if (q) {
-            const hay = `${item.name} ${item.fit || ''} ${item.subColor || ''} ${item.material || ''} ${item.size || ''} ${item.notes || ''} ${item.category} ${item.color} ${(item.seasons || []).join('')}`.toLowerCase();
+            const silLabel = SILHOUETTE_MAP[inferSilhouetteType(item)]?.label || '';
+            const hay = `${item.name} ${silLabel} ${item.fit || ''} ${item.subColor || ''} ${item.material || ''} ${item.size || ''} ${item.notes || ''} ${item.category} ${item.color} ${(item.seasons || []).join('')}`.toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
@@ -5014,6 +5259,13 @@
 
         const sort = state.filters.sort;
         list = [...list].sort((a, b) => {
+          if (sort === 'grouped') {
+            const catDiff = (CATEGORY_ORDER[a.category] ?? 99) - (CATEGORY_ORDER[b.category] ?? 99);
+            if (catDiff !== 0) return catDiff;
+            const silDiff = (SILHOUETTE_ORDER[inferSilhouetteType(a)] ?? 99) - (SILHOUETTE_ORDER[inferSilhouetteType(b)] ?? 99);
+            if (silDiff !== 0) return silDiff;
+            return (b.createdAt || 0) - (a.createdAt || 0);
+          }
           if (sort === 'cpw_desc') return getEffectiveCpw(b) - getEffectiveCpw(a);
           if (sort === 'cpw_asc') {
             const ca = hasPaidPrice(a) ? getEffectiveCpw(a) : Infinity;
@@ -5054,6 +5306,7 @@
 
         const filtered = getFilteredItems();
         const isFiltered = state.filters.category !== '全部'
+          || state.filters.silhouette !== '全部'
           || state.filters.color !== '全部'
           || state.filters.season !== '全部'
           || state.filters.incompleteOnly
@@ -5727,14 +5980,40 @@
         return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
       }
 
-      function generateMarkdownReport() {
+      function generateMarkdownReport(targetMonth = getLocalDateStr().slice(0, 7)) {
         const today = getLocalDateStr();
+        const monthPrefix = `${targetMonth}-`;
         const totalCount = state.items.length;
         const paidItems = state.items.filter(hasPaidPrice);
         const totalValue = paidItems.reduce((s, i) => s + (Number(i.price) || 0), 0);
         const totalWears = state.items.reduce((s, i) => s + (Number(i.wearCount) || 0), 0);
         const paidWears = paidItems.reduce((s, i) => s + (Number(i.wearCount) || 0), 0);
         const avgCpw = paidWears > 0 ? `¥${(totalValue / paidWears).toFixed(1)}/次` : '暂无付费穿着记录';
+
+        // Monthly activity stats (calendar wears + new purchases in targetMonth)
+        const wearMap = buildDateWearMap();
+        let activeDays = 0;
+        let monthWearEvents = 0;
+        const monthFreq = new Map();
+        for (const [dateStr, rec] of wearMap.entries()) {
+          if (dateStr.startsWith(monthPrefix) && (rec.items.length > 0 || rec.outfits.length > 0)) {
+            activeDays++;
+            monthWearEvents += rec.items.length;
+            rec.items.forEach(i => monthFreq.set(i.id, (monthFreq.get(i.id) || 0) + 1));
+          }
+        }
+        const topMonthItems = Array.from(monthFreq.entries())
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 5)
+          .map(([id, cnt]) => {
+            const it = state.items.find(x => x.id === id);
+            return it ? `${it.name}（${cnt}次，${formatCpwLabel(it)}）` : null;
+          }).filter(Boolean);
+        const monthBought = state.items.filter(i => (i.purchaseDate || '').startsWith(monthPrefix));
+        const monthSpend = monthBought.reduce((s, i) => s + (Number(i.price) || 0), 0);
+        const monthBoughtText = monthBought.length > 0
+          ? monthBought.map(i => `${i.name}(${formatPriceDisplay(i)})`).join('、')
+          : '本月无新增购入记录';
 
         const catLines = CATEGORIES.map(cat => {
           const list = state.items.filter(i => i.category === cat);
@@ -5754,7 +6033,7 @@
           .sort((a, b) => b.idle.days - a.idle.days);
 
         const dustBlock = dustItems.length > 0
-          ? dustItems.map(({ item, idle }) => `- ${item.name}（${item.category} / ${formatColorFull(item)} / ${item.size || '未填尺码'}）：${formatMoney(item.price)}，${idle.label}`).join('\n')
+          ? dustItems.map(({ item, idle }) => `- ${item.name}（${item.category} / ${formatColorFull(item)} / ${item.size || '未填尺码'}）：${formatPriceDisplay(item)}，${idle.label}`).join('\n')
           : '- 暂无触发吃灰阈值的单品';
 
         const wishCooling = state.wishlist.filter(w => w.status === 'cooling');
@@ -5770,9 +6049,14 @@
           `| ${i.name}${getItemLocation(i) === 'remote' ? '（异地）' : ''} | ${i.category} | ${FIT_CATEGORIES.has(i.category) ? (i.fit || '-') : '-'} | ${formatColorFull(i)} | ${i.material || '-'} | ${formatSeasonsCompact(i.seasons) || '-'} | ${i.size || '-'} | ${formatPriceDisplay(i)} | ${i.wearCount || 0} | ${formatCpwLabel(i)} |`
         ).join('\n');
 
-        return `# 衣橱长期主义复盘清单（${today}）
+        return `# 衣橱月度复盘与长期主义台账（${targetMonth} · 生成于 ${today}）
 
-## 1. 资产总览
+## 1. 本月实绩（${targetMonth}）
+- 穿搭打卡：${activeDays} 天，共记录 ${monthWearEvents} 件次
+- 本月高频 Top 5：${topMonthItems.length > 0 ? topMonthItems.join('；') : '本月暂无日历打卡记录'}
+- 本月新入库：${monthBought.length} 件，新增支出 ${formatMoney(Math.round(monthSpend))}（${monthBoughtText}）
+
+## 2. 资产总览
 - 总件数：${totalCount} 件（含 ${state.outfits.length} 套搭配）
 - 衣橱总值：${formatMoney(Math.round(totalValue))}
 - 累计穿着：${totalWears} 次
@@ -5780,16 +6064,16 @@
 - 色系分布：${colorLines}
 - 冷静期理性拔草累计省下：${formatMoney(Math.round(wishSaved))}
 
-## 2. 品类结构
+## 3. 品类结构
 ${catLines}
 
-## 3. 吃灰榜预警（${state.config.idleDays}天未穿 / ${state.config.zeroWearDays}天零穿${getActiveDustSeason(state.config) ? ` · 仅看${getActiveDustSeason(state.config)}季 · 已排除异地` : ' · 已排除异地'}）
+## 4. 吃灰榜预警（${state.config.idleDays}天未穿 / ${state.config.zeroWearDays}天零穿${getActiveDustSeason(state.config) ? ` · 仅看${getActiveDustSeason(state.config)}季 · 已排除异地` : ' · 已排除异地'}）
 ${dustBlock}
 
-## 4. 买前冷静期愿望单（待审查）
+## 5. 买前冷静期愿望单（待审查）
 ${wishBlock}
 
-## 5. 全量单品台账
+## 6. 全量单品台账
 | 名称 | 品类 | 版型 | 颜色 | 材质 | 季节 | 尺码 | 购入价 | 次数 | CPW |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | ---: | ---: | ---: |
 ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
@@ -5974,14 +6258,17 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
       function updateFormPhotoPreview(dataUrl, hintText = '') {
         const box = document.getElementById('photoPreviewBox');
         const removeBtn = document.getElementById('removePhotoBtn');
+        const pickBtn = document.getElementById('itemPickFromPhotoBtn');
         const hintEl = document.getElementById('photoSizeHint');
         if (dataUrl) {
           box.innerHTML = `<img src="${dataUrl}" alt="预览" />`;
           removeBtn.style.display = 'inline-block';
+          if (pickBtn) pickBtn.style.display = 'inline-flex';
           hintEl.textContent = hintText || '已准备就绪，保存后写入本地数据库';
         } else {
           box.textContent = '暂无实拍';
           removeBtn.style.display = 'none';
+          if (pickBtn) pickBtn.style.display = 'none';
           hintEl.textContent = '无图时将自动显示下方选中的线稿插画';
         }
       }
@@ -6130,6 +6417,99 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         closeModal('itemFormModal');
         if (state.detailItemId === record.id) renderDetailModal(record.id);
         showToast(existing ? '单品信息已更新' : '新单品已加入衣匣');
+      }
+
+      /* ---------- Canvas Image Eyedropper (5x5 Average Sampling) ---------- */
+      function updateEyedropperPreview(hex) {
+        state.eyedropper.hex = hex;
+        const swatch = document.getElementById('eyedropSwatch');
+        const hexText = document.getElementById('eyedropHexText');
+        const reticle = document.getElementById('eyedropReticle');
+        if (swatch) swatch.style.background = hex;
+        if (hexText) hexText.textContent = hex.toUpperCase();
+        if (reticle) reticle.style.background = hex;
+      }
+
+      function openEyedropper(target) {
+        const imgSrc = target === 'wish' ? state.wishDraft.image : state.formDraft.image;
+        if (!imgSrc) {
+          showToast('请先上传或粘贴商品图');
+          return;
+        }
+        state.eyedropper.target = target;
+        state.eyedropper.dragging = false;
+        const initHex = target === 'wish'
+          ? (state.wishDraft.visualHex || COLOR_MAP[state.wishDraft.color] || '#94938E')
+          : (state.formDraft.visualHex || COLOR_MAP[state.formDraft.color] || '#94938E');
+        updateEyedropperPreview(initHex);
+
+        const reticle = document.getElementById('eyedropReticle');
+        if (reticle) reticle.style.display = 'none';
+
+        const canvas = document.getElementById('eyedropCanvas');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 640;
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          canvas.width = Math.max(1, w);
+          canvas.height = Math.max(1, h);
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          openModal('eyedropperModal');
+        };
+        img.onerror = () => showToast('加载商品图失败，无法取色');
+        img.src = imgSrc;
+      }
+
+      function sampleEyedropperAtEvent(e) {
+        const canvas = document.getElementById('eyedropCanvas');
+        const stage = document.getElementById('eyedropStage');
+        const reticle = document.getElementById('eyedropReticle');
+        if (!canvas || !canvas.width || !canvas.height) return;
+
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+
+        const relX = Math.max(0, Math.min(rect.width - 1, e.clientX - rect.left));
+        const relY = Math.max(0, Math.min(rect.height - 1, e.clientY - rect.top));
+        const px = Math.floor((relX / rect.width) * canvas.width);
+        const py = Math.floor((relY / rect.height) * canvas.height);
+
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const radius = 2;
+        const x0 = Math.max(0, px - radius);
+        const y0 = Math.max(0, py - radius);
+        const sw = Math.min(canvas.width - x0, radius * 2 + 1);
+        const sh = Math.min(canvas.height - y0, radius * 2 + 1);
+        const data = ctx.getImageData(x0, y0, sw, sh).data;
+
+        let rSum = 0, gSum = 0, bSum = 0, count = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i + 3] >= 128) {
+            rSum += data[i];
+            gSum += data[i + 1];
+            bSum += data[i + 2];
+            count++;
+          }
+        }
+        if (count > 0) {
+          const toHex = (n) => Math.round(n / count).toString(16).padStart(2, '0');
+          const hex = `#${toHex(rSum)}${toHex(gSum)}${toHex(bSum)}`;
+          updateEyedropperPreview(hex);
+        }
+
+        if (reticle && stage) {
+          const stageRect = stage.getBoundingClientRect();
+          reticle.style.display = 'block';
+          reticle.style.left = `${(rect.left - stageRect.left) + relX}px`;
+          reticle.style.top = `${(rect.top - stageRect.top) + relY}px`;
+        }
       }
 
       /* ======================================================================
@@ -6471,14 +6851,17 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
       function updateWishPhotoPreview(dataUrl, hintText = '') {
         const box = document.getElementById('wishPhotoPreviewBox');
         const removeBtn = document.getElementById('removeWishPhotoBtn');
+        const pickBtn = document.getElementById('wishPickFromPhotoBtn');
         const hintEl = document.getElementById('wishPhotoSizeHint');
         if (dataUrl) {
           box.innerHTML = `<img src="${dataUrl}" alt="预览" />`;
           removeBtn.style.display = 'inline-block';
+          if (pickBtn) pickBtn.style.display = 'inline-flex';
           hintEl.textContent = hintText || '已准备就绪';
         } else {
           box.textContent = '暂无图片';
           removeBtn.style.display = 'none';
+          if (pickBtn) pickBtn.style.display = 'none';
           hintEl.textContent = '无图时将以色系与细分色色卡展示';
         }
       }
@@ -6665,23 +7048,25 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         };
       }
 
-      function isSyncConfigured(cfg = state.syncConfig) {
-        if (!cfg || cfg.provider === 'none') return false;
-        if (cfg.provider === 'github') {
-          const g = cfg.github || {};
-          return Boolean((g.owner || '').trim() && (g.repo || '').trim() && (g.token || '').trim());
-        }
-        if (cfg.provider === 'gdrive') {
-          const d = cfg.gdrive || {};
-          return Boolean((d.clientId || '').trim());
-        }
-        return false;
+      function isGithubSyncConfigured(cfg = state.syncConfig) {
+        if (!cfg || cfg.provider !== 'github') return false;
+        const g = cfg.github || {};
+        return Boolean((g.owner || '').trim() && (g.repo || '').trim() && (g.token || '').trim());
+      }
+
+      function isGdriveConfigured(cfg = state.syncConfig) {
+        return Boolean((cfg?.gdrive?.clientId || '').trim());
+      }
+
+      function getSelectedArchiveMonth() {
+        const val = (document.getElementById('gdArchiveMonthInput')?.value || '').trim();
+        return /^\d{4}-\d{2}$/.test(val) ? val : getLocalDateStr().slice(0, 7);
       }
 
       function formatRelativeSyncTime(ts) {
         if (!ts) return '尚未同步';
         const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
-        if (diffSec < 60) return '刚刚同步';
+        if (diffSec < 60) return '刚刚';
         if (diffSec < 3600) return `${Math.floor(diffSec / 60)} 分钟前`;
         if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} 小时前`;
         const d = new Date(ts);
@@ -6690,11 +7075,11 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
 
       function updateSyncUI() {
         const cfg = state.syncConfig;
-        const configured = isSyncConfigured(cfg);
+        const configured = isGithubSyncConfigured(cfg);
         const online = navigator.onLine !== false;
         const syncing = state.syncRuntime.syncing;
 
-        // 1. Header Cloud Sync Button
+        // 1. Header Cloud Sync Button (GitHub Daily Sync)
         const dot = document.getElementById('headerSyncDot');
         const icon = document.getElementById('headerSyncIcon');
         const btn = document.getElementById('headerSyncBtn');
@@ -6703,11 +7088,11 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           icon.classList.toggle('sync-spinning', syncing);
           if (syncing) {
             dot.classList.add('dirty');
-            btn.title = '正在与云端同步...';
+            btn.title = '正在与 GitHub 同步...';
           } else if (!configured) {
-            btn.title = '云端同步未配置（点击前往设置）';
+            btn.title = 'GitHub 自动同步未配置（点击前往设置）';
           } else if (!online) {
-            btn.title = '当前离线（联网后点击即可同步）';
+            btn.title = '当前离线（联网后将自动同步）';
           } else if (state.syncRuntime.lastError) {
             dot.classList.add('error');
             btn.title = `上次同步失败：${state.syncRuntime.lastError}`;
@@ -6716,32 +7101,22 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
             btn.title = '本地有未同步更改（点击一键同步）';
           } else if (cfg.lastSyncedAt) {
             dot.classList.add('synced');
-            btn.title = `云端已同步（${formatRelativeSyncTime(cfg.lastSyncedAt)}）`;
+            btn.title = `GitHub 已同步（${formatRelativeSyncTime(cfg.lastSyncedAt)}）`;
           } else {
             dot.classList.add('dirty');
-            btn.title = '点击执行首次云端同步';
+            btn.title = '点击执行首次 GitHub 同步';
           }
         }
 
-        // 2. Backup Tab Cloud Sync Panel
-        const prov = cfg.provider || 'none';
+        // 2. Card 1: GitHub Daily Sync Panel
+        const prov = cfg.provider === 'github' ? 'github' : 'none';
         document.querySelectorAll('[data-sync-provider]').forEach(el => {
           el.classList.toggle('active', el.dataset.syncProvider === prov);
         });
         const ghBox = document.getElementById('syncGithubBox');
-        const gdBox = document.getElementById('syncGdriveBox');
         const actWrap = document.getElementById('syncActionsWrap');
         if (ghBox) ghBox.style.display = prov === 'github' ? 'block' : 'none';
-        if (gdBox) gdBox.style.display = prov === 'gdrive' ? 'block' : 'none';
-        if (actWrap) actWrap.style.display = prov !== 'none' ? 'block' : 'none';
-
-        const switchAccBtn = document.getElementById('gdSwitchAccountBtn');
-        if (switchAccBtn) switchAccBtn.style.display = prov === 'gdrive' ? 'inline-block' : 'none';
-
-        const originCode = document.getElementById('currentOriginCode');
-        if (originCode) {
-          originCode.textContent = location.origin && location.origin !== 'null' ? location.origin : '需通过 https:// 网址打开';
-        }
+        if (actWrap) actWrap.style.display = prov === 'github' ? 'block' : 'none';
 
         const pill = document.getElementById('syncStatusPill');
         if (pill) {
@@ -6763,7 +7138,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
             pill.textContent = '有更改待同步';
           } else if (cfg.lastSyncedAt) {
             pill.classList.add('synced');
-            pill.textContent = `已同步 · ${formatRelativeSyncTime(cfg.lastSyncedAt)}`;
+            pill.textContent = `${cfg.github.autoSync !== false ? '自动同步' : '已同步'} · ${formatRelativeSyncTime(cfg.lastSyncedAt)}`;
           } else {
             pill.textContent = '待首次同步';
           }
@@ -6774,20 +7149,64 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         if (syncNowBtn && syncNowLbl) {
           syncNowBtn.disabled = syncing;
           syncNowBtn.style.opacity = syncing ? '0.65' : '1';
-          syncNowLbl.textContent = syncing ? '正在与云端合并同步...' : '立即智能双向同步';
+          syncNowLbl.textContent = syncing ? '正在与 GitHub 合并同步...' : '立即智能双向同步';
         }
 
         const lastTimeEl = document.getElementById('syncLastTimeText');
         const dirtyEl = document.getElementById('syncDirtyText');
         if (lastTimeEl) {
-          const engineName = prov === 'github' ? 'GitHub 私有库' : (prov === 'gdrive' ? 'Google 云盘' : '');
           lastTimeEl.textContent = cfg.lastSyncedAt
-            ? `${engineName} · 上次同步：${formatRelativeSyncTime(cfg.lastSyncedAt)}`
-            : `${engineName} · 尚未执行同步`;
+            ? `GitHub 私有库 · 上次同步：${formatRelativeSyncTime(cfg.lastSyncedAt)}`
+            : 'GitHub 私有库 · 尚未执行同步';
         }
         if (dirtyEl) {
           dirtyEl.textContent = cfg.dirty ? '本地有未上传更改' : (cfg.lastSyncedAt ? '两端已一致' : '');
           dirtyEl.style.color = cfg.dirty ? 'var(--accent-earth)' : 'var(--accent-olive)';
+        }
+
+        // 3. Card 2: Google Drive Monthly Archive Panel
+        const originCode = document.getElementById('currentOriginCode');
+        if (originCode) {
+          originCode.textContent = location.origin && location.origin !== 'null' ? location.origin : '需通过 https:// 网址打开';
+        }
+        const gdConfigured = isGdriveConfigured(cfg);
+        const archiving = state.syncRuntime.archiving;
+        const curMonth = getLocalDateStr().slice(0, 7);
+        const selMonth = getSelectedArchiveMonth();
+        const gdPill = document.getElementById('gdArchiveStatusPill');
+        if (gdPill) {
+          gdPill.className = 'sync-status-pill';
+          if (archiving) {
+            gdPill.classList.add('dirty');
+            gdPill.textContent = '归档中...';
+          } else if (!gdConfigured) {
+            gdPill.textContent = '未配置';
+          } else if (cfg.gdrive.lastArchiveMonth === curMonth) {
+            gdPill.classList.add('synced');
+            gdPill.textContent = `${curMonth} 已归档`;
+          } else {
+            gdPill.classList.add('dirty');
+            gdPill.textContent = `${curMonth} 待归档`;
+          }
+        }
+        const gdBtn = document.getElementById('gdArchiveNowBtn');
+        const gdBtnLbl = document.getElementById('gdArchiveBtnLabel');
+        if (gdBtn && gdBtnLbl) {
+          gdBtn.disabled = archiving;
+          gdBtn.style.opacity = archiving ? '0.65' : '1';
+          gdBtnLbl.textContent = archiving
+            ? `正在归档 ${selMonth} 总结与快照...`
+            : `一键归档 ${selMonth} 总结 + 完整快照`;
+        }
+        const gdLastEl = document.getElementById('gdArchiveLastText');
+        const gdHintEl = document.getElementById('gdArchiveFilesHint');
+        if (gdLastEl) {
+          gdLastEl.textContent = cfg.gdrive.lastArchiveAt
+            ? `上次归档：${cfg.gdrive.lastArchiveMonth || ''}（${formatRelativeSyncTime(cfg.gdrive.lastArchiveAt)}）`
+            : '尚未执行月度归档';
+        }
+        if (gdHintEl) {
+          gdHintEl.textContent = `生成 .md 复盘 + .json 快照`;
         }
       }
 
@@ -6800,8 +7219,12 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         setVal('ghBranchInput', g.branch || 'main');
         setVal('ghPathInput', g.path || 'wardrobe-sync.json');
         setVal('ghTokenInput', g.token);
+        const autoChk = document.getElementById('ghAutoSyncCheck');
+        if (autoChk) autoChk.checked = g.autoSync !== false;
+
         setVal('gdClientIdInput', d.clientId);
-        setVal('gdFileNameInput', d.fileName || 'wardrobe-sync.json');
+        const monthInp = document.getElementById('gdArchiveMonthInput');
+        if (monthInp && !monthInp.value) monthInp.value = getLocalDateStr().slice(0, 7);
         updateSyncUI();
       }
 
@@ -6809,24 +7232,25 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         const g = state.syncConfig.github;
         const d = state.syncConfig.gdrive;
         const prevGhKey = `${g.owner}/${g.repo}/${g.branch}/${g.path}`;
-        const prevGdKey = `${d.clientId}/${d.fileName}`;
+        const prevClientId = d.clientId;
 
         g.owner = (document.getElementById('ghOwnerInput')?.value || '').trim();
         g.repo = (document.getElementById('ghRepoInput')?.value || '').trim();
         g.branch = (document.getElementById('ghBranchInput')?.value || '').trim() || 'main';
         g.path = (document.getElementById('ghPathInput')?.value || '').trim().replace(/^\/+/, '') || 'wardrobe-sync.json';
         g.token = (document.getElementById('ghTokenInput')?.value || '').trim();
+        const autoChk = document.getElementById('ghAutoSyncCheck');
+        if (autoChk) g.autoSync = Boolean(autoChk.checked);
 
         d.clientId = (document.getElementById('gdClientIdInput')?.value || '').trim();
-        d.fileName = (document.getElementById('gdFileNameInput')?.value || '').trim() || 'wardrobe-sync.json';
 
-        if (`${g.owner}/${g.repo}/${g.branch}/${g.path}` !== prevGhKey && state.syncConfig.provider === 'github') {
+        if (`${g.owner}/${g.repo}/${g.branch}/${g.path}` !== prevGhKey) {
           state.syncConfig.lastRemoteVersion = '';
         }
-        if (`${d.clientId}/${d.fileName}` !== prevGdKey && state.syncConfig.provider === 'gdrive') {
+        if (d.clientId !== prevClientId) {
           d.fileId = '';
-          state.syncConfig.lastRemoteVersion = '';
-          state.syncRuntime.gdriveAccessToken = ''; saveSessionGdToken('', '', 0);
+          state.syncRuntime.gdriveAccessToken = '';
+          saveSessionGdToken('', '', 0);
           state.syncRuntime.gdriveTokenExpiresAt = 0;
         }
       }
@@ -7241,29 +7665,11 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         });
       }
 
-      async function gdriveCheckMeta(gd, token) {
-        const authHeader = { 'Authorization': `Bearer ${token}` };
-        if (gd.fileId) {
-          const r = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(gd.fileId)}?fields=id,name,modifiedTime,trashed,size`, {
-            headers: authHeader,
-            cache: 'no-store'
-          });
-          if (r.ok) {
-            const meta = await r.json();
-            if (meta && meta.id && !meta.trashed) {
-              return { exists: true, fileId: meta.id, version: meta.modifiedTime || '', size: Number(meta.size) || 0 };
-            }
-          }
-          if (r.status === 401) {
-            state.syncRuntime.gdriveAccessToken = ''; saveSessionGdToken('', '', 0);
-            throw new Error('Google 登录凭证已过期，请再点一次重新授权');
-          }
-        }
-
-        const safeName = (gd.fileName || 'wardrobe-sync.json').replace(/'/g, "\'");
+      async function gdriveFindFileByName(fileName, token) {
+        const safeName = String(fileName || '').replace(/'/g, "\\'");
         const q = `name='${safeName}' and trashed=false`;
         const searchUrl = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name,modifiedTime,size)&orderBy=modifiedTime%20desc&pageSize=1&spaces=drive`;
-        const sr = await fetch(searchUrl, { headers: authHeader, cache: 'no-store' });
+        const sr = await fetch(searchUrl, { headers: { 'Authorization': `Bearer ${token}` }, cache: 'no-store' });
         if (sr.status === 401) {
           state.syncRuntime.gdriveAccessToken = ''; saveSessionGdToken('', '', 0);
           throw new Error('Google 登录凭证已过期，请再点一次重新授权');
@@ -7271,13 +7677,11 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         if (!sr.ok) throw new Error(`查询 Google 云盘失败 (HTTP ${sr.status})`);
         const sJson = await sr.json();
         const file = Array.isArray(sJson.files) && sJson.files[0] ? sJson.files[0] : null;
-        if (!file) return { exists: false, fileId: '', version: '' };
-
-        gd.fileId = file.id;
+        if (!file) return { exists: false, fileId: '', version: '', size: 0 };
         return { exists: true, fileId: file.id, version: file.modifiedTime || '', size: Number(file.size) || 0 };
       }
 
-      async function gdriveDownload(fileId, token) {
+      async function gdriveDownloadJson(fileId, token) {
         const resp = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
           headers: { 'Authorization': `Bearer ${token}` },
           cache: 'no-store'
@@ -7290,10 +7694,10 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         return parsed;
       }
 
-      async function gdriveUpload(gd, token, payloadObj, existingFileId = '') {
-        const jsonStr = JSON.stringify(payloadObj);
-        const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
-        const fileName = gd.fileName || 'wardrobe-sync.json';
+      async function gdriveUpsertFile(token, fileName, textContent, mimeType = 'application/json') {
+        const existing = await gdriveFindFileByName(fileName, token);
+        const existingFileId = existing.exists ? existing.fileId : '';
+        const blob = new Blob([textContent], { type: `${mimeType};charset=utf-8` });
         const authHeaders = { 'Authorization': `Bearer ${token}` };
 
         let result = null;
@@ -7301,29 +7705,21 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           if (existingFileId) {
             const resp = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(existingFileId)}?uploadType=media&fields=id,modifiedTime`, {
               method: 'PATCH',
-              headers: { ...authHeaders, 'Content-Type': 'application/json; charset=UTF-8' },
+              headers: { ...authHeaders, 'Content-Type': `${mimeType}; charset=UTF-8` },
               body: blob
             });
             if (!resp.ok) throw new Error(`更新 Google 云盘文件失败 (HTTP ${resp.status})`);
             result = await resp.json();
           } else {
-            const boundary = 'wardrobe_sync_boundary_' + Date.now();
-            const metaPart = JSON.stringify({ name: fileName, mimeType: 'application/json' });
-            const multipartBody = `--${boundary}
-Content-Type: application/json; charset=UTF-8
-
-${metaPart}
---${boundary}
-Content-Type: application/json; charset=UTF-8
-
-${jsonStr}
---${boundary}--`;
+            const boundary = 'wardrobe_archive_boundary_' + Date.now();
+            const metaPart = JSON.stringify({ name: fileName, mimeType });
+            const multipartBody = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metaPart}\r\n--${boundary}\r\nContent-Type: ${mimeType}; charset=UTF-8\r\n\r\n${textContent}\r\n--${boundary}--`;
             const resp = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,modifiedTime', {
               method: 'POST',
               headers: { ...authHeaders, 'Content-Type': `multipart/related; boundary=${boundary}` },
               body: multipartBody
             });
-            if (!resp.ok) throw new Error(`创建 Google 云盘备份失败 (HTTP ${resp.status})`);
+            if (!resp.ok) throw new Error(`创建 Google 云盘文件失败 (HTTP ${resp.status})`);
             result = await resp.json();
           }
         } else {
@@ -7335,79 +7731,171 @@ ${jsonStr}
             headers: {
               ...authHeaders,
               'Content-Type': 'application/json; charset=UTF-8',
-              'X-Upload-Content-Type': 'application/json',
+              'X-Upload-Content-Type': mimeType,
               'X-Upload-Content-Length': String(blob.size)
             },
-            body: JSON.stringify({ name: fileName, mimeType: 'application/json' })
+            body: JSON.stringify({ name: fileName, mimeType })
           });
           if (!initResp.ok) throw new Error(`初始化 Google 大文件上传失败 (HTTP ${initResp.status})`);
           const uploadUrl = initResp.headers.get('Location');
           if (!uploadUrl) throw new Error('未能获取 Google 断点续传地址');
-
           const putResp = await fetch(uploadUrl, {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+            headers: { 'Content-Type': `${mimeType}; charset=UTF-8` },
             body: blob
           });
           if (!putResp.ok) throw new Error(`上传至 Google 云盘失败 (HTTP ${putResp.status})`);
           result = await putResp.json();
         }
-
-        if (result && result.id) gd.fileId = result.id;
-        return { fileId: result?.id || existingFileId, version: result?.modifiedTime || '' };
+        return { fileId: result?.id || existingFileId, version: result?.modifiedTime || '', size: blob.size };
       }
 
-      /* ---------- Unified Cloud Sync Orchestrator ---------- */
-      async function runCloudSync(mode = 'smart') {
+      async function runGdriveMonthlyArchive(mode = 'archive') {
+        if (state.syncRuntime.archiving) return;
+        readSyncFormIntoState();
+        const gd = state.syncConfig.gdrive;
+        if (!isGdriveConfigured(state.syncConfig)) {
+          showToast('请先填写 Google OAuth Client ID');
+          return;
+        }
+        if (navigator.onLine === false) {
+          showToast('当前离线，联网后再归档至 Google 云盘');
+          return;
+        }
+
+        const monthStr = getSelectedArchiveMonth();
+        const mdFileName = `衣匣-月度复盘-${monthStr}.md`;
+        const jsonFileName = `wardrobe-archive-${monthStr}.json`;
+
+        state.syncRuntime.archiving = true;
+        updateSyncUI();
+
+        try {
+          const token = await getGdriveToken(gd.clientId, false);
+
+          if (mode === 'test') {
+            const snapMeta = await gdriveFindFileByName(jsonFileName, token);
+            state.syncRuntime.archiving = false;
+            await saveSyncConfig();
+            showToast(snapMeta.exists
+              ? `Google 云盘连接成功！已存在 ${monthStr} 快照（约 ${formatBytes(snapMeta.size)}）`
+              : `Google 云盘连接成功！${monthStr} 尚未归档`);
+            return;
+          }
+
+          if (mode === 'restore') {
+            let targetMeta = await gdriveFindFileByName(jsonFileName, token);
+            let matchedName = jsonFileName;
+            if (!targetMeta.exists) {
+              const legacyName = gd.fileName || 'wardrobe-sync.json';
+              const legacyMeta = await gdriveFindFileByName(legacyName, token);
+              if (legacyMeta.exists) {
+                targetMeta = legacyMeta;
+                matchedName = legacyName;
+              }
+            }
+            if (!targetMeta.exists) {
+              state.syncRuntime.archiving = false;
+              updateSyncUI();
+              showToast(`Google 云盘中未找到 ${monthStr} 快照文件`);
+              return;
+            }
+            const remoteData = await gdriveDownloadJson(targetMeta.fileId, token);
+            state.syncRuntime.archiving = false;
+            updateSyncUI();
+
+            const rItems = Array.isArray(remoteData.items) ? remoteData.items : [];
+            const rOutfits = Array.isArray(remoteData.outfits) ? remoteData.outfits : [];
+            const rWish = Array.isArray(remoteData.wishlist) ? remoteData.wishlist : [];
+
+            showDialog({
+              title: `恢复 Google 云盘快照（${matchedName}）`,
+              message: `已校验快照完整：共 ${rItems.length} 件单品、${rOutfits.length} 套搭配、${rWish.length} 条愿望（当前本地为 ${state.items.length} 件单品）。确认覆盖本地吗？`,
+              buttons: [
+                {
+                  label: '确认覆盖恢复本地',
+                  variant: 'btn-danger-outline',
+                  onClick: async () => {
+                    const rSet = remoteData.settings && typeof remoteData.settings === 'object' ? remoteData.settings : {};
+                    const tombs = normalizeTombstones(remoteData.tombstones || rSet.tombstones);
+                    await applyMergedStateToDB({
+                      items: rItems,
+                      outfits: rOutfits,
+                      wishlist: rWish,
+                      settings: { ...state.config, ...rSet, tombstones: tombs, key: 'config', initialized: true }
+                    });
+                    markLocalDirty();
+                    showToast(`已从 ${matchedName} 恢复 ${rItems.length} 件单品`);
+                  }
+                },
+                { label: '取消', variant: 'btn-outline' }
+              ]
+            });
+            return;
+          }
+
+          // Default mode === 'archive': upload both Monthly Markdown Review + Full JSON Snapshot
+          const mdText = generateMarkdownReport(monthStr);
+          const jsonText = JSON.stringify(buildSanitizedBackupPayload());
+
+          await gdriveUpsertFile(token, mdFileName, mdText, 'text/markdown');
+          const snapRes = await gdriveUpsertFile(token, jsonFileName, jsonText, 'application/json');
+
+          gd.lastArchiveMonth = monthStr;
+          gd.lastArchiveAt = Date.now();
+          state.syncRuntime.archiving = false;
+          await saveSyncConfig();
+          showToast(`${monthStr} 月度复盘 + 快照（${formatBytes(snapRes.size)}）已归档至 Google 云盘`);
+        } catch (err) {
+          console.error(err);
+          state.syncRuntime.archiving = false;
+          updateSyncUI();
+          showToast(err?.message || 'Google 云盘操作失败');
+        }
+      }
+
+      /* ---------- GitHub Smart Bidirectional Sync Orchestrator ---------- */
+      async function runCloudSync(mode = 'smart', { silent = false } = {}) {
         if (state.syncRuntime.syncing) return;
         readSyncFormIntoState();
         const cfg = state.syncConfig;
 
-        if (!isSyncConfigured(cfg)) {
-          showToast('请先填写完整的云端同步配置');
+        if (!isGithubSyncConfigured(cfg)) {
+          if (!silent) showToast('请先启用并填写完整的 GitHub 私有库同步配置');
           return;
         }
         if (navigator.onLine === false) {
-          showToast('当前处于离线状态，联网后可随时同步');
+          if (!silent) showToast('当前处于离线状态，联网后可随时同步');
           updateSyncUI();
           return;
         }
 
         state.syncRuntime.syncing = true;
         state.syncRuntime.lastError = '';
+        state.syncRuntime.lastAutoCheckAt = Date.now();
         updateSyncUI();
 
         try {
-          let meta = null;
-          let gdToken = '';
-
-          if (cfg.provider === 'github') {
-            meta = await githubCheckMeta(cfg.github);
-          } else if (cfg.provider === 'gdrive') {
-            gdToken = await getGdriveToken(cfg.gdrive.clientId, false);
-            meta = await gdriveCheckMeta(cfg.gdrive, gdToken);
-          }
+          const meta = await githubCheckMeta(cfg.github);
 
           if (mode === 'test') {
             state.syncRuntime.syncing = false;
             await saveSyncConfig();
             showToast(meta.exists
-              ? `连接成功！已发现云端备份（约 ${formatBytes(meta.size || 0)}）`
-              : '连接成功！云端暂无备份文件，点击「立即智能双向同步」即可创建');
+              ? `GitHub 连接成功！已发现云端备份（约 ${formatBytes(meta.size || 0)}）`
+              : 'GitHub 连接成功！云端暂无备份文件，点击「立即智能双向同步」即可创建');
             return;
           }
 
           if (mode === 'forcePush') {
             const payload = buildSanitizedBackupPayload();
-            const up = cfg.provider === 'github'
-              ? await githubUpload(cfg.github, payload, meta.sha || '')
-              : await gdriveUpload(cfg.gdrive, gdToken, payload, meta.fileId || '');
+            const up = await githubUpload(cfg.github, payload, meta.sha || '');
             cfg.lastSyncedAt = Date.now();
             cfg.lastRemoteVersion = up.version || '';
             cfg.dirty = false;
             state.syncRuntime.syncing = false;
             await saveSyncConfig();
-            showToast(`已强制推送 ${state.items.length} 件单品覆盖云端`);
+            showToast(`已强制推送 ${state.items.length} 件单品覆盖 GitHub 云端`);
             return;
           }
 
@@ -7415,13 +7903,10 @@ ${jsonStr}
             if (!meta.exists) {
               state.syncRuntime.syncing = false;
               updateSyncUI();
-              showToast('云端还没有备份文件，无法拉取');
+              showToast('GitHub 云端还没有备份文件，无法拉取');
               return;
             }
-            const remoteData = cfg.provider === 'github'
-              ? await githubDownload(cfg.github, meta.sha)
-              : await gdriveDownload(meta.fileId, gdToken);
-
+            const remoteData = await githubDownload(cfg.github, meta.sha);
             state.syncRuntime.syncing = false;
             updateSyncUI();
 
@@ -7430,7 +7915,7 @@ ${jsonStr}
             const rWish = Array.isArray(remoteData.wishlist) ? remoteData.wishlist : [];
 
             showDialog({
-              title: '确认以云端覆盖本地',
+              title: '确认以 GitHub 云端覆盖本地',
               message: `已校验云端数据完整：云端共 ${rItems.length} 件单品、${rOutfits.length} 套搭配、${rWish.length} 条愿望（当前本地为 ${state.items.length} 件单品）。确认完全覆盖本地吗？`,
               buttons: [
                 {
@@ -7449,7 +7934,7 @@ ${jsonStr}
                     cfg.lastRemoteVersion = meta.version || '';
                     cfg.dirty = false;
                     await saveSyncConfig();
-                    showToast(`已从云端覆盖恢复 ${rItems.length} 件单品`);
+                    showToast(`已从 GitHub 覆盖恢复 ${rItems.length} 件单品`);
                   }
                 },
                 { label: '取消', variant: 'btn-outline' }
@@ -7461,15 +7946,13 @@ ${jsonStr}
           // Smart Bidirectional Sync
           if (!meta.exists) {
             const payload = buildSanitizedBackupPayload();
-            const up = cfg.provider === 'github'
-              ? await githubUpload(cfg.github, payload, '')
-              : await gdriveUpload(cfg.gdrive, gdToken, payload, '');
+            const up = await githubUpload(cfg.github, payload, '');
             cfg.lastSyncedAt = Date.now();
             cfg.lastRemoteVersion = up.version || '';
             cfg.dirty = false;
             state.syncRuntime.syncing = false;
             await saveSyncConfig();
-            showToast(`首次同步完成，已上传 ${state.items.length} 件单品至云端`);
+            showToast(`首次同步完成，已上传 ${state.items.length} 件单品至 GitHub`);
             return;
           }
 
@@ -7478,28 +7961,25 @@ ${jsonStr}
             cfg.lastSyncedAt = Date.now();
             state.syncRuntime.syncing = false;
             await saveSyncConfig();
-            showToast('已是最新状态，无需传输数据');
+            if (!silent) showToast('已是最新状态，无需传输数据');
             return;
           }
 
           if (remoteUnchanged && cfg.dirty) {
             const payload = buildSanitizedBackupPayload();
-            const up = cfg.provider === 'github'
-              ? await githubUpload(cfg.github, payload, meta.sha || '')
-              : await gdriveUpload(cfg.gdrive, gdToken, payload, meta.fileId || '');
+            const up = await githubUpload(cfg.github, payload, meta.sha || '');
             cfg.lastSyncedAt = Date.now();
             cfg.lastRemoteVersion = up.version || '';
             cfg.dirty = false;
             state.syncRuntime.syncing = false;
             await saveSyncConfig();
-            showToast(`已将本地更新推送到云端（共 ${state.items.length} 件）`);
+            showToast(silent
+              ? `已自动推送本地更新至 GitHub（共 ${state.items.length} 件）`
+              : `已将本地更新推送到 GitHub（共 ${state.items.length} 件）`);
             return;
           }
 
-          const remoteData = cfg.provider === 'github'
-            ? await githubDownload(cfg.github, meta.sha)
-            : await gdriveDownload(meta.fileId, gdToken);
-
+          const remoteData = await githubDownload(cfg.github, meta.sha);
           const localPayload = buildSanitizedBackupPayload();
           const merged = smartMergePayloads(localPayload, remoteData);
           await applyMergedStateToDB(merged);
@@ -7507,9 +7987,7 @@ ${jsonStr}
           const needsUpload = cfg.dirty || merged.stats.localNewerOrMerged > 0 || !cfg.lastRemoteVersion;
           if (needsUpload) {
             const uploadPayload = buildSanitizedBackupPayload();
-            const up = cfg.provider === 'github'
-              ? await githubUpload(cfg.github, uploadPayload, meta.sha || '')
-              : await gdriveUpload(cfg.gdrive, gdToken, uploadPayload, meta.fileId || '');
+            const up = await githubUpload(cfg.github, uploadPayload, meta.sha || '');
             cfg.lastRemoteVersion = up.version || meta.version || '';
           } else {
             cfg.lastRemoteVersion = meta.version || '';
@@ -7523,16 +8001,31 @@ ${jsonStr}
           const notes = [];
           if (merged.stats.fromRemoteAdded > 0) notes.push(`新增 ${merged.stats.fromRemoteAdded} 件`);
           if (merged.stats.fromRemoteUpdated > 0) notes.push(`更新 ${merged.stats.fromRemoteUpdated} 件`);
-          showToast(notes.length > 0
-            ? `双向同步完成（${notes.join('，')}，共 ${state.items.length} 件）`
-            : `双向同步完成（共 ${state.items.length} 件已一致）`);
+          if (notes.length > 0) {
+            showToast(`${silent ? '已自动同步' : '双向同步完成'}（${notes.join('，')}，共 ${state.items.length} 件）`);
+          } else if (!silent) {
+            showToast(`双向同步完成（共 ${state.items.length} 件已一致）`);
+          }
         } catch (err) {
           console.error(err);
           state.syncRuntime.syncing = false;
-          state.syncRuntime.lastError = err?.message || '同步失败';
+          state.syncRuntime.lastError = err?.message || 'GitHub 同步失败';
           updateSyncUI();
-          showToast(state.syncRuntime.lastError);
+          if (!silent) showToast(state.syncRuntime.lastError);
         }
+      }
+
+      function maybeRunAutoGithubSync(trigger = 'boot') {
+        const cfg = state.syncConfig;
+        if (!isGithubSyncConfigured(cfg) || cfg.github.autoSync === false) return;
+        if (navigator.onLine === false || state.syncRuntime.syncing) return;
+
+        const elapsed = Date.now() - (state.syncRuntime.lastAutoCheckAt || 0);
+        if (trigger === 'resume' || trigger === 'online') {
+          const minGap = cfg.dirty ? 30000 : 300000; // 30s if dirty, 5min if clean
+          if (elapsed < minGap) return;
+        }
+        runCloudSync('smart', { silent: true });
       }
 
       /* ======================================================================
@@ -7661,11 +8154,11 @@ ${jsonStr}
         });
 
         document.getElementById('headerSyncBtn').addEventListener('click', () => {
-          if (!isSyncConfigured(state.syncConfig)) {
+          if (!isGithubSyncConfigured(state.syncConfig)) {
             const backupNav = document.querySelector('.nav-btn[data-tab="backup"]');
             if (backupNav) backupNav.click();
             setTimeout(() => document.getElementById('cloudSyncCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
-            showToast('请先选择同步引擎并填写配置');
+            showToast('请先启用并填写 GitHub 私有库同步配置');
             return;
           }
           runCloudSync('smart');
@@ -7726,17 +8219,17 @@ ${jsonStr}
       }
 
       function bindCloudSyncEvents() {
+        // GitHub Daily Sync Events
         document.querySelectorAll('[data-sync-provider]').forEach(btn => {
           btn.addEventListener('click', async () => {
             readSyncFormIntoState();
-            const nextProv = btn.dataset.syncProvider;
+            const nextProv = btn.dataset.syncProvider === 'github' ? 'github' : 'none';
             if (state.syncConfig.provider !== nextProv) {
               state.syncConfig.provider = nextProv;
               state.syncConfig.lastRemoteVersion = '';
               state.syncRuntime.lastError = '';
               await saveSyncConfig();
-              const names = { none: '已停用云端同步', github: '已切换至 GitHub 私有库同步引擎', gdrive: '已切换至 Google 云盘 (5T) 同步引擎' };
-              showToast(names[nextProv] || '已切换同步引擎');
+              showToast(nextProv === 'github' ? '已启用 GitHub 私有库同步' : '已停用 GitHub 同步');
             }
           });
         });
@@ -7748,18 +8241,17 @@ ${jsonStr}
           e.target.textContent = show ? '隐藏' : '显示';
         });
 
-        document.getElementById('copyOriginBtn').addEventListener('click', async () => {
-          const origin = location.origin && location.origin !== 'null' ? location.origin : '';
-          if (!origin) { showToast('请先通过 https:// 托管网址打开页面'); return; }
-          const ok = await copyTextToClipboard(origin);
-          showToast(ok ? `已复制来源地址：${origin}` : '复制失败，请手动复制');
+        document.getElementById('ghAutoSyncCheck').addEventListener('change', async (e) => {
+          state.syncConfig.github.autoSync = Boolean(e.target.checked);
+          await saveSyncConfig();
+          showToast(e.target.checked ? '已开启打开自动静默同步' : '已关闭打开自动同步（可随时手动点同步）');
         });
 
         document.getElementById('syncSaveCfgBtn').addEventListener('click', async () => {
           readSyncFormIntoState();
           state.syncRuntime.lastError = '';
           await saveSyncConfig();
-          showToast('同步配置已保存在本机浏览器');
+          showToast('GitHub 同步配置已保存在本机浏览器');
         });
         document.getElementById('syncTestBtn').addEventListener('click', async () => {
           readSyncFormIntoState();
@@ -7773,10 +8265,10 @@ ${jsonStr}
         });
         document.getElementById('syncForcePushBtn').addEventListener('click', () => {
           readSyncFormIntoState();
-          if (!isSyncConfigured(state.syncConfig)) { showToast('请先填写同步配置'); return; }
+          if (!isGithubSyncConfigured(state.syncConfig)) { showToast('请先填写 GitHub 同步配置'); return; }
           showDialog({
             title: '确认强制推送覆盖云端',
-            message: `将使用本机当前的 ${state.items.length} 件单品直接覆盖云端备份文件（不合并云端独有数据）。确定继续吗？`,
+            message: `将使用本机当前的 ${state.items.length} 件单品直接覆盖 GitHub 云端文件（不合并云端独有数据）。确定继续吗？`,
             buttons: [
               { label: '确认本地覆盖云端', variant: 'btn-dark', onClick: () => runCloudSync('forcePush') },
               { label: '取消', variant: 'btn-outline' }
@@ -7785,24 +8277,54 @@ ${jsonStr}
         });
         document.getElementById('syncForcePullBtn').addEventListener('click', () => {
           readSyncFormIntoState();
-          if (!isSyncConfigured(state.syncConfig)) { showToast('请先填写同步配置'); return; }
+          if (!isGithubSyncConfigured(state.syncConfig)) { showToast('请先填写 GitHub 同步配置'); return; }
           runCloudSync('forcePull');
+        });
+
+        // Google Drive Monthly Archive Events (independent from GitHub)
+        document.getElementById('copyOriginBtn').addEventListener('click', async () => {
+          const origin = location.origin && location.origin !== 'null' ? location.origin : '';
+          if (!origin) { showToast('请先通过 https:// 托管网址打开页面'); return; }
+          const ok = await copyTextToClipboard(origin);
+          showToast(ok ? `已复制来源地址：${origin}` : '复制失败，请手动复制');
+        });
+        document.getElementById('gdArchiveMonthInput').addEventListener('change', updateSyncUI);
+        document.getElementById('gdSaveCfgBtn').addEventListener('click', async () => {
+          readSyncFormIntoState();
+          await saveSyncConfig();
+          showToast('Google 云盘归档配置已保存');
+        });
+        document.getElementById('gdTestBtn').addEventListener('click', async () => {
+          readSyncFormIntoState();
+          await saveSyncConfig();
+          await runGdriveMonthlyArchive('test');
+        });
+        document.getElementById('gdArchiveNowBtn').addEventListener('click', async () => {
+          readSyncFormIntoState();
+          await saveSyncConfig();
+          await runGdriveMonthlyArchive('archive');
+        });
+        document.getElementById('gdRestoreMonthBtn').addEventListener('click', async () => {
+          readSyncFormIntoState();
+          await saveSyncConfig();
+          await runGdriveMonthlyArchive('restore');
         });
         document.getElementById('gdSwitchAccountBtn').addEventListener('click', async () => {
           readSyncFormIntoState();
-          if (!state.syncConfig.gdrive.clientId) { showToast('请先填写 Google Client ID'); return; }
+          if (!isGdriveConfigured(state.syncConfig)) { showToast('请先填写 Google Client ID'); return; }
           try {
-            state.syncConfig.gdrive.fileId = '';
-            state.syncConfig.lastRemoteVersion = '';
             await getGdriveToken(state.syncConfig.gdrive.clientId, true);
             await saveSyncConfig();
-            showToast('已重新授权 Google 账号，点击同步即可使用');
+            showToast('已重新授权 Google 账号');
           } catch (err) {
             showToast(err?.message || '重新授权失败');
           }
         });
 
-        window.addEventListener('online', updateSyncUI);
+        window.addEventListener('online', () => {
+          updateSyncUI();
+          maybeRunAutoGithubSync('online');
+        });
         window.addEventListener('offline', updateSyncUI);
       }
 
@@ -7830,11 +8352,13 @@ ${jsonStr}
           state.filters.search = '';
           state.filters.incompleteOnly = false;
           state.filters.category = '全部';
+          state.filters.silhouette = '全部';
           state.filters.color = '全部';
           state.filters.season = '全部';
           searchInput.value = '';
           searchClear.style.display = 'none';
           renderWardrobe();
+          scheduleUiStateSave();
         });
 
         document.getElementById('locationFilterRow').addEventListener('click', (e) => {
@@ -7852,7 +8376,17 @@ ${jsonStr}
         document.getElementById('categoryFilterRow').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-cat]');
           if (!btn) return;
-          state.filters.category = btn.dataset.cat;
+          if (state.filters.category !== btn.dataset.cat) {
+            state.filters.category = btn.dataset.cat;
+            state.filters.silhouette = '全部';
+          }
+          renderWardrobe();
+          scheduleUiStateSave();
+        });
+        document.getElementById('subSilFilterRow').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-sil]');
+          if (!btn) return;
+          state.filters.silhouette = btn.dataset.sil;
           renderWardrobe();
           scheduleUiStateSave();
         });
@@ -8317,6 +8851,35 @@ ${jsonStr}
           } catch { showToast('剪贴板图片处理失败，请重试'); }
         });
 
+        // Canvas Eyedropper events
+        document.getElementById('itemPickFromPhotoBtn').addEventListener('click', () => openEyedropper('item'));
+        document.getElementById('wishPickFromPhotoBtn').addEventListener('click', () => openEyedropper('wish'));
+        const eyedropCanvas = document.getElementById('eyedropCanvas');
+        eyedropCanvas.addEventListener('pointerdown', (e) => {
+          state.eyedropper.dragging = true;
+          eyedropCanvas.setPointerCapture?.(e.pointerId);
+          sampleEyedropperAtEvent(e);
+        });
+        eyedropCanvas.addEventListener('pointermove', (e) => {
+          if (state.eyedropper.dragging) sampleEyedropperAtEvent(e);
+        });
+        const stopEyedropDrag = () => { state.eyedropper.dragging = false; };
+        eyedropCanvas.addEventListener('pointerup', stopEyedropDrag);
+        eyedropCanvas.addEventListener('pointercancel', stopEyedropDrag);
+        document.getElementById('eyedropConfirmBtn').addEventListener('click', () => {
+          const pickedHex = state.eyedropper.hex;
+          if (state.eyedropper.target === 'wish') {
+            state.wishDraft.visualHex = pickedHex;
+            renderWishColorPicker();
+          } else {
+            state.formDraft.visualHex = pickedHex;
+            renderFormColorPicker();
+          }
+          scheduleFormDraftSave();
+          closeModal('eyedropperModal');
+          showToast(`已从商品图取色 ${pickedHex.toUpperCase()}`);
+        });
+
         // Modal close buttons & backdrop clicks
         document.querySelectorAll('[data-close]').forEach(btn => {
           btn.addEventListener('click', () => closeModal(btn.dataset.close));
@@ -8503,7 +9066,7 @@ ${jsonStr}
             const sortSel = document.getElementById('sortSelect');
             if (sInp) sInp.value = state.filters.search || '';
             if (sClr) sClr.style.display = state.filters.search ? 'flex' : 'none';
-            if (sortSel) sortSel.value = state.filters.sort || 'newest';
+            if (sortSel) sortSel.value = state.filters.sort || 'grouped';
           }
           if (snap.insights && typeof snap.insights === 'object') {
             state.insights = { ...state.insights, ...snap.insights };
@@ -8732,11 +9295,16 @@ ${jsonStr}
             state.calendar.month = d.getMonth();
             state.calendar.selectedDate = nowStr;
           }
+          const monthInp = document.getElementById('gdArchiveMonthInput');
+          if (monthInp && monthInp.value === prevToday.slice(0, 7)) {
+            monthInp.value = nowStr.slice(0, 7);
+          }
           renderAll();
           persistUiStateNow();
         } else {
           updateSyncUI();
         }
+        maybeRunAutoGithubSync('resume');
       }
 
       function bindKeepAliveLifecycle() {
@@ -8838,6 +9406,7 @@ ${jsonStr}
           requestAnimationFrame(() => window.scrollTo({ top: savedScrollY, behavior: 'instant' }));
         }
         await tryRestoreFormDraft();
+        setTimeout(() => maybeRunAutoGithubSync('boot'), 350);
       }
 
       boot();
