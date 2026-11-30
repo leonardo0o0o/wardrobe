@@ -63,44 +63,44 @@
 
     @media (prefers-color-scheme: dark) {
       html[data-theme="system"] {
-        color-scheme: dark;
-        --bg-outer: #111110;
-        --bg-page: #181816;
-        --bg-card: #22221F;
-        --bg-subtle: #2B2B27;
-        --bg-muted: #35342F;
-        --bg-header: rgba(24, 24, 22, 0.88);
-        --bg-nav: rgba(28, 28, 25, 0.92);
-        --border: #32312C;
-        --border-strong: #46443D;
-        --ink: #F1EFE9;
-        --ink-secondary: #ABA69D;
-        --ink-muted: #7C7870;
-        --btn-primary-bg: #EAE6DC;
-        --btn-primary-ink: #181816;
-        --accent-olive: #95A884;
-        --accent-olive-soft: rgba(149, 168, 132, 0.16);
-        --accent-olive-border: rgba(149, 168, 132, 0.34);
-        --accent-earth: #CFA882;
-        --accent-earth-soft: rgba(207, 168, 130, 0.15);
-        --accent-earth-border: rgba(207, 168, 130, 0.32);
-        --danger: #E27D6B;
-        --danger-soft: rgba(226, 125, 107, 0.16);
-        --danger-border: rgba(226, 125, 107, 0.38);
-        --glass-badge-bg: rgba(24, 24, 22, 0.80);
-        --glass-badge-ink: #F1EFE9;
-        --glass-badge-border: rgba(255, 255, 255, 0.14);
-        --wear-badge-bg: rgba(17, 17, 16, 0.82);
-        --wear-badge-ink: #F1EFE9;
-        --dot-border: rgba(255, 255, 255, 0.28);
-        --backdrop-scrim: rgba(0, 0, 0, 0.64);
-        --toast-bg: rgba(241, 239, 233, 0.96);
-        --toast-ink: #181816;
-        --toast-undo: #7C5839;
-        --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23ABA69D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-        --shadow-frame: 0 16px 48px rgba(0, 0, 0, 0.45);
-        --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.22);
-        --shadow-float: 0 8px 28px rgba(0, 0, 0, 0.45);
+      color-scheme: dark;
+      --bg-outer: #111110;
+      --bg-page: #181816;
+      --bg-card: #22221F;
+      --bg-subtle: #2B2B27;
+      --bg-muted: #35342F;
+      --bg-header: rgba(24, 24, 22, 0.88);
+      --bg-nav: rgba(28, 28, 25, 0.92);
+      --border: #32312C;
+      --border-strong: #46443D;
+      --ink: #F1EFE9;
+      --ink-secondary: #ABA69D;
+      --ink-muted: #7C7870;
+      --btn-primary-bg: #EAE6DC;
+      --btn-primary-ink: #181816;
+      --accent-olive: #95A884;
+      --accent-olive-soft: rgba(149, 168, 132, 0.16);
+      --accent-olive-border: rgba(149, 168, 132, 0.34);
+      --accent-earth: #CFA882;
+      --accent-earth-soft: rgba(207, 168, 130, 0.15);
+      --accent-earth-border: rgba(207, 168, 130, 0.32);
+      --danger: #E27D6B;
+      --danger-soft: rgba(226, 125, 107, 0.16);
+      --danger-border: rgba(226, 125, 107, 0.38);
+      --glass-badge-bg: rgba(24, 24, 22, 0.80);
+      --glass-badge-ink: #F1EFE9;
+      --glass-badge-border: rgba(255, 255, 255, 0.14);
+      --wear-badge-bg: rgba(17, 17, 16, 0.82);
+      --wear-badge-ink: #F1EFE9;
+      --dot-border: rgba(255, 255, 255, 0.28);
+      --backdrop-scrim: rgba(0, 0, 0, 0.64);
+      --toast-bg: rgba(241, 239, 233, 0.96);
+      --toast-ink: #181816;
+      --toast-undo: #7C5839;
+      --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23ABA69D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      --shadow-frame: 0 16px 48px rgba(0, 0, 0, 0.45);
+      --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.22);
+      --shadow-float: 0 8px 28px rgba(0, 0, 0, 0.45);
       }
     }
 
@@ -1805,37 +1805,6 @@
       color: var(--btn-primary-ink);
     }
 
-    .subcolor-box {
-      margin-top: 8px;
-      padding: 10px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-    }
-
-    .subcolor-presets {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      margin-top: 7px;
-    }
-
-    .subcolor-chip {
-      padding: 3px 8px;
-      border-radius: var(--radius-pill);
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      font-size: 11px;
-      color: var(--ink-secondary);
-    }
-
-    .subcolor-chip.active {
-      background: var(--accent-olive-soft);
-      border-color: var(--accent-olive);
-      color: var(--accent-olive);
-      font-weight: 600;
-    }
-
     /* Item Detail Drawer */
     .detail-hero {
       position: relative;
@@ -2577,6 +2546,24 @@
       line-height: 1.45;
     }
 
+    .inline-check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .inline-check-label input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--accent-olive);
+      margin: 0;
+    }
+
 
 
   </style>
@@ -3186,8 +3173,12 @@
             <input id="itemPriceInput" class="form-input tabular" type="number" min="0" step="0.01" placeholder="留空显示「待填价」" />
           </div>
           <div class="form-group">
-            <label class="form-label" for="itemWearInput">已穿次数</label>
+            <label class="form-label" for="itemWearInput">已穿次数<span class="form-hint">（历史累计）</span></label>
             <input id="itemWearInput" class="form-input tabular" type="number" min="0" step="1" value="0" />
+            <label id="itemLogTodayWrap" class="inline-check-label" style="display:none;">
+              <input id="itemLogTodayCheck" type="checkbox" />
+              <span>同时计入今日穿搭日历</span>
+            </label>
           </div>
         </div>
 
@@ -3420,6 +3411,8 @@
          ====================================================================== */
       const DB_NAME = 'MinimalWardrobeDB';
       const DB_VERSION = 2;
+      const UI_STATE_KEY = 'MinimalWardrobe_UIState_v1';
+      const GD_SESSION_TOKEN_KEY = 'MinimalWardrobe_GDToken_v1';
 
       const CATEGORIES = ['外套', '上装', '打底', '裤装', '鞋履', '包袋', '配饰'];
       const FIT_CATEGORIES = new Set(['外套', '上装', '打底', '裤装']);
@@ -4134,6 +4127,13 @@
         return { src: buildDemoSvgUri(sil, resolveVisualHex(item), fit), isSvg: true };
       }
 
+      function renderRowThumb(item) {
+        const vis = getItemVisualSrc(item);
+        return vis.src
+          ? `<img class="rank-thumb" src="${vis.src}" alt="${escapeHtml(item.name)}" style="${vis.isSvg ? 'object-fit:contain;padding:2px;' : ''}" />`
+          : `<div class="rank-thumb-swatch"><span class="color-dot" style="width:20px;height:20px;background:${resolveVisualHex(item)};"></span></div>`;
+      }
+
       function renderNoPhotoCard(item, compact = false) {
         const visual = getItemVisualSrc(item);
         if (visual.src) {
@@ -4364,6 +4364,9 @@
         },
         detailItemId: null,
         detailFitCover: false,
+        lastKnownToday: getLocalDateStr(todayDate),
+        uiStateTimer: null,
+        draftSaveTimer: null,
         toastTimer: null,
         undoCallback: null
       };
@@ -4637,13 +4640,18 @@
               gdrive: { ...state.syncConfig.gdrive, ...(savedSync.gdrive || {}) }
             };
           }
-          state.items = (await db.getAll('items')).map(normalizeItemRecord).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-          state.outfits = (await db.getAll('outfits')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-          state.wishlist = (await db.getAll('wishlist')).map(normalizeWishRecord).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          await reloadAllCollectionsFromDB();
         } catch (err) {
           console.error(err);
           showToast('本地数据库初始化异常，请检查浏览器存储权限');
         }
+      }
+
+      async function reloadAllCollectionsFromDB() {
+        const byNewest = (a, b) => (b.createdAt || 0) - (a.createdAt || 0);
+        state.items = (await db.getAll('items')).map(normalizeItemRecord).sort(byNewest);
+        state.outfits = (await db.getAll('outfits')).sort(byNewest);
+        state.wishlist = (await db.getAll('wishlist')).map(normalizeWishRecord).sort(byNewest);
       }
 
       /* ======================================================================
@@ -4687,6 +4695,9 @@
         const el = document.getElementById(id);
         if (el) {
           el.classList.remove('open');
+          if (id === 'itemFormModal' || id === 'wishFormModal' || id === 'outfitFormModal') {
+            clearPersistedFormDraft();
+          }
           if (!document.querySelector('.modal-backdrop.open')) {
             document.body.style.overflow = '';
           }
@@ -4717,36 +4728,42 @@
       /* ======================================================================
          10. Core Actions: Wear Increment, Calendar Log, Undo, CRUD
          ====================================================================== */
+      function applyWearOnDate(rec, targetDate, delta = 1) {
+        const nowTs = Date.now();
+        const hist = Array.isArray(rec.wearHistory) ? [...rec.wearHistory] : [];
+        if (delta > 0) {
+          rec.wearCount = (Number(rec.wearCount) || 0) + delta;
+          if (!rec.lastWornDate || targetDate >= rec.lastWornDate) {
+            rec.lastWornDate = targetDate;
+          }
+          hist.unshift(targetDate);
+          hist.sort((a, b) => b.localeCompare(a));
+          rec.wearHistory = hist.slice(0, 120);
+          if (rec.wearDateTombstones && rec.wearDateTombstones[targetDate]) {
+            delete rec.wearDateTombstones[targetDate];
+          }
+        } else if (delta < 0) {
+          if ((Number(rec.wearCount) || 0) <= 0) return false;
+          rec.wearCount = Math.max(0, (Number(rec.wearCount) || 0) + delta);
+          const removeIdx = hist.indexOf(targetDate);
+          const removedDate = removeIdx !== -1 ? hist.splice(removeIdx, 1)[0] : (hist.shift() || '');
+          rec.wearHistory = hist;
+          if (removedDate && !hist.includes(removedDate)) {
+            rec.wearDateTombstones = { ...(rec.wearDateTombstones || {}), [removedDate]: nowTs };
+          }
+          rec.lastWornDate = rec.wearCount === 0 ? '' : (hist[0] || '');
+        }
+        rec.updatedAt = nowTs;
+        return true;
+      }
+
       async function incrementItemWear(itemId, delta = 1, customToast = null, targetDate = getLocalDateStr()) {
         const idx = state.items.findIndex(i => i.id === itemId);
         if (idx === -1) return;
         const original = structuredClone(state.items[idx]);
         const item = structuredClone(original);
+        if (!applyWearOnDate(item, targetDate, delta)) return;
 
-        if (delta > 0) {
-          item.wearCount = (Number(item.wearCount) || 0) + delta;
-          if (!item.lastWornDate || targetDate >= item.lastWornDate) {
-            item.lastWornDate = targetDate;
-          }
-          const hist = Array.isArray(item.wearHistory) ? [...item.wearHistory] : [];
-          hist.unshift(targetDate);
-          hist.sort((a, b) => b.localeCompare(a));
-          item.wearHistory = hist.slice(0, 120);
-        } else if (delta < 0) {
-          if ((Number(item.wearCount) || 0) <= 0) return;
-          item.wearCount = Math.max(0, (Number(item.wearCount) || 0) + delta);
-          const hist = Array.isArray(item.wearHistory) ? [...item.wearHistory] : [];
-          const removeIdx = hist.indexOf(targetDate);
-          if (removeIdx !== -1) {
-            hist.splice(removeIdx, 1);
-          } else if (hist.length > 0) {
-            hist.shift();
-          }
-          item.wearHistory = hist;
-          item.lastWornDate = item.wearCount === 0 ? '' : (hist[0] || '');
-        }
-
-        item.updatedAt = Date.now();
         await db.put('items', item);
         state.items[idx] = item;
         markLocalDirty();
@@ -4788,29 +4805,13 @@
             const orig = structuredClone(state.items[iIdx]);
             origItemsMap.set(id, orig);
             const next = structuredClone(orig);
-            next.wearCount = (Number(next.wearCount) || 0) + 1;
-            if (!next.lastWornDate || targetDate >= next.lastWornDate) {
-              next.lastWornDate = targetDate;
-            }
-            const hist = Array.isArray(next.wearHistory) ? [...next.wearHistory] : [];
-            hist.unshift(targetDate);
-            hist.sort((a, b) => b.localeCompare(a));
-            next.wearHistory = hist.slice(0, 120);
-            next.updatedAt = Date.now();
+            applyWearOnDate(next, targetDate, 1);
             state.items[iIdx] = next;
             updatedItems.push(next);
           }
         }
 
-        outfit.wearCount = (Number(outfit.wearCount) || 0) + 1;
-        if (!outfit.lastWornDate || targetDate >= outfit.lastWornDate) {
-          outfit.lastWornDate = targetDate;
-        }
-        const oHist = Array.isArray(outfit.wearHistory) ? [...outfit.wearHistory] : [];
-        oHist.unshift(targetDate);
-        oHist.sort((a, b) => b.localeCompare(a));
-        outfit.wearHistory = oHist.slice(0, 120);
-        outfit.updatedAt = Date.now();
+        applyWearOnDate(outfit, targetDate, 1);
         state.outfits[oIdx] = outfit;
 
         await db.putMany('items', updatedItems);
@@ -4872,6 +4873,37 @@
         showToast(next.muteAlerts ? `已将「${next.name}」设为免预警` : `已恢复「${next.name}」的吃灰与回本预警`);
       }
 
+      async function removeCalendarDateOnly(itemId, targetDate) {
+        const idx = state.items.findIndex(i => i.id === itemId);
+        if (idx === -1) return;
+        const original = structuredClone(state.items[idx]);
+        const item = structuredClone(original);
+        const hist = Array.isArray(item.wearHistory) ? [...item.wearHistory] : [];
+        const nextHist = hist.filter(d => d !== targetDate);
+        if (nextHist.length === hist.length) return;
+
+        item.wearHistory = nextHist;
+        item.wearDateTombstones = { ...(item.wearDateTombstones || {}), [targetDate]: Date.now() };
+        item.lastWornDate = nextHist[0] || '';
+        item.updatedAt = Date.now();
+
+        await db.put('items', item);
+        state.items[idx] = item;
+        markLocalDirty();
+        renderAll();
+        if (state.detailItemId === itemId) renderDetailModal(itemId);
+
+        showToast(`已将「${item.name}」移出 ${targetDate} 日历（保留 ${item.wearCount || 0} 次记录）`, async () => {
+          await db.put('items', original);
+          const curIdx = state.items.findIndex(i => i.id === itemId);
+          if (curIdx !== -1) state.items[curIdx] = original;
+          markLocalDirty();
+          renderAll();
+          if (state.detailItemId === itemId) renderDetailModal(itemId);
+          showToast('已撤销移出操作');
+        });
+      }
+
       /* ======================================================================
          11. Rendering: Tab 1 (Wardrobe)
          ====================================================================== */
@@ -4891,15 +4923,7 @@
             const orig = structuredClone(state.items[idx]);
             origItems.push(orig);
             const next = structuredClone(orig);
-            next.wearCount = (Number(next.wearCount) || 0) + 1;
-            if (!next.lastWornDate || targetDate >= next.lastWornDate) {
-              next.lastWornDate = targetDate;
-            }
-            const hist = Array.isArray(next.wearHistory) ? [...next.wearHistory] : [];
-            hist.unshift(targetDate);
-            hist.sort((a, b) => b.localeCompare(a));
-            next.wearHistory = hist.slice(0, 120);
-            next.updatedAt = Date.now();
+            applyWearOnDate(next, targetDate, 1);
             state.items[idx] = next;
             updatedItems.push(next);
           }
@@ -5278,12 +5302,7 @@
 
           dayContainer.innerHTML = outfitPills + `<div class="rank-list">` + uniqueItems.map(item => `
             <div class="rank-row" data-open-detail="${escapeHtml(item.id)}">
-              ${(() => {
-                const vis = getItemVisualSrc(item);
-                return vis.src
-                  ? `<img class="rank-thumb" src="${vis.src}" alt="${escapeHtml(item.name)}" style="${vis.isSvg ? 'object-fit:contain;padding:2px;' : ''}" />`
-                  : `<div class="rank-thumb-swatch"><span class="color-dot" style="width:20px;height:20px;background:${resolveVisualHex(item)};"></span></div>`;
-              })()}
+              ${renderRowThumb(item)}
               <div class="rank-info">
                 <div class="rank-name">${escapeHtml(item.name)}</div>
                 <div class="rank-meta">
@@ -5455,12 +5474,7 @@
             <div class="rank-list">
               ${dustItems.map(({ item, idle }) => `
                 <div class="rank-row" data-open-detail="${escapeHtml(item.id)}">
-                  ${(() => {
-                    const vis = getItemVisualSrc(item);
-                    return vis.src
-                      ? `<img class="rank-thumb" src="${vis.src}" alt="${escapeHtml(item.name)}" style="${vis.isSvg ? 'object-fit:contain;padding:2px;' : ''}" />`
-                      : `<div class="rank-thumb-swatch"><span class="color-dot" style="width:20px;height:20px;background:${resolveVisualHex(item)};"></span></div>`;
-                  })()}
+                  ${renderRowThumb(item)}
                   <div class="rank-info">
                     <div class="rank-name">${escapeHtml(item.name)}</div>
                     <div class="rank-meta">
@@ -5488,13 +5502,9 @@
                 <summary class="tabular">已屏蔽提醒：${mutedItems.length} 件 · 点击管理</summary>
                 <div class="rank-list" style="margin-top:8px;">
                   ${mutedItems.map(item => {
-                    const vis = getItemVisualSrc(item);
                     return `
                       <div class="rank-row" data-open-detail="${escapeHtml(item.id)}">
-                        ${vis.src
-                          ? `<img class="rank-thumb" src="${vis.src}" alt="${escapeHtml(item.name)}" style="${vis.isSvg ? 'object-fit:contain;padding:2px;' : ''}" />`
-                          : `<div class="rank-thumb-swatch"><span class="color-dot" style="width:20px;height:20px;background:${resolveVisualHex(item)};"></span></div>`
-                        }
+                        ${renderRowThumb(item)}
                         <div class="rank-info">
                           <div class="rank-name">${escapeHtml(item.name)}</div>
                           <div class="rank-meta tabular">
@@ -5624,10 +5634,7 @@
             return `
               <div class="rank-row" data-open-detail="${escapeHtml(item.id)}">
                 <div class="rank-num tabular ${idx < 3 ? 'top' : ''}">${idx + 1}</div>
-                ${vis.src
-                  ? `<img class="rank-thumb" src="${vis.src}" alt="${escapeHtml(item.name)}" style="${vis.isSvg ? 'object-fit:contain;padding:2px;' : ''}" />`
-                  : `<div class="rank-thumb-swatch"><span class="color-dot" style="width:20px;height:20px;background:${resolveVisualHex(item)};"></span></div>`
-                }
+                ${renderRowThumb(item)}
                 <div class="rank-info">
                   <div class="rank-name-row">
                     <span class="rank-name">${escapeHtml(item.name)}</span>
@@ -6017,6 +6024,13 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         state.formDraft.showAllSil = false;
         state.formDraft.image = item ? (item.image || '') : '';
 
+        const logTodayWrap = document.getElementById('itemLogTodayWrap');
+        const logTodayCheck = document.getElementById('itemLogTodayCheck');
+        if (logTodayWrap && logTodayCheck) {
+          logTodayCheck.checked = false;
+          logTodayWrap.style.display = !item ? 'inline-flex' : 'none';
+        }
+
         const nextBtn = document.getElementById('saveAndNextBtn');
         nextBtn.style.display = hasNext ? 'inline-flex' : 'none';
 
@@ -6078,9 +6092,12 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           purchaseDate,
           wearCount,
           lastWornDate: existing
-            ? (wearCount === 0 ? '' : (existing.lastWornDate || (wearCount > 0 ? getLocalDateStr() : '')))
-            : (wearCount > 0 ? getLocalDateStr() : ''),
-          wearHistory: existing ? (existing.wearHistory || []) : (wearCount > 0 ? [getLocalDateStr()] : []),
+            ? (wearCount === 0 ? '' : (existing.lastWornDate || ''))
+            : (wearCount > 0 && document.getElementById('itemLogTodayCheck')?.checked ? getLocalDateStr() : ''),
+          wearHistory: existing
+            ? (wearCount === 0 ? [] : (existing.wearHistory || []))
+            : (wearCount > 0 && document.getElementById('itemLogTodayCheck')?.checked ? [getLocalDateStr()] : []),
+          wearDateTombstones: existing ? (existing.wearDateTombstones || {}) : {},
           notes: document.getElementById('itemNotesInput').value.trim(),
           image: state.formDraft.image,
           isDemo: existing ? Boolean(existing.isDemo) : false,
@@ -6185,7 +6202,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
             </div>
             <div class="detail-stat-box">
               <div class="detail-stat-k">最近穿着</div>
-              <div class="detail-stat-v tabular" style="font-size:12px;">${escapeHtml(item.lastWornDate || '尚未穿过')}</div>
+              <div class="detail-stat-v tabular" style="font-size:12px;">${escapeHtml(item.lastWornDate || ((Number(item.wearCount) || 0) > 0 ? '历史已穿（未记日期）' : '尚未穿过'))}</div>
             </div>
           </div>
 
@@ -6422,15 +6439,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           const idx = state.items.findIndex(i => i.id === id);
           if (idx !== -1) {
             const next = structuredClone(state.items[idx]);
-            next.wearCount = (Number(next.wearCount) || 0) + 1;
-            if (!next.lastWornDate || targetDate >= next.lastWornDate) {
-              next.lastWornDate = targetDate;
-            }
-            const hist = Array.isArray(next.wearHistory) ? [...next.wearHistory] : [];
-            hist.unshift(targetDate);
-            hist.sort((a, b) => b.localeCompare(a));
-            next.wearHistory = hist.slice(0, 120);
-            next.updatedAt = Date.now();
+            applyWearOnDate(next, targetDate, 1);
             state.items[idx] = next;
             updated.push(next);
           }
@@ -6817,7 +6826,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         if (`${d.clientId}/${d.fileName}` !== prevGdKey && state.syncConfig.provider === 'gdrive') {
           d.fileId = '';
           state.syncConfig.lastRemoteVersion = '';
-          state.syncRuntime.gdriveAccessToken = '';
+          state.syncRuntime.gdriveAccessToken = ''; saveSessionGdToken('', '', 0);
           state.syncRuntime.gdriveTokenExpiresAt = 0;
         }
       }
@@ -6858,13 +6867,33 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         };
         const mapNew = countDates(newerRec.wearHistory);
         const mapOld = countDates(olderRec.wearHistory);
+        const tombsNew = newerRec.wearDateTombstones && typeof newerRec.wearDateTombstones === 'object' ? newerRec.wearDateTombstones : {};
+        const tombsOld = olderRec.wearDateTombstones && typeof olderRec.wearDateTombstones === 'object' ? olderRec.wearDateTombstones : {};
+        const mergedTombs = {};
+        for (const d of new Set([...Object.keys(tombsNew), ...Object.keys(tombsOld)])) {
+          mergedTombs[d] = Math.max(Number(tombsNew[d]) || 0, Number(tombsOld[d]) || 0);
+        }
+
+        const newTs = Number(newerRec.updatedAt || newerRec.createdAt || 0);
+        const oldTs = Number(olderRec.updatedAt || olderRec.createdAt || 0);
         const allDates = new Set([...mapNew.keys(), ...mapOld.keys()]);
 
         const mergedHist = [];
         let extraWearsFromOlder = 0;
+        let suppressedAny = false;
         for (const d of allDates) {
-          const cNew = mapNew.get(d) || 0;
-          const cOld = mapOld.get(d) || 0;
+          let cNew = mapNew.get(d) || 0;
+          let cOld = mapOld.get(d) || 0;
+          const delTs = mergedTombs[d] || 0;
+          // If one device explicitly deleted date `d` (delTs > 0 and its count is 0) while the other still has it,
+          // suppress resurrection unless the other device actively logged a wear on `d` after delTs
+          if (delTs > 0 && cNew === 0 && cOld > 0 && (delTs >= oldTs || !tombsOld[d])) {
+            cOld = 0;
+            suppressedAny = true;
+          } else if (delTs > 0 && cOld === 0 && cNew > 0 && (delTs >= newTs || !tombsNew[d])) {
+            cNew = 0;
+            suppressedAny = true;
+          }
           if (cOld > cNew) extraWearsFromOlder += (cOld - cNew);
           const maxC = Math.max(cNew, cOld);
           for (let i = 0; i < maxC; i++) mergedHist.push(d);
@@ -6874,15 +6903,18 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
 
         const newCount = Number(newerRec.wearCount) || 0;
         const oldCount = Number(olderRec.wearCount) || 0;
-        const mergedCount = Math.max(newCount + extraWearsFromOlder, oldCount, cappedHist.length);
+        const mergedCount = suppressedAny
+          ? Math.max(newCount + extraWearsFromOlder, cappedHist.length)
+          : Math.max(newCount + extraWearsFromOlder, oldCount, cappedHist.length);
         const mergedLast = mergedCount === 0
           ? ''
-          : (cappedHist[0] || newerRec.lastWornDate || olderRec.lastWornDate || '');
+          : (cappedHist[0] || (suppressedAny ? '' : (newerRec.lastWornDate || olderRec.lastWornDate || '')));
 
         return {
           wearHistory: cappedHist,
           wearCount: mergedCount,
           lastWornDate: mergedLast,
+          wearDateTombstones: mergedTombs,
           wearChanged: extraWearsFromOlder > 0 || mergedCount !== newCount
         };
       }
@@ -6941,6 +6973,9 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
               merged.wearHistory = wf.wearHistory;
               merged.wearCount = wf.wearCount;
               merged.lastWornDate = wf.lastWornDate;
+              if (wf.wearDateTombstones && Object.keys(wf.wearDateTombstones).length > 0) {
+                merged.wearDateTombstones = wf.wearDateTombstones;
+              }
               if (wf.wearChanged) {
                 merged.updatedAt = Math.max(lTs, rTs, Date.now());
                 stats.localNewerOrMerged++;
@@ -7141,9 +7176,41 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         });
       }
 
+      function loadSessionGdToken(clientId) {
+        try {
+          const raw = sessionStorage.getItem(GD_SESSION_TOKEN_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.clientId === clientId && parsed.token && Date.now() < Number(parsed.expiresAt || 0)) {
+            return parsed;
+          }
+        } catch {}
+        return null;
+      }
+
+      function saveSessionGdToken(clientId, token, expiresAt) {
+        try {
+          if (!token) {
+            sessionStorage.removeItem(GD_SESSION_TOKEN_KEY);
+          } else {
+            sessionStorage.setItem(GD_SESSION_TOKEN_KEY, JSON.stringify({ clientId, token, expiresAt }));
+          }
+        } catch {}
+      }
+
       async function getGdriveToken(clientId, forcePrompt = false) {
-        if (!forcePrompt && state.syncRuntime.gdriveAccessToken && Date.now() < state.syncRuntime.gdriveTokenExpiresAt) {
-          return state.syncRuntime.gdriveAccessToken;
+        if (forcePrompt) {
+          saveSessionGdToken(clientId, '', 0);
+        } else {
+          if (state.syncRuntime.gdriveAccessToken && Date.now() < state.syncRuntime.gdriveTokenExpiresAt) {
+            return state.syncRuntime.gdriveAccessToken;
+          }
+          const cached = loadSessionGdToken(clientId);
+          if (cached) {
+            state.syncRuntime.gdriveAccessToken = cached.token;
+            state.syncRuntime.gdriveTokenExpiresAt = cached.expiresAt;
+            return cached.token;
+          }
         }
         await ensureGisLoaded();
         return new Promise((resolve, reject) => {
@@ -7157,8 +7224,10 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
                   return;
                 }
                 const expiresIn = Number(resp.expires_in) || 3500;
+                const expAt = Date.now() + Math.max(60, expiresIn - 90) * 1000;
                 state.syncRuntime.gdriveAccessToken = resp.access_token;
-                state.syncRuntime.gdriveTokenExpiresAt = Date.now() + Math.max(60, expiresIn - 90) * 1000;
+                state.syncRuntime.gdriveTokenExpiresAt = expAt;
+                saveSessionGdToken(clientId, resp.access_token, expAt);
                 resolve(resp.access_token);
               },
               error_callback: (err) => {
@@ -7186,7 +7255,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
             }
           }
           if (r.status === 401) {
-            state.syncRuntime.gdriveAccessToken = '';
+            state.syncRuntime.gdriveAccessToken = ''; saveSessionGdToken('', '', 0);
             throw new Error('Google 登录凭证已过期，请再点一次重新授权');
           }
         }
@@ -7196,7 +7265,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         const searchUrl = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name,modifiedTime,size)&orderBy=modifiedTime%20desc&pageSize=1&spaces=drive`;
         const sr = await fetch(searchUrl, { headers: authHeader, cache: 'no-store' });
         if (sr.status === 401) {
-          state.syncRuntime.gdriveAccessToken = '';
+          state.syncRuntime.gdriveAccessToken = ''; saveSessionGdToken('', '', 0);
           throw new Error('Google 登录凭证已过期，请再点一次重新授权');
         }
         if (!sr.ok) throw new Error(`查询 Google 云盘失败 (HTTP ${sr.status})`);
@@ -7513,9 +7582,7 @@ ${jsonStr}
                       state.config = { ...state.config, ...inSettings, key: 'config', initialized: true };
                       await db.put('settings', state.config);
                     }
-                    state.items = (await db.getAll('items')).map(normalizeItemRecord).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-                    state.outfits = (await db.getAll('outfits')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-                    state.wishlist = (await db.getAll('wishlist')).map(normalizeWishRecord).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    await reloadAllCollectionsFromDB();
                     markLocalDirty();
                     renderAll();
                     showToast(`已合并导入 ${inItems.length} 件单品`);
@@ -7535,9 +7602,7 @@ ${jsonStr}
                       state.config = { ...state.config, ...inSettings, key: 'config', initialized: true };
                       await db.put('settings', state.config);
                     }
-                    state.items = (await db.getAll('items')).map(normalizeItemRecord).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-                    state.outfits = (await db.getAll('outfits')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-                    state.wishlist = (await db.getAll('wishlist')).map(normalizeWishRecord).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    await reloadAllCollectionsFromDB();
                     markLocalDirty();
                     renderAll();
                     showToast(`已覆盖恢复 ${inItems.length} 件单品`);
@@ -7582,141 +7647,30 @@ ${jsonStr}
       /* ======================================================================
          21. Event Bindings
          ====================================================================== */
-      function bindEvents() {
-        // Bottom Nav switching
+      function bindNavAndHeaderEvents() {
         document.querySelectorAll('.nav-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             const tab = btn.dataset.tab;
-            state.activeTab = tab;
-            document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
-            document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
-            if (tab !== 'wardrobe' && state.batchMode) {
-              state.batchMode = false;
-              state.batchSelectedIds.clear();
-            }
-            const fab = document.getElementById('fabBtn');
-            fab.classList.toggle('hidden', tab !== 'wardrobe' && tab !== 'outfits' && tab !== 'wishlist');
-            renderBatchBar();
-            updateHeaderControls();
+            activateTabUI(tab, true);
             if (tab === 'backup') renderBackupTab();
             if (tab === 'insights') renderInsights();
             if (tab === 'outfits') renderOutfits();
             if (tab === 'wishlist') renderWishlist();
-            window.scrollTo({ top: 0, behavior: 'instant' });
+            scheduleUiStateSave();
           });
         });
 
-        // Header Cloud Sync Button
         document.getElementById('headerSyncBtn').addEventListener('click', () => {
           if (!isSyncConfigured(state.syncConfig)) {
             const backupNav = document.querySelector('.nav-btn[data-tab="backup"]');
             if (backupNav) backupNav.click();
-            setTimeout(() => {
-              const card = document.getElementById('cloudSyncCard');
-              if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }, 60);
+            setTimeout(() => document.getElementById('cloudSyncCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
             showToast('请先选择同步引擎并填写配置');
             return;
           }
           runCloudSync('smart');
         });
 
-        // Cloud Sync Provider Switch
-        document.querySelectorAll('[data-sync-provider]').forEach(btn => {
-          btn.addEventListener('click', async () => {
-            readSyncFormIntoState();
-            const nextProv = btn.dataset.syncProvider;
-            if (state.syncConfig.provider !== nextProv) {
-              state.syncConfig.provider = nextProv;
-              state.syncConfig.lastRemoteVersion = '';
-              state.syncRuntime.lastError = '';
-              await saveSyncConfig();
-              const names = { none: '已停用云端同步', github: '已切换至 GitHub 私有库同步引擎', gdrive: '已切换至 Google 云盘 (5T) 同步引擎' };
-              showToast(names[nextProv] || '已切换同步引擎');
-            }
-          });
-        });
-
-        // Toggle GitHub PAT visibility
-        document.getElementById('ghTokenToggleBtn').addEventListener('click', (e) => {
-          const inp = document.getElementById('ghTokenInput');
-          const show = inp.type === 'password';
-          inp.type = show ? 'text' : 'password';
-          e.target.textContent = show ? '隐藏' : '显示';
-        });
-
-        // Copy current origin for Google Cloud OAuth
-        document.getElementById('copyOriginBtn').addEventListener('click', async () => {
-          const origin = location.origin && location.origin !== 'null' ? location.origin : '';
-          if (!origin) {
-            showToast('请先通过 https:// 托管网址打开页面');
-            return;
-          }
-          const ok = await copyTextToClipboard(origin);
-          showToast(ok ? `已复制来源地址：${origin}` : '复制失败，请手动复制');
-        });
-
-        // Save / Test / Smart Sync / Force Push / Force Pull / Switch Google Account
-        document.getElementById('syncSaveCfgBtn').addEventListener('click', async () => {
-          readSyncFormIntoState();
-          state.syncRuntime.lastError = '';
-          await saveSyncConfig();
-          showToast('同步配置已保存在本机浏览器');
-        });
-        document.getElementById('syncTestBtn').addEventListener('click', async () => {
-          readSyncFormIntoState();
-          await saveSyncConfig();
-          await runCloudSync('test');
-        });
-        document.getElementById('syncNowBtn').addEventListener('click', async () => {
-          readSyncFormIntoState();
-          await saveSyncConfig();
-          await runCloudSync('smart');
-        });
-        document.getElementById('syncForcePushBtn').addEventListener('click', () => {
-          readSyncFormIntoState();
-          if (!isSyncConfigured(state.syncConfig)) {
-            showToast('请先填写同步配置');
-            return;
-          }
-          showDialog({
-            title: '确认强制推送覆盖云端',
-            message: `将使用本机当前的 ${state.items.length} 件单品直接覆盖云端备份文件（不合并云端独有数据）。确定继续吗？`,
-            buttons: [
-              { label: '确认本地覆盖云端', variant: 'btn-dark', onClick: () => runCloudSync('forcePush') },
-              { label: '取消', variant: 'btn-outline' }
-            ]
-          });
-        });
-        document.getElementById('syncForcePullBtn').addEventListener('click', () => {
-          readSyncFormIntoState();
-          if (!isSyncConfigured(state.syncConfig)) {
-            showToast('请先填写同步配置');
-            return;
-          }
-          runCloudSync('forcePull');
-        });
-        document.getElementById('gdSwitchAccountBtn').addEventListener('click', async () => {
-          readSyncFormIntoState();
-          if (!state.syncConfig.gdrive.clientId) {
-            showToast('请先填写 Google Client ID');
-            return;
-          }
-          try {
-            state.syncConfig.gdrive.fileId = '';
-            state.syncConfig.lastRemoteVersion = '';
-            await getGdriveToken(state.syncConfig.gdrive.clientId, true);
-            await saveSyncConfig();
-            showToast('已重新授权 Google 账号，点击同步即可使用');
-          } catch (err) {
-            showToast(err?.message || '重新授权失败');
-          }
-        });
-
-        window.addEventListener('online', updateSyncUI);
-        window.addEventListener('offline', updateSyncUI);
-
-        // Header batch wear mode toggle
         document.getElementById('batchWearToggleBtn').addEventListener('click', () => {
           state.batchMode = !state.batchMode;
           if (!state.batchMode) state.batchSelectedIds.clear();
@@ -7735,7 +7689,6 @@ ${jsonStr}
         });
         document.getElementById('batchSubmitBtn').addEventListener('click', submitBatchWear);
 
-        // Header photo fit mode toggle
         document.getElementById('fitToggleBtn').addEventListener('click', async () => {
           state.config.imageFitMode = state.config.imageFitMode === 'contain' ? 'cover' : 'contain';
           await db.put('settings', state.config);
@@ -7743,7 +7696,6 @@ ${jsonStr}
           renderWardrobe();
         });
 
-        // Header theme quick cycle: system -> light -> dark -> system
         document.getElementById('themeCycleBtn').addEventListener('click', async () => {
           const order = ['system', 'light', 'dark'];
           const next = order[(order.indexOf(state.config.theme || 'system') + 1) % order.length];
@@ -7754,7 +7706,6 @@ ${jsonStr}
           showToast(labels[next]);
         });
 
-        // Settings theme segmented control
         document.querySelectorAll('[data-set-theme]').forEach(btn => {
           btn.addEventListener('click', async () => {
             state.config.theme = btn.dataset.setTheme;
@@ -7763,28 +7714,106 @@ ${jsonStr}
           });
         });
 
-        // FAB
         document.getElementById('fabBtn').addEventListener('click', () => {
           if (state.activeTab === 'outfits') {
-            if (state.outfitsSubTab === 'calendar') {
-              openCalLogModal();
-            } else {
-              openOutfitForm();
-            }
+            state.outfitsSubTab === 'calendar' ? openCalLogModal() : openOutfitForm();
           } else if (state.activeTab === 'wishlist') {
             openWishForm();
           } else {
             openItemForm();
           }
         });
+      }
 
-        // Search & Sort
+      function bindCloudSyncEvents() {
+        document.querySelectorAll('[data-sync-provider]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            readSyncFormIntoState();
+            const nextProv = btn.dataset.syncProvider;
+            if (state.syncConfig.provider !== nextProv) {
+              state.syncConfig.provider = nextProv;
+              state.syncConfig.lastRemoteVersion = '';
+              state.syncRuntime.lastError = '';
+              await saveSyncConfig();
+              const names = { none: '已停用云端同步', github: '已切换至 GitHub 私有库同步引擎', gdrive: '已切换至 Google 云盘 (5T) 同步引擎' };
+              showToast(names[nextProv] || '已切换同步引擎');
+            }
+          });
+        });
+
+        document.getElementById('ghTokenToggleBtn').addEventListener('click', (e) => {
+          const inp = document.getElementById('ghTokenInput');
+          const show = inp.type === 'password';
+          inp.type = show ? 'text' : 'password';
+          e.target.textContent = show ? '隐藏' : '显示';
+        });
+
+        document.getElementById('copyOriginBtn').addEventListener('click', async () => {
+          const origin = location.origin && location.origin !== 'null' ? location.origin : '';
+          if (!origin) { showToast('请先通过 https:// 托管网址打开页面'); return; }
+          const ok = await copyTextToClipboard(origin);
+          showToast(ok ? `已复制来源地址：${origin}` : '复制失败，请手动复制');
+        });
+
+        document.getElementById('syncSaveCfgBtn').addEventListener('click', async () => {
+          readSyncFormIntoState();
+          state.syncRuntime.lastError = '';
+          await saveSyncConfig();
+          showToast('同步配置已保存在本机浏览器');
+        });
+        document.getElementById('syncTestBtn').addEventListener('click', async () => {
+          readSyncFormIntoState();
+          await saveSyncConfig();
+          await runCloudSync('test');
+        });
+        document.getElementById('syncNowBtn').addEventListener('click', async () => {
+          readSyncFormIntoState();
+          await saveSyncConfig();
+          await runCloudSync('smart');
+        });
+        document.getElementById('syncForcePushBtn').addEventListener('click', () => {
+          readSyncFormIntoState();
+          if (!isSyncConfigured(state.syncConfig)) { showToast('请先填写同步配置'); return; }
+          showDialog({
+            title: '确认强制推送覆盖云端',
+            message: `将使用本机当前的 ${state.items.length} 件单品直接覆盖云端备份文件（不合并云端独有数据）。确定继续吗？`,
+            buttons: [
+              { label: '确认本地覆盖云端', variant: 'btn-dark', onClick: () => runCloudSync('forcePush') },
+              { label: '取消', variant: 'btn-outline' }
+            ]
+          });
+        });
+        document.getElementById('syncForcePullBtn').addEventListener('click', () => {
+          readSyncFormIntoState();
+          if (!isSyncConfigured(state.syncConfig)) { showToast('请先填写同步配置'); return; }
+          runCloudSync('forcePull');
+        });
+        document.getElementById('gdSwitchAccountBtn').addEventListener('click', async () => {
+          readSyncFormIntoState();
+          if (!state.syncConfig.gdrive.clientId) { showToast('请先填写 Google Client ID'); return; }
+          try {
+            state.syncConfig.gdrive.fileId = '';
+            state.syncConfig.lastRemoteVersion = '';
+            await getGdriveToken(state.syncConfig.gdrive.clientId, true);
+            await saveSyncConfig();
+            showToast('已重新授权 Google 账号，点击同步即可使用');
+          } catch (err) {
+            showToast(err?.message || '重新授权失败');
+          }
+        });
+
+        window.addEventListener('online', updateSyncUI);
+        window.addEventListener('offline', updateSyncUI);
+      }
+
+      function bindWardrobeEvents() {
         const searchInput = document.getElementById('searchInput');
         const searchClear = document.getElementById('searchClearBtn');
         searchInput.addEventListener('input', () => {
           state.filters.search = searchInput.value;
           searchClear.style.display = searchInput.value ? 'flex' : 'none';
           renderWardrobe();
+          scheduleUiStateSave();
         });
         searchClear.addEventListener('click', () => {
           searchInput.value = '';
@@ -7795,6 +7824,7 @@ ${jsonStr}
         document.getElementById('sortSelect').addEventListener('change', (e) => {
           state.filters.sort = e.target.value;
           renderWardrobe();
+          scheduleUiStateSave();
         });
         document.getElementById('resetFiltersBtn').addEventListener('click', () => {
           state.filters.search = '';
@@ -7807,39 +7837,40 @@ ${jsonStr}
           renderWardrobe();
         });
 
-        // Location & Incomplete quick filters
         document.getElementById('locationFilterRow').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-loc]');
           if (!btn) return;
           state.filters.location = btn.dataset.loc;
           renderWardrobe();
+          scheduleUiStateSave();
         });
         document.getElementById('incompleteFilterBtn').addEventListener('click', () => {
           state.filters.incompleteOnly = !state.filters.incompleteOnly;
           renderWardrobe();
+          scheduleUiStateSave();
         });
-
-        // Filter Chips delegation
         document.getElementById('categoryFilterRow').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-cat]');
           if (!btn) return;
           state.filters.category = btn.dataset.cat;
           renderWardrobe();
+          scheduleUiStateSave();
         });
         document.getElementById('colorFilterRow').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-color]');
           if (!btn) return;
           state.filters.color = btn.dataset.color;
           renderWardrobe();
+          scheduleUiStateSave();
         });
         document.getElementById('seasonFilterRow').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-season]');
           if (!btn) return;
           state.filters.season = btn.dataset.season;
           renderWardrobe();
+          scheduleUiStateSave();
         });
 
-        // Wardrobe Grid delegation (supports multi-select batch wear mode)
         document.getElementById('wardrobeGrid').addEventListener('click', (e) => {
           const quickBtn = e.target.closest('[data-quick-wear]');
           if (quickBtn) {
@@ -7851,39 +7882,32 @@ ${jsonStr}
           if (!card) return;
           const id = card.dataset.openDetail;
           if (state.batchMode) {
-            if (state.batchSelectedIds.has(id)) state.batchSelectedIds.delete(id);
-            else state.batchSelectedIds.add(id);
+            state.batchSelectedIds.has(id) ? state.batchSelectedIds.delete(id) : state.batchSelectedIds.add(id);
             renderWardrobe();
             return;
           }
           renderDetailModal(id);
         });
+      }
 
-        // Outfits / Calendar sub-tab toggle
+      function bindOutfitsAndCalendarEvents() {
         document.getElementById('subOutfitsBtn').addEventListener('click', () => {
           state.outfitsSubTab = 'templates';
           renderOutfits();
+          scheduleUiStateSave();
         });
         document.getElementById('subCalendarBtn').addEventListener('click', () => {
           state.outfitsSubTab = 'calendar';
           renderOutfits();
+          scheduleUiStateSave();
         });
 
-        // Calendar navigation & day selection
         document.getElementById('calPrevBtn').addEventListener('click', () => {
-          state.calendar.month -= 1;
-          if (state.calendar.month < 0) {
-            state.calendar.month = 11;
-            state.calendar.year -= 1;
-          }
+          if (--state.calendar.month < 0) { state.calendar.month = 11; state.calendar.year--; }
           renderCalendar();
         });
         document.getElementById('calNextBtn').addEventListener('click', () => {
-          state.calendar.month += 1;
-          if (state.calendar.month > 11) {
-            state.calendar.month = 0;
-            state.calendar.year += 1;
-          }
+          if (++state.calendar.month > 11) { state.calendar.month = 0; state.calendar.year++; }
           renderCalendar();
         });
         document.getElementById('calTodayBtn').addEventListener('click', () => {
@@ -7898,28 +7922,38 @@ ${jsonStr}
           if (!cell) return;
           state.calendar.selectedDate = cell.dataset.calDate;
           renderCalendar();
+          scheduleUiStateSave();
         });
         document.getElementById('calLogDateBtn').addEventListener('click', openCalLogModal);
         document.getElementById('calDayRecords').addEventListener('click', (e) => {
           const remBtn = e.target.closest('[data-cal-remove-item]');
           if (remBtn) {
             e.stopPropagation();
-            incrementItemWear(remBtn.dataset.calRemoveItem, -1, null, state.calendar.selectedDate);
+            const itemId = remBtn.dataset.calRemoveItem;
+            const targetDate = state.calendar.selectedDate;
+            const item = state.items.find(i => i.id === itemId);
+            if (!item) return;
+            showDialog({
+              title: `移出 ${targetDate} 日历`,
+              message: `「${item.name}」当前累计 ${item.wearCount || 0} 次。如果是历史补录误写入今天的记录，可选仅移出日历以保留总次数：`,
+              buttons: [
+                { label: '仅移出当日日历（保留累计穿着次数）', variant: 'btn-olive', onClick: () => removeCalendarDateOnly(itemId, targetDate) },
+                { label: '移出日历并总次数 -1', variant: 'btn-danger-outline', onClick: () => incrementItemWear(itemId, -1, null, targetDate) },
+                { label: '取消', variant: 'btn-outline' }
+              ]
+            });
             return;
           }
           const row = e.target.closest('[data-open-detail]');
           if (row) renderDetailModal(row.dataset.openDetail);
         });
 
-        // Cal log modal delegation
         document.getElementById('calLogOutfitsList').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-cal-pick-outfit]');
           if (!btn) return;
           const outfit = state.outfits.find(o => o.id === btn.dataset.calPickOutfit);
           if (!outfit) return;
-          outfit.itemIds.forEach(id => {
-            if (state.items.some(i => i.id === id)) state.calendar.logSelectedIds.add(id);
-          });
+          outfit.itemIds.forEach(id => { if (state.items.some(i => i.id === id)) state.calendar.logSelectedIds.add(id); });
           renderCalLogPicker();
         });
         document.getElementById('calLogSearch').addEventListener('input', (e) => {
@@ -7936,27 +7970,16 @@ ${jsonStr}
           const tile = e.target.closest('[data-cal-toggle-item]');
           if (!tile) return;
           const id = tile.dataset.calToggleItem;
-          if (state.calendar.logSelectedIds.has(id)) {
-            state.calendar.logSelectedIds.delete(id);
-          } else {
-            state.calendar.logSelectedIds.add(id);
-          }
+          state.calendar.logSelectedIds.has(id) ? state.calendar.logSelectedIds.delete(id) : state.calendar.logSelectedIds.add(id);
           renderCalLogPicker();
         });
         document.getElementById('saveCalLogBtn').addEventListener('click', saveCalLog);
 
-        // Outfit List delegation
         document.getElementById('outfitList').addEventListener('click', (e) => {
           const wearBtn = e.target.closest('[data-wear-outfit]');
-          if (wearBtn) {
-            wearOutfitToday(wearBtn.dataset.wearOutfit);
-            return;
-          }
+          if (wearBtn) { wearOutfitToday(wearBtn.dataset.wearOutfit); return; }
           const editBtn = e.target.closest('[data-edit-outfit]');
-          if (editBtn) {
-            openOutfitForm(editBtn.dataset.editOutfit);
-            return;
-          }
+          if (editBtn) { openOutfitForm(editBtn.dataset.editOutfit); return; }
           const delBtn = e.target.closest('[data-delete-outfit]');
           if (delBtn) {
             const id = delBtn.dataset.deleteOutfit;
@@ -7983,21 +8006,40 @@ ${jsonStr}
           }
         });
 
-        // Wishlist tab delegation
+        document.getElementById('outfitPickerSearch').addEventListener('input', (e) => {
+          state.outfitDraft.pickerSearch = e.target.value;
+          renderOutfitPicker();
+        });
+        document.getElementById('outfitPickerCatRow').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-picker-cat]');
+          if (!btn) return;
+          state.outfitDraft.pickerCat = btn.dataset.pickerCat;
+          renderOutfitPicker();
+        });
+        document.getElementById('outfitPickerGrid').addEventListener('click', (e) => {
+          const tile = e.target.closest('[data-toggle-pick]');
+          if (!tile) return;
+          const id = tile.dataset.togglePick;
+          state.outfitDraft.selectedIds.has(id) ? state.outfitDraft.selectedIds.delete(id) : state.outfitDraft.selectedIds.add(id);
+          renderOutfitPicker();
+        });
+        document.getElementById('saveOutfitBtn').addEventListener('click', saveOutfitForm);
+      }
+
+      function bindWishlistAndInsightsEvents() {
         document.getElementById('wishFilterCoolingBtn').addEventListener('click', () => {
           state.wishlistFilter = 'cooling';
           renderWishlist();
+          scheduleUiStateSave();
         });
         document.getElementById('wishFilterDoneBtn').addEventListener('click', () => {
           state.wishlistFilter = 'done';
           renderWishlist();
+          scheduleUiStateSave();
         });
         document.getElementById('wishlistContainer').addEventListener('click', async (e) => {
           const editBtn = e.target.closest('[data-edit-wish]');
-          if (editBtn) {
-            openWishForm(editBtn.dataset.editWish);
-            return;
-          }
+          if (editBtn) { openWishForm(editBtn.dataset.editWish); return; }
           const delBtn = e.target.closest('[data-delete-wish]');
           if (delBtn) {
             const id = delBtn.dataset.deleteWish;
@@ -8074,30 +8116,15 @@ ${jsonStr}
           }
         });
 
-        // Insights delegation
         document.getElementById('tab-insights').addEventListener('click', (e) => {
           const actBtn = e.target.closest('[data-activate-item]');
-          if (actBtn) {
-            e.stopPropagation();
-            incrementItemWear(actBtn.dataset.activateItem, 1, '已激活单品并记录今日穿着');
-            return;
-          }
+          if (actBtn) { e.stopPropagation(); incrementItemWear(actBtn.dataset.activateItem, 1, '已激活单品并记录今日穿着'); return; }
           const unmuteBtn = e.target.closest('[data-unmute-item]');
-          if (unmuteBtn) {
-            e.stopPropagation();
-            toggleItemMuteAlerts(unmuteBtn.dataset.unmuteItem, false);
-            return;
-          }
+          if (unmuteBtn) { e.stopPropagation(); toggleItemMuteAlerts(unmuteBtn.dataset.unmuteItem, false); return; }
           const rankCatBtn = e.target.closest('[data-rank-cat]');
-          if (rankCatBtn) {
-            state.insights.rankCategory = rankCatBtn.dataset.rankCat;
-            renderInsights();
-            return;
-          }
+          if (rankCatBtn) { state.insights.rankCategory = rankCatBtn.dataset.rankCat; renderInsights(); scheduleUiStateSave(); return; }
           const row = e.target.closest('[data-open-detail]');
-          if (row) {
-            renderDetailModal(row.dataset.openDetail);
-          }
+          if (row) renderDetailModal(row.dataset.openDetail);
         });
         document.getElementById('dustSeasonSelect').addEventListener('change', async (e) => {
           const val = e.target.value;
@@ -8110,38 +8137,29 @@ ${jsonStr}
             : (val === 'auto' ? `吃灰榜已设为自动匹配当前${getCurrentSeason()}季` : `吃灰榜已手动锁定仅看${val}季`);
           showToast(msg);
         });
-        document.getElementById('cpwHighBtn').addEventListener('click', () => {
-          state.insights.cpwMode = 'high';
-          renderInsights();
-        });
-        document.getElementById('cpwLowBtn').addEventListener('click', () => {
-          state.insights.cpwMode = 'low';
-          renderInsights();
-        });
-        document.getElementById('cpwFreqBtn').addEventListener('click', () => {
-          state.insights.cpwMode = 'freq';
-          renderInsights();
-        });
-        document.getElementById('distCatBtn').addEventListener('click', () => {
-          state.insights.distMode = 'category';
-          renderInsights();
-        });
-        document.getElementById('distColorBtn').addEventListener('click', () => {
-          state.insights.distMode = 'color';
-          renderInsights();
-        });
-        document.getElementById('distSeasonBtn').addEventListener('click', () => {
-          state.insights.distMode = 'season';
-          renderInsights();
-        });
+        document.getElementById('cpwHighBtn').addEventListener('click', () => { state.insights.cpwMode = 'high'; renderInsights(); scheduleUiStateSave(); });
+        document.getElementById('cpwLowBtn').addEventListener('click', () => { state.insights.cpwMode = 'low'; renderInsights(); scheduleUiStateSave(); });
+        document.getElementById('cpwFreqBtn').addEventListener('click', () => { state.insights.cpwMode = 'freq'; renderInsights(); scheduleUiStateSave(); });
+        document.getElementById('distCatBtn').addEventListener('click', () => { state.insights.distMode = 'category'; renderInsights(); });
+        document.getElementById('distColorBtn').addEventListener('click', () => { state.insights.distMode = 'color'; renderInsights(); });
+        document.getElementById('distSeasonBtn').addEventListener('click', () => { state.insights.distMode = 'season'; renderInsights(); });
+      }
 
-        // Item Form controls
+      function bindFormModalEvents() {
+        const toggleSeason = (arr, val) => {
+          if (val === '四季') return arr.length === 4 ? [] : [...SEASONS];
+          const next = [...arr];
+          const idx = next.indexOf(val);
+          idx >= 0 ? next.splice(idx, 1) : next.push(val);
+          return next;
+        };
+
+        // Item Form
         document.getElementById('formColorPicker').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-pick-color]');
           if (!btn) return;
-          const nextColor = btn.dataset.pickColor;
-          state.formDraft.color = nextColor;
-          state.formDraft.visualHex = COLOR_MAP[nextColor] || '#94938E';
+          state.formDraft.color = btn.dataset.pickColor;
+          state.formDraft.visualHex = COLOR_MAP[state.formDraft.color] || '#94938E';
           renderFormColorPicker();
         });
         document.getElementById('formShadeRow').addEventListener('click', (e) => {
@@ -8151,7 +8169,7 @@ ${jsonStr}
           renderFormColorPicker();
         });
         document.getElementById('formShadeRow').addEventListener('input', (e) => {
-          if (e.target && e.target.id === 'itemCustomHexInput') {
+          if (e.target?.id === 'itemCustomHexInput') {
             state.formDraft.visualHex = e.target.value;
             const badge = document.getElementById('itemVisualHexBadge');
             if (badge) badge.textContent = e.target.value.toUpperCase();
@@ -8168,8 +8186,7 @@ ${jsonStr}
         document.getElementById('formFitPicker').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-pick-fit]');
           if (!btn) return;
-          const val = btn.dataset.pickFit;
-          state.formDraft.fit = state.formDraft.fit === val ? '' : val;
+          state.formDraft.fit = state.formDraft.fit === btn.dataset.pickFit ? '' : btn.dataset.pickFit;
           renderFormFitPicker();
           renderFormSilhouettePicker();
         });
@@ -8177,8 +8194,7 @@ ${jsonStr}
           if (state.formDraft.iconType === 'auto') renderFormSilhouettePicker();
         });
         document.getElementById('itemCategoryInput').addEventListener('change', () => {
-          const cat = document.getElementById('itemCategoryInput').value;
-          if (!FIT_CATEGORIES.has(cat)) state.formDraft.fit = '';
+          if (!FIT_CATEGORIES.has(document.getElementById('itemCategoryInput').value)) state.formDraft.fit = '';
           renderFormFitPicker();
           renderFormSilhouettePicker();
         });
@@ -8204,40 +8220,23 @@ ${jsonStr}
           state.formDraft.muteAlerts = btn.dataset.pickMute === 'true';
           renderFormMutePicker();
         });
-        document.getElementById('setZeroPriceBtn').addEventListener('click', () => {
-          document.getElementById('itemPriceInput').value = '0';
-        });
-        document.getElementById('setTodayDateBtn').addEventListener('click', () => {
-          document.getElementById('itemDateInput').value = getLocalDateStr();
-        });
+        document.getElementById('setZeroPriceBtn').addEventListener('click', () => { document.getElementById('itemPriceInput').value = '0'; });
+        document.getElementById('setTodayDateBtn').addEventListener('click', () => { document.getElementById('itemDateInput').value = getLocalDateStr(); });
         document.getElementById('formSeasonPicker').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-pick-season]');
           if (!btn) return;
-          const val = btn.dataset.pickSeason;
-          if (val === '四季') {
-            state.formDraft.seasons = state.formDraft.seasons.length === 4 ? [] : [...SEASONS];
-          } else {
-            const idx = state.formDraft.seasons.indexOf(val);
-            if (idx >= 0) state.formDraft.seasons.splice(idx, 1);
-            else state.formDraft.seasons.push(val);
-          }
+          state.formDraft.seasons = toggleSeason(state.formDraft.seasons, btn.dataset.pickSeason);
           renderFormSeasonPicker('formSeasonPicker', state.formDraft.seasons);
         });
-
-        document.getElementById('choosePhotoBtn').addEventListener('click', () => {
-          document.getElementById('photoFileInput').click();
-        });
+        document.getElementById('choosePhotoBtn').addEventListener('click', () => document.getElementById('photoFileInput').click());
         document.getElementById('photoFileInput').addEventListener('change', async (e) => {
-          const file = e.target.files && e.target.files[0];
+          const file = e.target.files?.[0];
           if (!file) return;
           try {
             const { dataUrl, approxKb } = await compressImageFile(file, 720, 0.78);
             state.formDraft.image = dataUrl;
             updateFormPhotoPreview(dataUrl, `已本地压缩（约 ${approxKb} KB）`);
-          } catch (err) {
-            console.error(err);
-            showToast('图片处理失败，请重试');
-          }
+          } catch { showToast('图片处理失败，请重试'); }
         });
         document.getElementById('removePhotoBtn').addEventListener('click', () => {
           state.formDraft.image = '';
@@ -8247,44 +8246,12 @@ ${jsonStr}
         document.getElementById('saveItemBtn').addEventListener('click', () => saveItemForm(false));
         document.getElementById('saveAndNextBtn').addEventListener('click', () => saveItemForm(true));
 
-        // Global Ctrl+V clipboard image paste for Item & Wishlist modals
-        document.addEventListener('paste', async (e) => {
-          const itemOpen = document.getElementById('itemFormModal').classList.contains('open');
-          const wishOpen = document.getElementById('wishFormModal').classList.contains('open');
-          if (!itemOpen && !wishOpen) return;
-          const items = e.clipboardData && e.clipboardData.items;
-          if (!items) return;
-          for (const entry of items) {
-            if (entry.type && entry.type.startsWith('image/')) {
-              const file = entry.getAsFile();
-              if (!file) continue;
-              e.preventDefault();
-              try {
-                const { dataUrl, approxKb } = await compressImageFile(file, 720, 0.78);
-                if (itemOpen) {
-                  state.formDraft.image = dataUrl;
-                  updateFormPhotoPreview(dataUrl, `已从剪贴板粘贴压缩（约 ${approxKb} KB）`);
-                } else {
-                  state.wishDraft.image = dataUrl;
-                  updateWishPhotoPreview(dataUrl, `已从剪贴板粘贴压缩（约 ${approxKb} KB）`);
-                }
-                showToast(`已粘贴剪贴板图片（约 ${approxKb} KB）`);
-              } catch (err) {
-                console.error(err);
-                showToast('剪贴板图片处理失败，请重试');
-              }
-              break;
-            }
-          }
-        });
-
-        // Wish Form controls
+        // Wish Form
         document.getElementById('wishColorPicker').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-wish-color]');
           if (!btn) return;
-          const nextColor = btn.dataset.wishColor;
-          state.wishDraft.color = nextColor;
-          state.wishDraft.visualHex = COLOR_MAP[nextColor] || '#94938E';
+          state.wishDraft.color = btn.dataset.wishColor;
+          state.wishDraft.visualHex = COLOR_MAP[state.wishDraft.color] || '#94938E';
           renderWishColorPicker();
         });
         document.getElementById('wishShadeRow').addEventListener('click', (e) => {
@@ -8294,7 +8261,7 @@ ${jsonStr}
           renderWishColorPicker();
         });
         document.getElementById('wishShadeRow').addEventListener('input', (e) => {
-          if (e.target && e.target.id === 'wishCustomHexInput') {
+          if (e.target?.id === 'wishCustomHexInput') {
             state.wishDraft.visualHex = e.target.value;
             document.querySelectorAll('#wishShadeRow .shade-dot').forEach(d => d.classList.remove('selected'));
             const trig = e.target.closest('.custom-color-trigger');
@@ -8308,30 +8275,18 @@ ${jsonStr}
         document.getElementById('wishSeasonPicker').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-pick-season]');
           if (!btn) return;
-          const val = btn.dataset.pickSeason;
-          if (val === '四季') {
-            state.wishDraft.seasons = state.wishDraft.seasons.length === 4 ? [] : [...SEASONS];
-          } else {
-            const idx = state.wishDraft.seasons.indexOf(val);
-            if (idx >= 0) state.wishDraft.seasons.splice(idx, 1);
-            else state.wishDraft.seasons.push(val);
-          }
+          state.wishDraft.seasons = toggleSeason(state.wishDraft.seasons, btn.dataset.pickSeason);
           renderFormSeasonPicker('wishSeasonPicker', state.wishDraft.seasons);
         });
-        document.getElementById('chooseWishPhotoBtn').addEventListener('click', () => {
-          document.getElementById('wishPhotoFileInput').click();
-        });
+        document.getElementById('chooseWishPhotoBtn').addEventListener('click', () => document.getElementById('wishPhotoFileInput').click());
         document.getElementById('wishPhotoFileInput').addEventListener('change', async (e) => {
-          const file = e.target.files && e.target.files[0];
+          const file = e.target.files?.[0];
           if (!file) return;
           try {
             const { dataUrl, approxKb } = await compressImageFile(file, 720, 0.78);
             state.wishDraft.image = dataUrl;
             updateWishPhotoPreview(dataUrl, `已本地压缩（约 ${approxKb} KB）`);
-          } catch (err) {
-            console.error(err);
-            showToast('图片处理失败，请重试');
-          }
+          } catch { showToast('图片处理失败，请重试'); }
         });
         document.getElementById('removeWishPhotoBtn').addEventListener('click', () => {
           state.wishDraft.image = '';
@@ -8340,31 +8295,38 @@ ${jsonStr}
         });
         document.getElementById('saveWishBtn').addEventListener('click', saveWishForm);
 
-        // Outfit Form picker delegation
-        document.getElementById('outfitPickerSearch').addEventListener('input', (e) => {
-          state.outfitDraft.pickerSearch = e.target.value;
-          renderOutfitPicker();
+        // Global Ctrl+V clipboard image paste
+        document.addEventListener('paste', async (e) => {
+          const itemOpen = document.getElementById('itemFormModal').classList.contains('open');
+          const wishOpen = document.getElementById('wishFormModal').classList.contains('open');
+          if (!itemOpen && !wishOpen) return;
+          const entry = Array.from(e.clipboardData?.items || []).find(it => it.type?.startsWith('image/'));
+          const file = entry?.getAsFile();
+          if (!file) return;
+          e.preventDefault();
+          try {
+            const { dataUrl, approxKb } = await compressImageFile(file, 720, 0.78);
+            if (itemOpen) {
+              state.formDraft.image = dataUrl;
+              updateFormPhotoPreview(dataUrl, `已从剪贴板粘贴压缩（约 ${approxKb} KB）`);
+            } else {
+              state.wishDraft.image = dataUrl;
+              updateWishPhotoPreview(dataUrl, `已从剪贴板粘贴压缩（约 ${approxKb} KB）`);
+            }
+            showToast(`已粘贴剪贴板图片（约 ${approxKb} KB）`);
+          } catch { showToast('剪贴板图片处理失败，请重试'); }
         });
-        document.getElementById('outfitPickerCatRow').addEventListener('click', (e) => {
-          const btn = e.target.closest('[data-picker-cat]');
-          if (!btn) return;
-          state.outfitDraft.pickerCat = btn.dataset.pickerCat;
-          renderOutfitPicker();
-        });
-        document.getElementById('outfitPickerGrid').addEventListener('click', (e) => {
-          const tile = e.target.closest('[data-toggle-pick]');
-          if (!tile) return;
-          const id = tile.dataset.togglePick;
-          if (state.outfitDraft.selectedIds.has(id)) {
-            state.outfitDraft.selectedIds.delete(id);
-          } else {
-            state.outfitDraft.selectedIds.add(id);
-          }
-          renderOutfitPicker();
-        });
-        document.getElementById('saveOutfitBtn').addEventListener('click', saveOutfitForm);
 
-        // Backup & Settings
+        // Modal close buttons & backdrop clicks
+        document.querySelectorAll('[data-close]').forEach(btn => {
+          btn.addEventListener('click', () => closeModal(btn.dataset.close));
+        });
+        document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+          backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeModal(backdrop.id); });
+        });
+      }
+
+      function bindBackupAndSettingsEvents() {
         document.getElementById('exportJsonBtn').addEventListener('click', exportBackupJson);
         document.getElementById('importJsonBtn').addEventListener('click', () => {
           const input = document.getElementById('importFileInput');
@@ -8372,13 +8334,12 @@ ${jsonStr}
           input.click();
         });
         document.getElementById('importFileInput').addEventListener('change', (e) => {
-          const file = e.target.files && e.target.files[0];
+          const file = e.target.files?.[0];
           if (file) handleImportFile(file);
         });
 
         document.getElementById('copyMarkdownBtn').addEventListener('click', async () => {
-          const md = generateMarkdownReport();
-          const ok = await copyTextToClipboard(md);
+          const ok = await copyTextToClipboard(generateMarkdownReport());
           showToast(ok ? '已复制 Markdown 复盘清单，可直接粘贴给 AI' : '复制受限，请点“预览内容”手动复制');
         });
         document.getElementById('toggleMdPreviewBtn').addEventListener('click', (e) => {
@@ -8466,21 +8427,359 @@ ${jsonStr}
           await db.putMany('items', items);
           await db.putMany('outfits', outfits);
           await db.putMany('wishlist', wishlist);
-          state.items = (await db.getAll('items')).map(normalizeItemRecord).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-          state.outfits = (await db.getAll('outfits')).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-          state.wishlist = (await db.getAll('wishlist')).map(normalizeWishRecord).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          await reloadAllCollectionsFromDB();
           renderAll();
           showToast('已重新写入演示用示例数据');
         });
+      }
 
-        // Close buttons & backdrop clicks
-        document.querySelectorAll('[data-close]').forEach(btn => {
-          btn.addEventListener('click', () => closeModal(btn.dataset.close));
-        });
-        document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
-          backdrop.addEventListener('click', (e) => {
-            if (e.target === backdrop) closeModal(backdrop.id);
+      function bindEvents() {
+        bindNavAndHeaderEvents();
+        bindCloudSyncEvents();
+        bindWardrobeEvents();
+        bindOutfitsAndCalendarEvents();
+        bindWishlistAndInsightsEvents();
+        bindFormModalEvents();
+        bindBackupAndSettingsEvents();
+      }
+
+      /* ======================================================================
+         21B. Page Keep-Alive: UI Snapshot, Form Draft Auto-Resume & Day Rollover
+         ====================================================================== */
+      function persistUiStateNow() {
+        try {
+          const snap = {
+            activeTab: state.activeTab,
+            outfitsSubTab: state.outfitsSubTab,
+            calendar: {
+              year: state.calendar.year,
+              month: state.calendar.month,
+              selectedDate: state.calendar.selectedDate
+            },
+            wishlistFilter: state.wishlistFilter,
+            filters: { ...state.filters },
+            insights: { ...state.insights },
+            scrollY: Math.round(window.scrollY || 0),
+            lastActiveDate: getLocalDateStr(),
+            savedAt: Date.now()
+          };
+          localStorage.setItem(UI_STATE_KEY, JSON.stringify(snap));
+        } catch {}
+      }
+
+      function scheduleUiStateSave() {
+        if (state.uiStateTimer) clearTimeout(state.uiStateTimer);
+        state.uiStateTimer = setTimeout(persistUiStateNow, 180);
+      }
+
+      function activateTabUI(tab, scrollTop = false) {
+        const validTabs = ['wardrobe', 'outfits', 'wishlist', 'insights', 'backup'];
+        const target = validTabs.includes(tab) ? tab : 'wardrobe';
+        state.activeTab = target;
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === target));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${target}`));
+        if (target !== 'wardrobe' && state.batchMode) {
+          state.batchMode = false;
+          state.batchSelectedIds.clear();
+        }
+        const fab = document.getElementById('fabBtn');
+        fab.classList.toggle('hidden', target !== 'wardrobe' && target !== 'outfits' && target !== 'wishlist');
+        renderBatchBar();
+        updateHeaderControls();
+        if (scrollTop) window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      function restoreUiStateSnapshot() {
+        try {
+          const raw = localStorage.getItem(UI_STATE_KEY);
+          if (!raw) return 0;
+          const snap = JSON.parse(raw);
+          if (!snap || typeof snap !== 'object') return 0;
+
+          if (snap.filters && typeof snap.filters === 'object') {
+            state.filters = { ...state.filters, ...snap.filters };
+            const sInp = document.getElementById('searchInput');
+            const sClr = document.getElementById('searchClearBtn');
+            const sortSel = document.getElementById('sortSelect');
+            if (sInp) sInp.value = state.filters.search || '';
+            if (sClr) sClr.style.display = state.filters.search ? 'flex' : 'none';
+            if (sortSel) sortSel.value = state.filters.sort || 'newest';
+          }
+          if (snap.insights && typeof snap.insights === 'object') {
+            state.insights = { ...state.insights, ...snap.insights };
+          }
+          if (snap.wishlistFilter === 'cooling' || snap.wishlistFilter === 'done') {
+            state.wishlistFilter = snap.wishlistFilter;
+          }
+          if (snap.outfitsSubTab === 'templates' || snap.outfitsSubTab === 'calendar') {
+            state.outfitsSubTab = snap.outfitsSubTab;
+          }
+          if (snap.calendar && typeof snap.calendar === 'object') {
+            const todayStr = getLocalDateStr();
+            const wasOnPrevToday = snap.lastActiveDate && snap.calendar.selectedDate === snap.lastActiveDate;
+            if (wasOnPrevToday && snap.lastActiveDate !== todayStr) {
+              const nowD = new Date();
+              state.calendar.year = nowD.getFullYear();
+              state.calendar.month = nowD.getMonth();
+              state.calendar.selectedDate = todayStr;
+            } else {
+              if (Number.isInteger(snap.calendar.year)) state.calendar.year = snap.calendar.year;
+              if (Number.isInteger(snap.calendar.month)) state.calendar.month = snap.calendar.month;
+              if (snap.calendar.selectedDate) state.calendar.selectedDate = snap.calendar.selectedDate;
+            }
+          }
+          if (snap.activeTab) {
+            activateTabUI(snap.activeTab, false);
+          }
+          return Number(snap.scrollY) || 0;
+        } catch {
+          return 0;
+        }
+      }
+
+      function captureOpenFormDraft() {
+        const itemOpen = document.getElementById('itemFormModal').classList.contains('open');
+        if (itemOpen) {
+          const name = document.getElementById('itemNameInput').value;
+          const editId = document.getElementById('itemIdField').value;
+          const hasContent = Boolean(editId || name.trim() || state.formDraft.image || document.getElementById('itemNotesInput').value.trim() || document.getElementById('itemPriceInput').value.trim());
+          if (!hasContent) return null;
+          return {
+            key: 'uiDraft',
+            modal: 'itemFormModal',
+            updatedAt: Date.now(),
+            editId,
+            fields: {
+              name,
+              category: document.getElementById('itemCategoryInput').value,
+              size: document.getElementById('itemSizeInput').value,
+              subColor: document.getElementById('itemSubColorInput').value,
+              material: document.getElementById('itemMaterialInput').value,
+              price: document.getElementById('itemPriceInput').value,
+              wearCount: document.getElementById('itemWearInput').value,
+              purchaseDate: document.getElementById('itemDateInput').value,
+              notes: document.getElementById('itemNotesInput').value,
+              logToday: Boolean(document.getElementById('itemLogTodayCheck')?.checked)
+            },
+            draft: {
+              image: state.formDraft.image,
+              color: state.formDraft.color,
+              visualHex: state.formDraft.visualHex,
+              fit: state.formDraft.fit,
+              seasons: [...state.formDraft.seasons],
+              location: state.formDraft.location,
+              muteAlerts: Boolean(state.formDraft.muteAlerts),
+              iconType: state.formDraft.iconType,
+              showAllSil: Boolean(state.formDraft.showAllSil)
+            }
+          };
+        }
+
+        const wishOpen = document.getElementById('wishFormModal').classList.contains('open');
+        if (wishOpen) {
+          const name = document.getElementById('wishNameInput').value;
+          const editId = document.getElementById('wishIdField').value;
+          const hasContent = Boolean(editId || name.trim() || state.wishDraft.image || document.getElementById('wishReasonInput').value.trim());
+          if (!hasContent) return null;
+          return {
+            key: 'uiDraft',
+            modal: 'wishFormModal',
+            updatedAt: Date.now(),
+            editId,
+            fields: {
+              name,
+              category: document.getElementById('wishCategoryInput').value,
+              price: document.getElementById('wishPriceInput').value,
+              subColor: document.getElementById('wishSubColorInput').value,
+              material: document.getElementById('wishMaterialInput').value,
+              coolDays: document.getElementById('wishCoolDaysInput').value,
+              reason: document.getElementById('wishReasonInput').value
+            },
+            draft: {
+              image: state.wishDraft.image,
+              color: state.wishDraft.color,
+              visualHex: state.wishDraft.visualHex,
+              seasons: [...state.wishDraft.seasons]
+            }
+          };
+        }
+
+        const outfitOpen = document.getElementById('outfitFormModal').classList.contains('open');
+        if (outfitOpen) {
+          const name = document.getElementById('outfitNameInput').value;
+          const editId = document.getElementById('outfitIdField').value;
+          const hasContent = Boolean(editId || name.trim() || state.outfitDraft.selectedIds.size > 0);
+          if (!hasContent) return null;
+          return {
+            key: 'uiDraft',
+            modal: 'outfitFormModal',
+            updatedAt: Date.now(),
+            editId,
+            fields: {
+              name,
+              notes: document.getElementById('outfitNotesInput').value
+            },
+            selectedIds: Array.from(state.outfitDraft.selectedIds)
+          };
+        }
+
+        return null;
+      }
+
+      function persistFormDraftNow() {
+        const draft = captureOpenFormDraft();
+        if (draft) {
+          db.put('settings', draft).catch(() => {});
+        }
+      }
+
+      function scheduleFormDraftSave() {
+        if (state.draftSaveTimer) clearTimeout(state.draftSaveTimer);
+        state.draftSaveTimer = setTimeout(persistFormDraftNow, 320);
+      }
+
+      function clearPersistedFormDraft() {
+        if (state.draftSaveTimer) clearTimeout(state.draftSaveTimer);
+        db.delete('settings', 'uiDraft').catch(() => {});
+      }
+
+      async function tryRestoreFormDraft() {
+        try {
+          const saved = await db.get('settings', 'uiDraft');
+          if (!saved || !saved.modal) return;
+          // Expire stale drafts older than 24 hours
+          if (saved.updatedAt && Date.now() - saved.updatedAt > 86400000) {
+            clearPersistedFormDraft();
+            return;
+          }
+
+          if (saved.modal === 'itemFormModal') {
+            openItemForm(saved.editId || null);
+            const f = saved.fields || {};
+            const d = saved.draft || {};
+            document.getElementById('itemNameInput').value = f.name ?? '';
+            if (f.category) document.getElementById('itemCategoryInput').value = f.category;
+            document.getElementById('itemSizeInput').value = f.size ?? '';
+            document.getElementById('itemSubColorInput').value = f.subColor ?? '';
+            document.getElementById('itemMaterialInput').value = f.material ?? '';
+            document.getElementById('itemPriceInput').value = f.price ?? '';
+            document.getElementById('itemWearInput').value = f.wearCount ?? '0';
+            document.getElementById('itemDateInput').value = f.purchaseDate ?? '';
+            document.getElementById('itemNotesInput').value = f.notes ?? '';
+            const logChk = document.getElementById('itemLogTodayCheck');
+            if (logChk && !saved.editId) logChk.checked = Boolean(f.logToday);
+
+            state.formDraft.image = d.image || '';
+            state.formDraft.color = d.color || '黑色';
+            state.formDraft.visualHex = d.visualHex || COLOR_MAP[state.formDraft.color] || '#232322';
+            state.formDraft.fit = d.fit || '';
+            state.formDraft.seasons = Array.isArray(d.seasons) ? [...d.seasons] : ['春', '秋'];
+            state.formDraft.location = d.location || 'local';
+            state.formDraft.muteAlerts = Boolean(d.muteAlerts);
+            state.formDraft.iconType = d.iconType || 'auto';
+            state.formDraft.showAllSil = Boolean(d.showAllSil);
+
+            renderFormFitPicker();
+            renderFormColorPicker();
+            renderFormSeasonPicker('formSeasonPicker', state.formDraft.seasons);
+            renderFormLocationPicker();
+            renderFormMutePicker();
+            updateFormPhotoPreview(state.formDraft.image, state.formDraft.image ? '已自动恢复上次暂存图片' : '');
+            showToast('已自动恢复上次未保存的单品草稿');
+          } else if (saved.modal === 'wishFormModal') {
+            openWishForm(saved.editId || null);
+            const f = saved.fields || {};
+            const d = saved.draft || {};
+            document.getElementById('wishNameInput').value = f.name ?? '';
+            if (f.category) document.getElementById('wishCategoryInput').value = f.category;
+            document.getElementById('wishPriceInput').value = f.price ?? '';
+            document.getElementById('wishSubColorInput').value = f.subColor ?? '';
+            document.getElementById('wishMaterialInput').value = f.material ?? '';
+            if (f.coolDays) document.getElementById('wishCoolDaysInput').value = f.coolDays;
+            document.getElementById('wishReasonInput').value = f.reason ?? '';
+
+            state.wishDraft.image = d.image || '';
+            state.wishDraft.color = d.color || '米/卡其';
+            state.wishDraft.visualHex = d.visualHex || COLOR_MAP[state.wishDraft.color] || '#D3C2A8';
+            state.wishDraft.seasons = Array.isArray(d.seasons) ? [...d.seasons] : ['秋', '冬'];
+
+            renderWishColorPicker();
+            renderFormSeasonPicker('wishSeasonPicker', state.wishDraft.seasons);
+            updateWishPhotoPreview(state.wishDraft.image, state.wishDraft.image ? '已自动恢复暂存图片' : '');
+            showToast('已自动恢复上次未保存的愿望单草稿');
+          } else if (saved.modal === 'outfitFormModal') {
+            openOutfitForm(saved.editId || null);
+            const f = saved.fields || {};
+            document.getElementById('outfitNameInput').value = f.name ?? '';
+            document.getElementById('outfitNotesInput').value = f.notes ?? '';
+            state.outfitDraft.selectedIds = new Set(Array.isArray(saved.selectedIds) ? saved.selectedIds : []);
+            renderOutfitPicker();
+            showToast('已自动恢复上次未保存的搭配草稿');
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      function handleDayRolloverCheck() {
+        const nowStr = getLocalDateStr();
+        if (nowStr !== state.lastKnownToday) {
+          const prevToday = state.lastKnownToday;
+          state.lastKnownToday = nowStr;
+          if (state.calendar.selectedDate === prevToday) {
+            const d = new Date();
+            state.calendar.year = d.getFullYear();
+            state.calendar.month = d.getMonth();
+            state.calendar.selectedDate = nowStr;
+          }
+          renderAll();
+          persistUiStateNow();
+        } else {
+          updateSyncUI();
+        }
+      }
+
+      function bindKeepAliveLifecycle() {
+        // Save scroll position & UI state smoothly
+        window.addEventListener('scroll', scheduleUiStateSave, { passive: true });
+
+        // Capture any edits inside forms automatically for draft recovery
+        ['itemFormModal', 'wishFormModal', 'outfitFormModal'].forEach(mid => {
+          const el = document.getElementById(mid);
+          if (!el) return;
+          el.addEventListener('input', scheduleFormDraftSave);
+          el.addEventListener('change', scheduleFormDraftSave);
+          el.addEventListener('click', (e) => {
+            if (e.target.closest('button, label, .picker-tile')) {
+              scheduleFormDraftSave();
+            }
           });
+        });
+
+        // Flush immediately when switching app / backgrounding / closing tab
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            persistUiStateNow();
+            persistFormDraftNow();
+          } else {
+            handleDayRolloverCheck();
+          }
+        });
+        window.addEventListener('pagehide', () => {
+          persistUiStateNow();
+          persistFormDraftNow();
+        });
+        window.addEventListener('pageshow', (e) => {
+          if (e.persisted) handleDayRolloverCheck();
+        });
+        window.addEventListener('beforeunload', (e) => {
+          persistUiStateNow();
+          const draft = captureOpenFormDraft();
+          if (draft) {
+            persistFormDraftNow();
+            e.preventDefault();
+            e.returnValue = '';
+          }
         });
       }
 
@@ -8529,10 +8828,16 @@ ${jsonStr}
       async function boot() {
         initFormOptions();
         bindEvents();
+        bindKeepAliveLifecycle();
         setupOfflinePwa();
         await loadAllData();
         populateSyncFormFields();
+        const savedScrollY = restoreUiStateSnapshot();
         renderAll();
+        if (savedScrollY > 0) {
+          requestAnimationFrame(() => window.scrollTo({ top: savedScrollY, behavior: 'instant' }));
+        }
+        await tryRestoreFormDraft();
       }
 
       boot();
