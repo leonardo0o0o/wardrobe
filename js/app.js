@@ -336,6 +336,15 @@
           laundryBtn.classList.toggle('active', state.filters.laundryOnly);
         }
 
+        const cooledCount = scopeItems.filter(i => Boolean(i.wishOrigin)).length;
+        const cooledBtn = document.getElementById('cooledFilterBtn');
+        if (cooledBtn) {
+          if (cooledCount === 0 && state.filters.cooledOnly) state.filters.cooledOnly = false;
+          cooledBtn.style.display = (cooledCount > 0 || state.filters.cooledOnly) ? 'inline-flex' : 'none';
+          cooledBtn.textContent = `经冷静期 (${cooledCount})`;
+          cooledBtn.classList.toggle('earth-active', state.filters.cooledOnly);
+        }
+
         const incBtn = document.getElementById('incompleteFilterBtn');
         incBtn.textContent = `待补全 (${incompleteCount})`;
         incBtn.classList.toggle('earth-active', state.filters.incompleteOnly);
@@ -418,6 +427,7 @@
           if (state.filters.location !== 'all' && getItemLocation(item) !== state.filters.location) return false;
           if (state.filters.incompleteOnly && !isIncompleteItem(item)) return false;
           if (state.filters.laundryOnly && !item.inLaundry) return false;
+          if (state.filters.cooledOnly && !item.wishOrigin) return false;
           if (state.filters.category !== '全部' && item.category !== state.filters.category) return false;
           if (state.filters.category !== '全部' && state.filters.silhouette !== '全部' && inferSilhouetteType(item) !== state.filters.silhouette) return false;
           if (state.filters.color !== '全部' && item.color !== state.filters.color) return false;
@@ -487,6 +497,7 @@
           || state.filters.season !== '全部'
           || state.filters.incompleteOnly
           || state.filters.laundryOnly
+          || state.filters.cooledOnly
           || state.filters.search.trim() !== '';
         const summaryEl = document.getElementById('filterSummary');
         if (isFiltered) {
@@ -1544,7 +1555,16 @@ ${dustBlock}
 ## 5. 买前冷静期愿望单（待审查）
 ${wishBlock}
 
-## 6. 全量单品台账
+${(() => {
+          const cooledItems = state.items.filter(i => Boolean(i.wishOrigin));
+          if (cooledItems.length === 0) return '';
+          const lines = cooledItems.map(i => {
+            const wo = i.wishOrigin;
+            const status = wo.waitedDays >= wo.coolDays ? `冷静满 ${wo.waitedDays} 天购入` : `原定 ${wo.coolDays} 天、第 ${wo.waitedDays} 天提前购入`;
+            return `- ${i.name}（${formatPriceDisplay(i)}，现已穿 ${i.wearCount || 0} 次 / ${formatCpwLabel(i)}）：${status}${wo.reason ? ` — 当初理由：「${wo.reason}」` : ''}`;
+          }).join('\n');
+          return `## 5B. 经冷静期购入复盘（${cooledItems.length} 件）\n${lines}\n\n`;
+        })()}## 6. 全量单品台账
 | 名称 | 品类 | 版型 | 颜色 | 材质 | 季节 | 尺码 | 购入价 | 次数 | CPW |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | ---: | ---: | ---: |
 ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
@@ -1992,6 +2012,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           location: state.formDraft.location,
           inLaundry: existing ? Boolean(existing.inLaundry) : false,
           muteAlerts: Boolean(state.formDraft.muteAlerts),
+          wishOrigin: existing && existing.wishOrigin ? existing.wishOrigin : null,
           iconType: pickedIcon,
           v4IconLocked: pickedIcon !== 'auto',
           size: document.getElementById('itemSizeInput').value.trim(),
@@ -2343,6 +2364,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
               ${fitStr ? `<span class="mini-tag">版型 ${escapeHtml(fitStr)}</span>` : ''}
               ${seasonStr ? `<span class="mini-tag olive">${escapeHtml(seasonStr)}</span>` : ''}
               ${isRemote ? `<span class="mini-tag earth">异地存放</span>` : ''}
+              ${item.wishOrigin ? `<span class="mini-tag earth">经冷静期购入</span>` : ''}
               ${item.inLaundry ? `<span class="mini-tag olive">清洗中</span>` : ''}
               ${item.muteAlerts ? `<span class="mini-tag" style="background:var(--bg-muted); color:var(--ink-secondary);">已封存</span>` : ''}
             </div>
@@ -2381,6 +2403,24 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
               <div class="detail-stat-v tabular" style="font-size:12px;">${escapeHtml(item.lastWornDate || ((Number(item.wearCount) || 0) > 0 ? '历史已穿（未记日期）' : '尚未穿过'))}</div>
             </div>
           </div>
+
+          ${item.wishOrigin ? (() => {
+            const wo = item.wishOrigin;
+            const met = (Number(wo.waitedDays) || 0) >= (Number(wo.coolDays) || 1);
+            const pillHtml = met
+              ? `<span class="pill-ready tabular">冷静 ${wo.waitedDays} 天后理性购入</span>`
+              : `<span class="pill-cool tabular">原定 ${wo.coolDays} 天 · 第 ${wo.waitedDays} 天提前购入</span>`;
+            return `
+              <div class="wish-origin-card">
+                <div class="wish-origin-head">
+                  <span class="wish-origin-title">买前冷静档案</span>
+                  ${pillHtml}
+                </div>
+                <div class="wish-origin-dates tabular">${escapeHtml(wo.addedDate || '')} 加入冷静期 → ${escapeHtml(wo.boughtDate || item.purchaseDate || '')} 转入衣橱</div>
+                ${wo.reason ? `<div class="wish-origin-quote">「${escapeHtml(wo.reason)}」</div>` : `<div style="font-size:11px; color:var(--ink-muted);">当时未填写买前自问备注</div>`}
+              </div>
+            `;
+          })() : ''}
 
           ${item.notes ? `
             <div style="padding:10px 12px; border-radius:var(--radius-sm); background:var(--bg-page); border:1px solid var(--border); font-size:13px; color:var(--ink-secondary); margin-bottom:12px;">
@@ -2845,6 +2885,10 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         if (idx === -1) return;
         const wish = state.wishlist[idx];
         const now = Date.now();
+        const boughtDate = getLocalDateStr();
+        const addedDate = wish.addedDate || boughtDate;
+        const coolDays = Math.max(1, Number(wish.coolDays) || 7);
+        const waitedDays = daysBetween(addedDate, boughtDate);
         const newItem = {
           id: genId('item'),
           name: wish.name,
@@ -2856,11 +2900,18 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           seasons: Array.isArray(wish.seasons) ? [...wish.seasons] : [],
           size: '',
           price: Number(wish.price) || 0,
-          purchaseDate: getLocalDateStr(),
+          purchaseDate: boughtDate,
           wearCount: 0,
           lastWornDate: '',
           wearHistory: [],
-          notes: wish.reason ? `由冷静期愿望单转入：${wish.reason}` : '由冷静期愿望单转入',
+          notes: '',
+          wishOrigin: {
+            addedDate,
+            boughtDate,
+            coolDays,
+            waitedDays,
+            reason: wish.reason || ''
+          },
           image: wish.image || '',
           isDemo: false,
           createdAt: now,
@@ -3114,6 +3165,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           state.filters.search = '';
           state.filters.incompleteOnly = false;
           state.filters.laundryOnly = false;
+          state.filters.cooledOnly = false;
           state.filters.category = '全部';
           state.filters.silhouette = '全部';
           state.filters.color = '全部';
@@ -3133,6 +3185,10 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         });
         document.getElementById('laundryFilterBtn').addEventListener('click', () => {
           state.filters.laundryOnly = !state.filters.laundryOnly;
+          renderWardrobe();
+        });
+        document.getElementById('cooledFilterBtn').addEventListener('click', () => {
+          state.filters.cooledOnly = !state.filters.cooledOnly;
           renderWardrobe();
         });
         document.getElementById('incompleteFilterBtn').addEventListener('click', () => {

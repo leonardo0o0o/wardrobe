@@ -4101,3 +4101,40 @@
       border-color: var(--accent-olive);
       color: #FFFFFF;
     }
+
+    .wish-origin-card {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-earth-soft);
+      border: 1px solid var(--accent-earth-border);
+      margin-bottom: 12px;
+    }
+
+    .wish-origin-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .wish-origin-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .wish-origin-dates {
+      font-size: 11px;
+      color: var(--ink-secondary);
+      margin-bottom: 5px;
+    }
+
+    .wish-origin-quote {
+      font-size: 12px;
+      color: var(--ink);
+      line-height: 1.5;
+      padding-left: 8px;
+      border-left: 2px solid var(--accent-earth);
+    }

@@ -416,6 +416,7 @@
           location: 'local', // 'local' | 'remote' | 'all'
           incompleteOnly: false,
           laundryOnly: false,
+          cooledOnly: false,
           category: '全部',
           silhouette: '全部',
           color: '全部',
