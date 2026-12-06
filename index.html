@@ -77,6 +77,7 @@
         <!-- Location, Incomplete & Extra Filters Single-Row Quick Bar -->
         <div id="wardrobeQuickRow" class="quick-bar-scroll" role="toolbar" aria-label="快捷筛选">
           <div id="locationFilterRow" style="display:inline-flex; gap:6px; flex-shrink:0;" role="tablist" aria-label="存放位置"></div>
+          <button id="laundryFilterBtn" class="chip chip-sm" type="button" style="display:none;" title="筛选清洗/干洗中的单品">清洗中</button>
           <button id="incompleteFilterBtn" class="chip chip-sm" type="button" title="筛选缺少价格或缺少图片的单品">待补全</button>
           <button id="toggleExtraFiltersBtn" class="chip chip-sm" type="button" title="展开或收起色系与季节筛选">色系/季节</button>
         </div>
@@ -216,9 +217,10 @@
                 </button>
                 <button id="wearPreviewBtn" class="today-wear-pill" type="button">穿上并记录</button>
               </div>
-              <div class="today-action-secondary">
-                <button id="saveDailyAsTemplateBtn" class="btn-ghost-sm" style="height:32px; justify-content:center; border-radius:var(--radius-pill);" type="button" title="把当前造型保存为固定搭配模板">存为固定模板</button>
-                <button id="pickTemplateForTodayBtn" class="btn-ghost-sm" style="height:32px; justify-content:center; border-radius:var(--radius-pill);" type="button" title="从已存搭配模板加载试穿">套用已有模板</button>
+              <div class="today-action-secondary three">
+                <button id="saveDailyAsTemplateBtn" class="btn-ghost-sm" style="height:32px; justify-content:center; border-radius:var(--radius-pill);" type="button" title="把当前造型保存为固定搭配模板">存为模板</button>
+                <button id="pickTemplateForTodayBtn" class="btn-ghost-sm" style="height:32px; justify-content:center; border-radius:var(--radius-pill);" type="button" title="从已存搭配模板加载试穿">套用模板</button>
+                <button id="openTripPackBtn" class="btn-ghost-sm" style="height:32px; justify-content:center; border-radius:var(--radius-pill); color:var(--accent-olive); border-color:var(--accent-olive-border);" type="button" title="按未来天气生成出行胶囊行李清单">胶囊行李</button>
               </div>
             </div>
           </div>
@@ -269,6 +271,19 @@
 
       <!-- ==================== TAB 4: 洞察 ==================== -->
       <section id="tab-insights" class="tab-panel" aria-label="洞察">
+        <!-- 月度成就小结卡 -->
+        <div id="monthlyRecapCard" class="panel-card">
+          <div class="panel-header" style="margin-bottom:10px;">
+            <h2 class="panel-title">月度衣橱小结</h2>
+            <div class="cal-nav-group">
+              <button id="recapPrevBtn" class="week-mini-btn" type="button" aria-label="上个月">‹</button>
+              <span id="recapMonthLabel" class="tabular" style="font-size:12px; font-weight:600; color:var(--ink); min-width:74px; text-align:center;">本月</span>
+              <button id="recapNextBtn" class="week-mini-btn" type="button" aria-label="下个月">›</button>
+            </div>
+          </div>
+          <div id="monthlyRecapBody"></div>
+        </div>
+
         <!-- 吃灰榜 -->
         <div class="panel-card">
           <div class="panel-header" style="flex-wrap:wrap;">
@@ -1245,6 +1260,55 @@
       <div class="modal-footer">
         <button id="wishPairRerollBtn" class="btn-outline btn-block" type="button" style="flex:1.4;">换一批衣橱搭配</button>
         <button class="btn-dark btn-block" data-close="wishPairModal" type="button" style="flex:1;">看完再冷静</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 13: Travel / Trip Capsule Packing List
+       ======================================================================== -->
+  <div id="tripPackModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tripPackTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="tripPackTitle" class="modal-title">出行胶囊行李清单</h3>
+        <button class="close-btn" data-close="tripPackModal" type="button" aria-label="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="tripStartInput">出发日期</label>
+            <input id="tripStartInput" class="form-input tabular" style="padding:8px 10px; font-size:13px;" type="date" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="tripDaysInput">出行天数</label>
+            <select id="tripDaysInput" class="form-select" style="padding:8px 28px 8px 10px; font-size:13px;">
+              <option value="2">2 天（周末短途）</option>
+              <option value="3">3 天（小长假）</option>
+              <option value="4" selected>4 天（标准出差）</option>
+              <option value="5">5 天（工作周）</option>
+              <option value="7">7 天（长假出行）</option>
+              <option value="10">10 天（长途旅行）</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="tripTempSelect">目的地体感温度<span class="form-hint">（默认自动读取预报）</span></label>
+          <select id="tripTempSelect" class="form-select" style="padding:8px 28px 8px 10px; font-size:13px;">
+            <option value="auto">自动按已设城市未来预报气温</option>
+            <option value="3">寒冬（0~7°C）</option>
+            <option value="12">偏冷（8~15°C）</option>
+            <option value="18">凉爽（16~22°C）</option>
+            <option value="27">温暖/炎热（23°C+）</option>
+          </select>
+        </div>
+        <div id="tripPackSummary" class="wish-overlap-box" style="margin-bottom:10px;"></div>
+        <div id="tripPackList" class="rank-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="tripPackRerollBtn" class="btn-outline btn-block" type="button" style="flex:1.1;">换一套</button>
+        <button id="tripPackCopyBtn" class="btn-olive btn-block" type="button" style="flex:1.5;">复制打包清单</button>
       </div>
     </div>
   </div>

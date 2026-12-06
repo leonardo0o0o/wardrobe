@@ -23,11 +23,68 @@
         return code !== null && code !== undefined && ((code >= 51 && code <= 67) || (code >= 80 && code <= 99));
       }
 
-      function getEffectiveTemp() {
-        if (state.weather.manualTemp !== null && state.weather.manualTemp !== undefined) return Number(state.weather.manualTemp);
-        if (state.weather.currentTemp !== null && state.weather.currentTemp !== undefined) return Number(state.weather.currentTemp);
-        const s = getCurrentSeason();
-        return s === '冬' ? 7 : (s === '夏' ? 28 : 17);
+      function getWeatherForDate(dateStr = state.calendar.selectedDate) {
+        const todayStr = getLocalDateStr();
+        if (state.weather.manualTemp !== null && state.weather.manualTemp !== undefined) {
+          const t = Number(state.weather.manualTemp);
+          return {
+            temp: t, minTemp: null, maxTemp: null, weatherCode: null,
+            morningTemp: t - 3, noonTemp: t + 2, eveningTemp: t - 2,
+            source: 'manual', desc: '手动体感温度'
+          };
+        }
+        if (dateStr === todayStr && state.weather.currentTemp !== null && state.weather.currentTemp !== undefined) {
+          const rangeStr = state.weather.minTemp !== null && state.weather.maxTemp !== null
+            ? `${state.weather.minTemp}~${state.weather.maxTemp}°C ` : '';
+          return {
+            temp: Number(state.weather.currentTemp),
+            minTemp: state.weather.minTemp, maxTemp: state.weather.maxTemp,
+            weatherCode: state.weather.weatherCode,
+            morningTemp: state.weather.morningTemp,
+            noonTemp: state.weather.noonTemp,
+            eveningTemp: state.weather.eveningTemp,
+            source: 'live',
+            desc: `${rangeStr}${getWeatherLabel(state.weather.weatherCode)}`
+          };
+        }
+        const fc = state.weather.dailyMap && state.weather.dailyMap[dateStr];
+        if (fc) {
+          const rangeStr = fc.minTemp !== null && fc.maxTemp !== null ? `${fc.minTemp}~${fc.maxTemp}°C ` : '';
+          return {
+            temp: fc.avgTemp,
+            minTemp: fc.minTemp, maxTemp: fc.maxTemp,
+            weatherCode: fc.weatherCode,
+            morningTemp: fc.morningTemp, noonTemp: fc.noonTemp, eveningTemp: fc.eveningTemp,
+            source: 'forecast',
+            desc: `预报 · ${rangeStr}${getWeatherLabel(fc.weatherCode)}`
+          };
+        }
+        const histMeta = state.config.dailyMeta && state.config.dailyMeta[dateStr];
+        if (histMeta && typeof histMeta.temp === 'number') {
+          const t = Math.round(histMeta.temp);
+          return {
+            temp: t, minTemp: null, maxTemp: null, weatherCode: null,
+            morningTemp: t - 3, noonTemp: t + 2, eveningTemp: t - 2,
+            source: 'history', desc: '当日打卡气温'
+          };
+        }
+        const dObj = parseLocalDate(dateStr) || new Date();
+        const s = getCurrentSeason(dObj);
+        const est = s === '冬' ? 7 : (s === '夏' ? 28 : 17);
+        return {
+          temp: est, minTemp: null, maxTemp: null, weatherCode: null,
+          morningTemp: est - 3, noonTemp: est + 2, eveningTemp: est - 2,
+          source: 'estimate',
+          desc: state.config.weatherCity ? '超出16天预报 · 季节估算' : '季节估算 · 点此设城市'
+        };
+      }
+
+      function getEffectiveTemp(dateStr = state.calendar.selectedDate) {
+        return getWeatherForDate(dateStr).temp;
+      }
+
+      function getEffectiveWeatherCode(dateStr = state.calendar.selectedDate) {
+        return getWeatherForDate(dateStr).weatherCode;
       }
 
       function getUserScenes() {
@@ -70,25 +127,51 @@
         state.weather.loading = true;
         renderCalendar();
         try {
-          const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(city.lat)}&longitude=${encodeURIComponent(city.lon)}&current=temperature_2m,weather_code&hourly=temperature_2m&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`;
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(city.lat)}&longitude=${encodeURIComponent(city.lon)}&current=temperature_2m,weather_code&hourly=temperature_2m&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto&forecast_days=16`;
           const resp = await fetchWithTimeout(url, { cache: 'no-store' });
           if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
           const json = await resp.json();
           const curT = json.current?.temperature_2m;
           const code = json.current?.weather_code;
-          const minT = json.daily?.temperature_2m_min?.[0];
-          const maxT = json.daily?.temperature_2m_max?.[0];
+          const dTimes = Array.isArray(json.daily?.time) ? json.daily.time : [];
+          const dMins = Array.isArray(json.daily?.temperature_2m_min) ? json.daily.temperature_2m_min : [];
+          const dMaxs = Array.isArray(json.daily?.temperature_2m_max) ? json.daily.temperature_2m_max : [];
+          const dCodes = Array.isArray(json.daily?.weather_code) ? json.daily.weather_code : [];
           const hourly = Array.isArray(json.hourly?.temperature_2m) ? json.hourly.temperature_2m : [];
 
+          const dailyMap = {};
+          for (let i = 0; i < dTimes.length; i++) {
+            const ds = dTimes[i];
+            const mn = typeof dMins[i] === 'number' ? Math.round(dMins[i]) : null;
+            const mx = typeof dMaxs[i] === 'number' ? Math.round(dMaxs[i]) : null;
+            const baseIdx = i * 24;
+            const mT = typeof hourly[baseIdx + 8] === 'number' ? Math.round(hourly[baseIdx + 8]) : mn;
+            const nT = typeof hourly[baseIdx + 14] === 'number' ? Math.round(hourly[baseIdx + 14]) : mx;
+            const eT = typeof hourly[baseIdx + 20] === 'number' ? Math.round(hourly[baseIdx + 20]) : (mn !== null && mx !== null ? Math.round((mn + mx) / 2) : null);
+            const avgT = mn !== null && mx !== null ? Math.round((mn + mx) / 2) : (nT ?? mT ?? 17);
+            dailyMap[ds] = {
+              minTemp: mn,
+              maxTemp: mx,
+              avgTemp: avgT,
+              weatherCode: typeof dCodes[i] === 'number' ? dCodes[i] : null,
+              morningTemp: mT,
+              noonTemp: nT,
+              eveningTemp: eT
+            };
+          }
+
+          const minT = dMins[0];
+          const maxT = dMaxs[0];
           const data = {
             currentTemp: typeof curT === 'number' ? Math.round(curT) : null,
             minTemp: typeof minT === 'number' ? Math.round(minT) : null,
             maxTemp: typeof maxT === 'number' ? Math.round(maxT) : null,
             weatherCode: typeof code === 'number' ? code : null,
-            hourlyTemps: hourly,
+            hourlyTemps: hourly.slice(0, 24),
             morningTemp: typeof hourly[8] === 'number' ? Math.round(hourly[8]) : null,
             noonTemp: typeof hourly[14] === 'number' ? Math.round(hourly[14]) : null,
-            eveningTemp: typeof hourly[20] === 'number' ? Math.round(hourly[20]) : null
+            eveningTemp: typeof hourly[20] === 'number' ? Math.round(hourly[20]) : null,
+            dailyMap
           };
           Object.assign(state.weather, data, { loading: false, manualTemp: null, fetchedAt: Date.now() });
           try {
@@ -224,6 +307,22 @@
         const accentCount = chosenItems.filter(c => !isNeutralColor(c.color)).length;
         if (!isNeutralColor(item.color) && accentCount >= 1) score -= 7;
 
+        // Wear recency rotation: deprioritize very recently worn tops/outerwear, surface neglected seasonal items
+        const refDate = state.calendar.selectedDate || getLocalDateStr();
+        if (item.lastWornDate) {
+          const daysSince = daysBetween(item.lastWornDate, refDate);
+          if (['外套', '上装', '打底'].includes(item.category)) {
+            if (daysSince <= 1) score -= 10;
+            else if (daysSince <= 3) score -= 5;
+            else if (daysSince >= 14) score += 4.5;
+          } else if (['裤装', '鞋履'].includes(item.category)) {
+            if (daysSince <= 1) score -= 3;
+            else if (daysSince >= 10) score += 2;
+          }
+        } else if ((Number(item.wearCount) || 0) === 0) {
+          score += 3.5;
+        }
+
         // Small randomness for fresh combinations
         score += Math.random() * 6.5;
         return score;
@@ -298,7 +397,7 @@
       function generateWeatherRecommendation(showFeedback = false) {
         const temp = getEffectiveTemp();
         const scene = getActiveSceneForDate(state.calendar.selectedDate);
-        const rainy = isRainyWeather(state.weather.weatherCode);
+        const rainy = isRainyWeather(getEffectiveWeatherCode(state.calendar.selectedDate));
 
         const lockedItems = state.dailyDraft.itemIds
           .filter(id => state.dailyDraft.lockedIds.has(id))
@@ -318,7 +417,7 @@
         if (!curItem) return;
         const temp = getEffectiveTemp();
         const scene = getActiveSceneForDate(state.calendar.selectedDate);
-        const rainy = isRainyWeather(state.weather.weatherCode);
+        const rainy = isRainyWeather(getEffectiveWeatherCode(state.calendar.selectedDate));
         const others = state.dailyDraft.itemIds
           .filter(id => id !== itemId)
           .map(id => state.items.find(i => i.id === id))
@@ -563,4 +662,99 @@
           </div>
         `;
         openModal('wishPairModal');
+      }
+
+      /* ---------- Travel / Trip Capsule Packing Engine ---------- */
+      function computeTripTempInfo(startDateStr, days, overrideVal) {
+        if (overrideVal && overrideVal !== 'auto') {
+          const t = Number(overrideVal);
+          return { avgTemp: t, minTemp: t - 3, maxTemp: t + 3, rainy: false, label: `手动指定 · 约 ${t}°C` };
+        }
+        const startD = parseLocalDate(startDateStr) || new Date();
+        const temps = [];
+        let rainy = false;
+        let forecastHits = 0;
+        for (let i = 0; i < days; i++) {
+          const d = new Date(startD.getFullYear(), startD.getMonth(), startD.getDate() + i);
+          const ds = getLocalDateStr(d);
+          const w = getWeatherForDate(ds);
+          temps.push(w.temp);
+          if (w.source === 'forecast' || w.source === 'live') forecastHits++;
+          if (isRainyWeather(w.weatherCode)) rainy = true;
+        }
+        const minT = Math.min(...temps);
+        const maxT = Math.max(...temps);
+        const avgT = Math.round(temps.reduce((a, b) => a + b, 0) / Math.max(1, temps.length));
+        const city = state.config.weatherCity?.name || '当前';
+        const srcText = forecastHits > 0 ? `${city}未来预报 ${minT}~${maxT}°C` : `季节估算约 ${avgT}°C`;
+        return { avgTemp: avgT, minTemp: minT, maxTemp: maxT, rainy, label: srcText + (rainy ? '（期间有雨）' : '') };
+      }
+
+      function generateTripCapsule(reroll = false) {
+        const startVal = document.getElementById('tripStartInput')?.value || getLocalDateStr(new Date(Date.now() + 86400000));
+        const days = Math.max(2, parseInt(document.getElementById('tripDaysInput')?.value, 10) || 4);
+        const tempSel = document.getElementById('tripTempSelect')?.value || 'auto';
+        const info = computeTripTempInfo(startVal, days, tempSel);
+
+        const pool = state.items.filter(isEligibleForRandomOutfit);
+        const chosen = [];
+        const pickN = (subPool, count) => {
+          const pickedList = [];
+          for (let k = 0; k < count; k++) {
+            const cand = pickBestFromPool(subPool, info.avgTemp, '通勤外出', [...chosen, ...pickedList], info.rainy);
+            if (cand) pickedList.push(cand);
+          }
+          chosen.push(...pickedList);
+        };
+
+        const outerNeed = info.avgTemp >= 23 ? 0 : (days >= 5 ? 2 : 1);
+        const topNeed = Math.min(5, Math.max(2, Math.ceil(days * 0.65)));
+        const pantsNeed = Math.min(3, Math.max(1, Math.ceil(days / 3)));
+        const shoeNeed = days >= 5 ? 2 : 1;
+
+        if (outerNeed > 0) pickN(pool.filter(i => i.category === '外套'), outerNeed);
+        pickN(pool.filter(i => i.category === '上装' || (info.avgTemp < 14 && i.category === '打底' && !['underwear', 'long_johns'].includes(inferSilhouetteType(i)))), topNeed);
+        pickN(pool.filter(i => i.category === '裤装' && !['underwear', 'long_johns'].includes(inferSilhouetteType(i))), pantsNeed);
+        pickN(pool.filter(i => i.category === '鞋履' && (info.avgTemp >= 25 || inferSilhouetteType(i) !== 'slippers')), shoeNeed);
+        pickN(pool.filter(i => i.category === '包袋'), 1);
+        if (info.avgTemp < 10) {
+          pickN(pool.filter(i => i.category === '配饰' && ['neck_gaiter', 'neckwear', 'hat'].includes(inferSilhouetteType(i))), 1);
+        }
+
+        chosen.sort((a, b) => (CATEGORY_ORDER[a.category] ?? 9) - (CATEGORY_ORDER[b.category] ?? 9));
+        state.tripPack.itemIds = chosen.map(i => i.id);
+        state.tripPack.checkedIds = new Set();
+        state.tripPack.tempLabel = `${days} 天行程 · ${info.label}`;
+        renderTripPackModal();
+      }
+
+      function renderTripPackModal() {
+        const items = state.tripPack.itemIds.map(id => state.items.find(i => i.id === id)).filter(Boolean);
+        const packed = items.filter(i => state.tripPack.checkedIds.has(i.id)).length;
+        const sumEl = document.getElementById('tripPackSummary');
+        const listEl = document.getElementById('tripPackList');
+        if (sumEl) {
+          sumEl.innerHTML = `<strong>${escapeHtml(state.tripPack.tempLabel)}</strong><div style="margin-top:3px; font-size:11px; color:var(--ink-secondary);">推荐携带 <strong>${items.length} 件</strong>可交叉复穿胶囊单品 · 已装袋 <strong class="tabular">${packed}/${items.length}</strong>（已自动排除异地、封存与清洗中）</div>`;
+        }
+        if (listEl) {
+          if (items.length === 0) {
+            listEl.innerHTML = `<div style="text-align:center; padding:18px; font-size:12px; color:var(--ink-muted);">手边暂无可打包的常穿单品</div>`;
+          } else {
+            listEl.innerHTML = items.map(item => {
+              const checked = state.tripPack.checkedIds.has(item.id);
+              return `
+                <div class="trip-pack-item ${checked ? 'checked' : ''}" data-trip-toggle="${escapeHtml(item.id)}">
+                  <span class="trip-check-box">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                  ${renderRowThumb(item)}
+                  <div class="rank-info">
+                    <div class="rank-name">${escapeHtml(item.name)}</div>
+                    <div class="rank-meta">${escapeHtml(item.category)} · ${escapeHtml(formatColorFull(item))}${item.size ? ` · ${escapeHtml(item.size)}` : ''}</div>
+                  </div>
+                </div>
+              `;
+            }).join('');
+          }
+        }
       }

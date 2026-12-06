@@ -219,7 +219,23 @@
         if (state.detailItemId === itemId && document.getElementById('itemDetailModal').classList.contains('open')) {
           renderDetailModal(itemId);
         }
-        showToast(next.muteAlerts ? `已将「${next.name}」设为免预警` : `已恢复「${next.name}」的吃灰与回本预警`);
+        showToast(next.muteAlerts ? `已将「${next.name}」设为封存/免预警` : `已恢复「${next.name}」的正常预警与搭配`);
+      }
+
+      async function toggleItemLaundry(itemId) {
+        const idx = state.items.findIndex(i => i.id === itemId);
+        if (idx === -1) return;
+        const next = deepClone(state.items[idx]);
+        next.inLaundry = !next.inLaundry;
+        next.updatedAt = Date.now();
+        await db.put('items', next);
+        state.items[idx] = next;
+        markLocalDirty();
+        renderActiveTab();
+        if (state.detailItemId === itemId && document.getElementById('itemDetailModal').classList.contains('open')) {
+          renderDetailModal(itemId);
+        }
+        showToast(next.inLaundry ? `已标记「${next.name}」为清洗中（暂不进随机搭配）` : `「${next.name}」已洗净归位`);
       }
 
       async function removeCalendarDateOnly(itemId, targetDate) {
@@ -311,6 +327,15 @@
 
         const scopeItems = state.items.filter(i => state.filters.location === 'all' || getItemLocation(i) === state.filters.location);
         const incompleteCount = scopeItems.filter(isIncompleteItem).length;
+        const laundryCount = scopeItems.filter(i => i.inLaundry).length;
+        const laundryBtn = document.getElementById('laundryFilterBtn');
+        if (laundryBtn) {
+          if (laundryCount === 0 && state.filters.laundryOnly) state.filters.laundryOnly = false;
+          laundryBtn.style.display = (laundryCount > 0 || state.filters.laundryOnly) ? 'inline-flex' : 'none';
+          laundryBtn.textContent = `清洗中 (${laundryCount})`;
+          laundryBtn.classList.toggle('active', state.filters.laundryOnly);
+        }
+
         const incBtn = document.getElementById('incompleteFilterBtn');
         incBtn.textContent = `待补全 (${incompleteCount})`;
         incBtn.classList.toggle('earth-active', state.filters.incompleteOnly);
@@ -392,6 +417,7 @@
         let list = state.items.filter(item => {
           if (state.filters.location !== 'all' && getItemLocation(item) !== state.filters.location) return false;
           if (state.filters.incompleteOnly && !isIncompleteItem(item)) return false;
+          if (state.filters.laundryOnly && !item.inLaundry) return false;
           if (state.filters.category !== '全部' && item.category !== state.filters.category) return false;
           if (state.filters.category !== '全部' && state.filters.silhouette !== '全部' && inferSilhouetteType(item) !== state.filters.silhouette) return false;
           if (state.filters.color !== '全部' && item.color !== state.filters.color) return false;
@@ -460,6 +486,7 @@
           || state.filters.color !== '全部'
           || state.filters.season !== '全部'
           || state.filters.incompleteOnly
+          || state.filters.laundryOnly
           || state.filters.search.trim() !== '';
         const summaryEl = document.getElementById('filterSummary');
         if (isFiltered) {
@@ -507,7 +534,7 @@
                 ${sizeFitBadge ? `<span class="badge-size">${escapeHtml(sizeFitBadge)}</span>` : ''}
                 ${state.batchMode
                   ? `<span class="batch-check-overlay"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>`
-                  : (idle.isIdle ? `<span class="badge-idle-dot">吃灰</span>` : (isRemote ? `<span class="badge-remote">异地</span>` : ''))
+                  : (item.inLaundry ? `<span class="badge-laundry">清洗中</span>` : (idle.isIdle ? `<span class="badge-idle-dot">吃灰</span>` : (isRemote ? `<span class="badge-remote">异地</span>` : '')))
                 }
                 ${seasonStr ? `<span class="badge-season-float">${escapeHtml(seasonStr)}</span>` : ''}
                 <span class="badge-wear tabular">${item.wearCount || 0}次</span>
@@ -685,25 +712,17 @@
 
         const tempMain = document.getElementById('weatherTempBtn');
         const wDesc = document.getElementById('weatherDescText');
-        const effTemp = getEffectiveTemp();
+        const dayWeather = getWeatherForDate(selectedDate);
+        const effTemp = dayWeather.temp;
         if (state.weather.loading) {
           if (tempMain) tempMain.textContent = '...';
-          if (wDesc) wDesc.textContent = '获取天气中';
-        } else if (state.weather.manualTemp !== null) {
-          if (tempMain) tempMain.textContent = `${state.weather.manualTemp}°C`;
-          if (wDesc) wDesc.textContent = '手动体感温度';
-        } else if (state.weather.currentTemp !== null) {
-          if (tempMain) tempMain.textContent = `${state.weather.currentTemp}°C`;
-          const rangeStr = state.weather.minTemp !== null && state.weather.maxTemp !== null
-            ? `${state.weather.minTemp}~${state.weather.maxTemp}°C `
-            : '';
-          if (wDesc) wDesc.textContent = `${rangeStr}${getWeatherLabel(state.weather.weatherCode)}`;
+          if (wDesc) wDesc.textContent = '获取16日预报中';
         } else {
           if (tempMain) tempMain.textContent = `${effTemp}°C`;
-          if (wDesc) wDesc.textContent = '季节估算 · 点此设城市';
+          if (wDesc) wDesc.textContent = dayWeather.desc;
         }
 
-        const nowHour = new Date().getHours();
+        const nowHour = selectedDate === todayStr ? new Date().getHours() : 12;
         const dotEl = document.getElementById('tempTimelineDot');
         if (dotEl) {
           const pct = Math.max(6, Math.min(94, Math.round((nowHour / 23) * 100)));
@@ -712,9 +731,7 @@
         const tlLbls = document.getElementById('tempTimelineLabels');
         if (tlLbls) {
           const fmtT = (v) => v !== null && v !== undefined ? `${v}°` : '—';
-          tlLbls.innerHTML = state.weather.morningTemp !== null
-            ? `<span>早 ${fmtT(state.weather.morningTemp)}</span><span>午 ${fmtT(state.weather.noonTemp)}</span><span>晚 ${fmtT(state.weather.eveningTemp)}</span>`
-            : `<span>早 ${effTemp - 3}°</span><span>午 ${effTemp + 2}°</span><span>晚 ${effTemp - 2}°</span>`;
+          tlLbls.innerHTML = `<span>早 ${fmtT(dayWeather.morningTemp)}</span><span>午 ${fmtT(dayWeather.noonTemp)}</span><span>晚 ${fmtT(dayWeather.eveningTemp)}</span>`;
         }
 
         const activeScene = getActiveSceneForDate(selectedDate);
@@ -727,7 +744,7 @@
             : (effTemp < 16 ? '偏冷 · 针织/卫衣 + 外套'
             : (effTemp < 23 ? '舒适 · 长袖或薄外套'
             : '偏热 · 短袖轻薄单穿'));
-          const rainHint = isRainyWeather(state.weather.weatherCode) ? ' · 有雨避浅色鞋' : '';
+          const rainHint = isRainyWeather(dayWeather.weatherCode) ? ' · 有雨避浅色鞋' : '';
           warmthEl.textContent = feel + rainHint;
         }
 
@@ -824,7 +841,7 @@
             state.dailyDraft.date = selectedDate;
             state.dailyDraft.initializedDate = selectedDate;
             state.dailyDraft.lockedIds.clear();
-            state.dailyDraft.itemIds = buildSmartOutfitIds([], effTemp, activeScene, isRainyWeather(state.weather.weatherCode));
+            state.dailyDraft.itemIds = buildSmartOutfitIds([], effTemp, activeScene, isRainyWeather(dayWeather.weatherCode));
           }
           activeItems = state.dailyDraft.itemIds.map(id => state.items.find(i => i.id === id)).filter(Boolean);
         }
@@ -1064,7 +1081,81 @@
 /* ======================================================================
          14. Rendering: Tab 4 (Insights)
          ====================================================================== */
+      function renderMonthlyRecapCard() {
+        const body = document.getElementById('monthlyRecapBody');
+        const lbl = document.getElementById('recapMonthLabel');
+        if (!body || !lbl) return;
+        const ym = state.insights.recapMonth || getLocalDateStr().slice(0, 7);
+        const [yy, mm] = ym.split('-').map(Number);
+        lbl.textContent = `${yy}年${mm}月`;
+        const prefix = `${ym}-`;
+
+        const wearMap = buildDateWearMap();
+        let activeDays = 0;
+        let wearEvents = 0;
+        const freq = new Map();
+        for (const [dStr, rec] of wearMap.entries()) {
+          if (dStr.startsWith(prefix) && rec.items.length > 0) {
+            activeDays++;
+            wearEvents += rec.items.length;
+            rec.items.forEach(i => freq.set(i.id, (freq.get(i.id) || 0) + 1));
+          }
+        }
+        const paid = state.items.filter(hasPaidPrice);
+        const totalVal = paid.reduce((s, i) => s + (Number(i.price) || 0), 0);
+        const paidWears = paid.reduce((s, i) => s + (Number(i.wearCount) || 0), 0);
+        const avgCpwStr = paidWears > 0 ? `¥${(totalVal / paidWears).toFixed(1)}` : '—';
+        const savedVal = state.wishlist.filter(w => w.status === 'dropped').reduce((s, w) => s + (Number(w.price) || 0), 0);
+
+        const top3 = Array.from(freq.entries())
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 3)
+          .map(([id, cnt]) => ({ item: state.items.find(x => x.id === id), cnt }))
+          .filter(x => x.item);
+
+        body.innerHTML = `
+          <div class="recap-kpi-grid tabular">
+            <div class="recap-kpi-box">
+              <div class="recap-kpi-k">打卡天数</div>
+              <div class="recap-kpi-v">${activeDays} 天</div>
+            </div>
+            <div class="recap-kpi-box">
+              <div class="recap-kpi-k">穿着件次</div>
+              <div class="recap-kpi-v olive">${wearEvents} 次</div>
+            </div>
+            <div class="recap-kpi-box">
+              <div class="recap-kpi-k">全橱 CPW</div>
+              <div class="recap-kpi-v">${avgCpwStr}</div>
+            </div>
+            <div class="recap-kpi-box">
+              <div class="recap-kpi-k">拔草省下</div>
+              <div class="recap-kpi-v earth">${formatMoney(Math.round(savedVal))}</div>
+            </div>
+          </div>
+          ${top3.length > 0 ? `
+            <div class="recap-top-row">
+              ${top3.map(({ item, cnt }) => {
+                const vis = getItemVisualSrc(item);
+                return `
+                  <div class="recap-top-chip" data-open-detail="${escapeHtml(item.id)}">
+                    ${vis.src
+                      ? `<img src="${vis.src}" alt="${escapeHtml(item.name)}" style="${vis.isSvg ? 'object-fit:contain;padding:2px;' : ''}" />`
+                      : `<span class="color-dot" style="width:18px;height:18px;background:${resolveVisualHex(item)};"></span>`
+                    }
+                    <div class="recap-top-info">
+                      <div class="recap-top-name">${escapeHtml(item.name)}</div>
+                      <div class="recap-top-sub tabular">本月 ${cnt} 次</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : `<div style="font-size:11.5px; color:var(--ink-muted); text-align:center; padding:4px 0;">${yy}年${mm}月暂无打卡记录，去「搭配」记下今天穿了什么吧</div>`}
+        `;
+      }
+
       function renderInsights() {
+        renderMonthlyRecapCard();
         document.getElementById('dustThresholdHint').textContent = `${state.config.idleDays}天未穿 / ${state.config.zeroWearDays}天零穿`;
         const dustSelect = document.getElementById('dustSeasonSelect');
         if (dustSelect) {
@@ -1897,6 +1988,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           material: document.getElementById('itemMaterialInput').value.trim(),
           seasons: [...state.formDraft.seasons],
           location: state.formDraft.location,
+          inLaundry: existing ? Boolean(existing.inLaundry) : false,
           muteAlerts: Boolean(state.formDraft.muteAlerts),
           iconType: pickedIcon,
           v4IconLocked: pickedIcon !== 'auto',
@@ -2249,7 +2341,8 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
               ${fitStr ? `<span class="mini-tag">版型 ${escapeHtml(fitStr)}</span>` : ''}
               ${seasonStr ? `<span class="mini-tag olive">${escapeHtml(seasonStr)}</span>` : ''}
               ${isRemote ? `<span class="mini-tag earth">异地存放</span>` : ''}
-              ${item.muteAlerts ? `<span class="mini-tag" style="background:var(--bg-muted); color:var(--ink-secondary);">已免预警</span>` : ''}
+              ${item.inLaundry ? `<span class="mini-tag olive">清洗中</span>` : ''}
+              ${item.muteAlerts ? `<span class="mini-tag" style="background:var(--bg-muted); color:var(--ink-secondary);">已封存</span>` : ''}
             </div>
             ${idle.isIdle ? `<span class="pill-alert tabular">${idle.label}</span>` : ''}
           </div>
@@ -2317,6 +2410,14 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
 
           <div class="mute-toggle-row">
             <div>
+              <div style="font-size:12px; font-weight:600; color:var(--ink);">清洗 / 护理中</div>
+              <div class="ui-verbose-hint" style="font-size:11px; color:var(--ink-muted);">标记后暂不参与随机搭配，取回后一键恢复</div>
+            </div>
+            <button id="detailLaundryBtn" class="chip chip-sm ${item.inLaundry ? 'active' : ''}" type="button">${item.inLaundry ? '已洗净归位' : '标记清洗中'}</button>
+          </div>
+
+          <div class="mute-toggle-row" style="margin-top:8px;">
+            <div>
               <div style="font-size:12px; font-weight:600; color:var(--ink);">免预警 / 封存</div>
               <div class="ui-verbose-hint" style="font-size:11px; color:var(--ink-muted);">屏蔽后不进吃灰榜、回本警报，且不参与随机搭配</div>
             </div>
@@ -2343,6 +2444,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         }
         document.getElementById('detailIncBtn').addEventListener('click', () => incrementItemWear(itemId, 1));
         document.getElementById('detailDecBtn').addEventListener('click', () => incrementItemWear(itemId, -1));
+        document.getElementById('detailLaundryBtn')?.addEventListener('click', () => toggleItemLaundry(itemId));
         document.getElementById('detailMuteBtn').addEventListener('click', () => toggleItemMuteAlerts(itemId));
         document.getElementById('detailBuildOutfitBtn')?.addEventListener('click', () => {
           closeModal('itemDetailModal');
@@ -3009,6 +3111,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         document.getElementById('resetFiltersBtn').addEventListener('click', () => {
           state.filters.search = '';
           state.filters.incompleteOnly = false;
+          state.filters.laundryOnly = false;
           state.filters.category = '全部';
           state.filters.silhouette = '全部';
           state.filters.color = '全部';
@@ -3025,6 +3128,10 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           state.filters.location = btn.dataset.loc;
           renderWardrobe();
           scheduleUiStateSave();
+        });
+        document.getElementById('laundryFilterBtn').addEventListener('click', () => {
+          state.filters.laundryOnly = !state.filters.laundryOnly;
+          renderWardrobe();
         });
         document.getElementById('incompleteFilterBtn').addEventListener('click', () => {
           state.filters.incompleteOnly = !state.filters.incompleteOnly;
@@ -3278,6 +3385,36 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           });
         });
         document.getElementById('pickTemplateForTodayBtn').addEventListener('click', openTemplateQuickPickForToday);
+        document.getElementById('openTripPackBtn').addEventListener('click', () => {
+          const startInp = document.getElementById('tripStartInput');
+          if (startInp && !startInp.value) {
+            const tmr = new Date();
+            tmr.setDate(tmr.getDate() + 1);
+            startInp.value = getLocalDateStr(tmr);
+          }
+          generateTripCapsule(false);
+          openModal('tripPackModal');
+        });
+        ['tripStartInput', 'tripDaysInput', 'tripTempSelect'].forEach(id => {
+          document.getElementById(id)?.addEventListener('change', () => generateTripCapsule(false));
+        });
+        document.getElementById('tripPackRerollBtn').addEventListener('click', () => generateTripCapsule(true));
+        document.getElementById('tripPackList').addEventListener('click', (e) => {
+          const row = e.target.closest('[data-trip-toggle]');
+          if (!row) return;
+          const id = row.dataset.tripToggle;
+          state.tripPack.checkedIds.has(id) ? state.tripPack.checkedIds.delete(id) : state.tripPack.checkedIds.add(id);
+          renderTripPackModal();
+        });
+        document.getElementById('tripPackCopyBtn').addEventListener('click', async () => {
+          const items = state.tripPack.itemIds.map(id => state.items.find(i => i.id === id)).filter(Boolean);
+          const lines = [
+            `【衣匣 · 出行胶囊行李清单】${state.tripPack.tempLabel}`,
+            ...items.map(i => `${state.tripPack.checkedIds.has(i.id) ? '[x]' : '[ ]'} ${i.name}（${i.category} / ${formatColorFull(i)}${i.size ? ' / ' + i.size : ''}）`)
+          ];
+          const ok = await copyTextToClipboard(lines.join('\n'));
+          showToast(ok ? '已复制出行打包清单到剪贴板' : '复制受限，请手动核对');
+        });
         document.getElementById('manageScenesFromOutfitsBtn').addEventListener('click', () => {
           renderSceneManageList();
           openModal('sceneModal');
@@ -3357,7 +3494,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
               && !['underwear', 'long_johns'].includes(inferSilhouetteType(i))
               && (zoneLabel !== '鞋履' || getEffectiveTemp() >= 25 || inferSilhouetteType(i) !== 'slippers')
             );
-            const picked = pickBestFromPool(pool, getEffectiveTemp(), getActiveSceneForDate(state.calendar.selectedDate), activeItems, isRainyWeather(state.weather.weatherCode));
+            const picked = pickBestFromPool(pool, getEffectiveTemp(), getActiveSceneForDate(state.calendar.selectedDate), activeItems, isRainyWeather(getEffectiveWeatherCode(state.calendar.selectedDate)));
             if (picked) {
               state.dailyDraft.itemIds.push(picked.id);
               state.dailyDraft.itemIds.sort((a, b) => {
@@ -3676,6 +3813,17 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           const row = e.target.closest('[data-open-detail]');
           if (row) renderDetailModal(row.dataset.openDetail);
         });
+        const shiftRecapMonth = (delta) => {
+          const ym = state.insights.recapMonth || getLocalDateStr().slice(0, 7);
+          let [y, m] = ym.split('-').map(Number);
+          m += delta;
+          if (m < 1) { m = 12; y--; }
+          if (m > 12) { m = 1; y++; }
+          state.insights.recapMonth = `${y}-${String(m).padStart(2, '0')}`;
+          renderMonthlyRecapCard();
+        };
+        document.getElementById('recapPrevBtn').addEventListener('click', () => shiftRecapMonth(-1));
+        document.getElementById('recapNextBtn').addEventListener('click', () => shiftRecapMonth(1));
         document.getElementById('dustSeasonSelect').addEventListener('change', async (e) => {
           const val = e.target.value;
           state.config.dustSeasonMode = val;

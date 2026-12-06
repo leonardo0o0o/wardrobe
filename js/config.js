@@ -237,6 +237,7 @@
         if (!item) return false;
         if (getItemLocation(item) !== 'local') return false;
         if (item.muteAlerts) return false;
+        if (item.inLaundry) return false;
         if (/睡衣|居家/.test(item.name || '')) return false;
         return true;
       }
@@ -386,6 +387,7 @@
           morningTemp: null,
           noonTemp: null,
           eveningTemp: null,
+          dailyMap: {},
           manualTemp: null,
           fetchedAt: 0
         },
@@ -413,6 +415,7 @@
           search: '',
           location: 'local', // 'local' | 'remote' | 'all'
           incompleteOnly: false,
+          laundryOnly: false,
           category: '全部',
           silhouette: '全部',
           color: '全部',
@@ -445,7 +448,13 @@
         insights: {
           cpwMode: 'high', // 'high' | 'low' | 'freq'
           rankCategory: '全部',
-          distMode: 'category' // 'category' | 'color' | 'season'
+          distMode: 'category', // 'category' | 'color' | 'season'
+          recapMonth: getLocalDateStr(todayDate).slice(0, 7)
+        },
+        tripPack: {
+          itemIds: [],
+          checkedIds: new Set(),
+          tempLabel: ''
         },
         formDraft: {
           image: '',
