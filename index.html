@@ -5451,12 +5451,12 @@
 
       async function fetchWithTimeout(url, options = {}, timeoutMs = 12000) {
         if (typeof AbortController !== 'function') {
-          return fetch(url, options);
+          return window.fetch(url, options);
         }
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), timeoutMs);
         try {
-          return await fetchWithTimeout(url, { ...options, signal: ctrl.signal });
+          return await window.fetch(url, { ...options, signal: ctrl.signal });
         } catch (err) {
           if (err && err.name === 'AbortError') {
             throw new Error('网络请求超时，请检查网络后重试');
