@@ -966,13 +966,11 @@
          ====================================================================== */
       function renderWishlist() {
         const coolingList = state.wishlist.filter(w => w.status === 'cooling');
-        const doneList = state.wishlist.filter(w => w.status !== 'cooling');
+        const droppedList = state.wishlist.filter(w => w.status === 'dropped');
         const readyCount = coolingList.filter(w => getWishCoolingInfo(w).isReady).length;
 
         const budget = coolingList.reduce((s, w) => s + (Number(w.price) || 0), 0);
-        const saved = state.wishlist
-          .filter(w => w.status === 'dropped')
-          .reduce((s, w) => s + (Number(w.price) || 0), 0);
+        const saved = droppedList.reduce((s, w) => s + (Number(w.price) || 0), 0);
 
         document.getElementById('wishMetricActive').textContent = `${coolingList.length} 件`;
         document.getElementById('wishMetricBudget').textContent = formatMoney(Math.round(budget));
@@ -981,7 +979,7 @@
         const coolingBtn = document.getElementById('wishFilterCoolingBtn');
         const doneBtn = document.getElementById('wishFilterDoneBtn');
         coolingBtn.textContent = `冷静中 (${coolingList.length})`;
-        doneBtn.textContent = `已拔草 / 已购入 (${doneList.length})`;
+        doneBtn.textContent = `已拔草 (${droppedList.length})`;
         coolingBtn.classList.toggle('active', state.wishlistFilter === 'cooling');
         doneBtn.classList.toggle('active', state.wishlistFilter === 'done');
         syncSegmentedControl(coolingBtn.parentElement, true);
@@ -994,20 +992,24 @@
           navBadge.style.display = 'none';
         }
 
-        const list = state.wishlistFilter === 'cooling' ? coolingList : doneList;
+        const list = state.wishlistFilter === 'cooling' ? coolingList : droppedList;
         const container = document.getElementById('wishlistContainer');
 
         if (list.length === 0) {
           container.innerHTML = `
             <div class="empty-state">
-              <div style="font-weight:600; color:var(--ink);">${state.wishlistFilter === 'cooling' ? '暂无待冷静的想买单品' : '还没有已拔草或已购入的记录'}</div>
-              <p>${state.wishlistFilter === 'cooling' ? '遇到心动的衣服先别下单，点右下角 + 放入冷静期观察 7~14 天' : '冷静期结束后选择「理性拔草」会自动累计为你省下的金额'}</p>
+              <div style="font-weight:600; color:var(--ink);">${state.wishlistFilter === 'cooling' ? '暂无待冷静的想买单品' : '还没有已拔草的记录'}</div>
+              <p>${state.wishlistFilter === 'cooling' ? '遇到心动的衣服先别下单，点右下角 + 放入冷静期观察 7~14 天' : '冷静期结束后点「理性拔草」会记在这里并累计省下金额；已购入的单品会直接移入衣橱'}</p>
             </div>
           `;
           return;
         }
 
-        container.innerHTML = list.map(wish => {
+        const droppedBanner = state.wishlistFilter === 'done'
+          ? `<div style="grid-column:1/-1; padding:10px 12px; border-radius:var(--radius-sm); background:var(--accent-olive-soft); border:1px solid var(--accent-olive-border); color:var(--accent-olive); font-size:12px; font-weight:600; display:flex; align-items:center; justify-content:space-between;" class="tabular"><span>共理性拔草 ${droppedList.length} 件</span><span>累计省下 ${formatMoney(Math.round(saved))}</span></div>`
+          : '';
+
+        container.innerHTML = droppedBanner + list.map(wish => {
           const info = getWishCoolingInfo(wish);
           const hex = resolveVisualHex(wish);
           const wDot = getColorDotAttrs(wish.color, wish.color === '多色/印花' && !wish.visualHex ? '' : hex);
@@ -2864,15 +2866,15 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           createdAt: now,
           updatedAt: now
         };
-        const updatedWish = { ...wish, status: 'bought', updatedAt: now };
-
         await db.put('items', newItem);
-        await db.put('wishlist', updatedWish);
+        clearTombstone('items', newItem.id);
+        await db.delete('wishlist', wishId);
+        await recordTombstone('wishlist', wishId);
         state.items.unshift(newItem);
-        state.wishlist[idx] = updatedWish;
+        state.wishlist = state.wishlist.filter(w => w.id !== wishId);
         markLocalDirty();
         renderActiveTab();
-        showToast(`「${wish.name}」已转入衣橱`);
+        showToast(`「${wish.name}」已彻底转入衣橱并移出愿望单`);
       }
 
       
