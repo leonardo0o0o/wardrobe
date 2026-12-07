@@ -1,4 +1,4 @@
-/* 衣匣 Wardrobe v23 — 模块 5/6：弹窗物理动效、下滑关闭手势与单品/搭配/愿望单表单 */
+/* 衣匣 Wardrobe v24 — 模块 5/6：弹窗物理动效、下滑关闭手势与单品/搭配/愿望单表单 */
 'use strict';
 
 /* ======================================================================
@@ -641,24 +641,25 @@
         showToast(existing ? '单品信息已更新' : '新单品已加入衣匣');
       }
 
-      /* ---------- Auto Color Extraction & 13-Family Classification ---------- */
+      /* ---------- Auto Color Extraction & 13-Family Classification (v24 Flood-Fill) ---------- */
       function classifyRgbToColorFamily(r, g, b) {
         const { h, s, l, chroma } = rgbToHsl(r, g, b);
-        // Dark tones
+        // Dark tones (preserve deep navy & forest green before collapsing to black)
         if (l < 0.16) {
-          if (h >= 195 && h <= 255 && s > 0.28 && b - r > 10) return '蓝色';
-          if (h >= 15 && h <= 45 && s > 0.28 && r - b > 12) return '棕/咖';
+          if (h >= 190 && h <= 258 && (s > 0.22 || b - r > 10) && chroma >= 10) return '蓝色';
+          if (h >= 85 && h <= 175 && (s > 0.22 || g - r > 8) && chroma >= 10) return '绿色';
+          if (h >= 15 && h <= 45 && s > 0.25 && r - b > 10) return '棕/咖';
           return '黑色';
         }
         // Achromatic / near-neutral tones
-        if (chroma < 16 || s < 0.11) {
+        if (chroma < 14 || s < 0.095) {
           if (l < 0.25) return '黑色';
           if (l > 0.85) return '白色';
           if (r > b + 6 && l > 0.62) return '米/卡其';
           return '灰色';
         }
         // Warm low-saturation neutrals (beige / khaki / brown)
-        if (h >= 15 && h <= 56 && s < 0.36) {
+        if (h >= 15 && h <= 56 && s < 0.34) {
           if (l > 0.86) return '白色';
           if (l >= 0.56) return '米/卡其';
           if (l >= 0.20) return '棕/咖';
@@ -700,65 +701,142 @@
               const ctx = canvas.getContext('2d', { willReadFrequently: true });
               ctx.drawImage(img, 0, 0, size, size);
               const data = ctx.getImageData(0, 0, size, size).data;
+              const totalPx = size * size;
 
-              // Estimate background RGB from 4 corner patches (4x4 each)
-              const cornerPts = [];
-              for (const [cx, cy] of [[0, 0], [size - 4, 0], [0, size - 4], [size - 4, size - 4]]) {
-                for (let y = cy; y < cy + 4; y++) {
-                  for (let x = cx; x < cx + 4; x++) {
-                    const idx = (y * size + x) * 4;
-                    if (data[idx + 3] >= 128) {
-                      cornerPts.push([data[idx], data[idx + 1], data[idx + 2]]);
+              // Step 1: Collect outer 2px border pixels and find dominant border cluster (ignores corner logos)
+              const borderBins = new Map();
+              const borderIdxList = [];
+              for (let y = 0; y < size; y++) {
+                for (let x = 0; x < size; x++) {
+                  if (x >= 2 && x < size - 2 && y >= 2 && y < size - 2) continue;
+                  const p = y * size + x;
+                  const idx = p * 4;
+                  if (data[idx + 3] < 128) continue;
+                  borderIdxList.push(p);
+                  const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+                  const key = `${r >> 5}_${g >> 5}_${b >> 5}`;
+                  const cur = borderBins.get(key) || { cnt: 0, r: 0, g: 0, b: 0 };
+                  cur.cnt++; cur.r += r; cur.g += g; cur.b += b;
+                  borderBins.set(key, cur);
+                }
+              }
+
+              // Step 2: Border-connected BFS flood-fill to cleanly peel studio white/gray/gradient backgrounds
+              const bgMask = new Uint8Array(totalPx);
+              const sortedBorder = Array.from(borderBins.values()).sort((a, b) => b.cnt - a.cnt);
+              if (sortedBorder.length > 0 && borderIdxList.length > 0 && sortedBorder[0].cnt / borderIdxList.length >= 0.28) {
+                const bgRefs = sortedBorder.slice(0, 2)
+                  .filter(b => b.cnt / borderIdxList.length >= 0.16)
+                  .map(b => [b.r / b.cnt, b.g / b.cnt, b.b / b.cnt]);
+
+                const nearBgRef = (r, g, b, tol) => bgRefs.some(ref =>
+                  Math.hypot(r - ref[0], g - ref[1], b - ref[2]) < tol
+                );
+
+                const queue = new Int32Array(totalPx);
+                let qHead = 0, qTail = 0;
+                for (const p of borderIdxList) {
+                  const idx = p * 4;
+                  if (nearBgRef(data[idx], data[idx + 1], data[idx + 2], 42)) {
+                    bgMask[p] = 1;
+                    queue[qTail++] = p;
+                  }
+                }
+
+                const dirs = [-1, 1, -size, size];
+                while (qHead < qTail) {
+                  const cur = queue[qHead++];
+                  const cx = cur % size;
+                  const cy = (cur - cx) / size;
+                  const cIdx = cur * 4;
+                  const cr = data[cIdx], cg = data[cIdx + 1], cb = data[cIdx + 2];
+
+                  for (let d = 0; d < 4; d++) {
+                    const nxt = cur + dirs[d];
+                    if (nxt < 0 || nxt >= totalPx || bgMask[nxt]) continue;
+                    const nx = nxt % size;
+                    const ny = (nxt - nx) / size;
+                    if (Math.abs(nx - cx) + Math.abs(ny - cy) !== 1) continue;
+                    const nIdx = nxt * 4;
+                    if (data[nIdx + 3] < 128) {
+                      bgMask[nxt] = 1;
+                      queue[qTail++] = nxt;
+                      continue;
+                    }
+                    const nr = data[nIdx], ng = data[nIdx + 1], nb = data[nIdx + 2];
+                    const stepDist = Math.hypot(nr - cr, ng - cg, nb - cb);
+                    if (stepDist < 22 && nearBgRef(nr, ng, nb, 54)) {
+                      bgMask[nxt] = 1;
+                      queue[qTail++] = nxt;
                     }
                   }
                 }
               }
-              let bg = null;
-              if (cornerPts.length >= 16) {
-                const bgR = cornerPts.reduce((s, p) => s + p[0], 0) / cornerPts.length;
-                const bgG = cornerPts.reduce((s, p) => s + p[1], 0) / cornerPts.length;
-                const bgB = cornerPts.reduce((s, p) => s + p[2], 0) / cornerPts.length;
-                // Only treat corners as uniform background if low variance
-                const avgDist = cornerPts.reduce((s, p) => s + Math.hypot(p[0] - bgR, p[1] - bgG, p[2] - bgB), 0) / cornerPts.length;
-                if (avgDist < 28) bg = [bgR, bgG, bgB];
-              }
 
-              // Sample central 64% garment focus zone
+              // Step 3: Sample foreground garment pixels with center weighting + chromatic foreground salience
               const bins = new Map();
-              const collect = (skipBg) => {
+              let totalWeight = 0;
+              let chromaticWeight = 0;
+
+              const collect = (useMask) => {
                 bins.clear();
-                for (let y = 10; y < size - 10; y++) {
-                  for (let x = 12; x < size - 12; x++) {
-                    const idx = (y * size + x) * 4;
+                totalWeight = 0;
+                chromaticWeight = 0;
+                for (let y = 6; y < size - 6; y++) {
+                  for (let x = 6; x < size - 6; x++) {
+                    const p = y * size + x;
+                    if (useMask && bgMask[p]) continue;
+                    const idx = p * 4;
                     if (data[idx + 3] < 180) continue;
                     const r = data[idx], g = data[idx + 1], b = data[idx + 2];
-                    if (skipBg && bg && Math.hypot(r - bg[0], g - bg[1], b - bg[2]) < 32) continue;
-                    // Center weight: garment core counts slightly more than edges
                     const distCenter = Math.hypot(x - size / 2, y - size / 2) / (size / 2);
-                    const weight = 1.6 - Math.min(1, distCenter) * 0.7;
+                    const weight = 1.8 - Math.min(1, distCenter) * 0.9;
+                    const maxC = Math.max(r, g, b);
+                    const minC = Math.min(r, g, b);
+                    const chroma = maxC - minC;
+                    const isChromatic = chroma >= 16;
+                    totalWeight += weight;
+                    if (isChromatic) chromaticWeight += weight;
+
                     const key = `${r >> 4}_${g >> 4}_${b >> 4}`;
-                    const cur = bins.get(key) || { w: 0, r: 0, g: 0, b: 0 };
+                    const cur = bins.get(key) || { w: 0, r: 0, g: 0, b: 0, chromaSum: 0 };
                     cur.w += weight;
                     cur.r += r * weight;
                     cur.g += g * weight;
                     cur.b += b * weight;
+                    cur.chromaSum += chroma * weight;
                     bins.set(key, cur);
                   }
                 }
               };
 
               collect(true);
-              if (bins.size === 0) collect(false);
+              // If flood-fill ate >92% of pixels (e.g. pure white shirt on pure white background), fallback to inner core
+              if (bins.size === 0 || totalWeight < 140) collect(false);
               if (bins.size === 0) { resolve(null); return; }
 
-              // Merge winning bin with immediate neighboring bins for smooth natural average
-              const sorted = Array.from(bins.values()).sort((a, b) => b.w - a.w);
-              const top = sorted[0];
-              const tr = top.r / top.w, tg = top.g / top.w, tb = top.b / top.w;
-              let wSum = 0, rSum = 0, gSum = 0, bSum = 0;
-              for (const b of sorted) {
+              // If a substantial chromatic garment exists (>=16% of foreground), suppress leftover white/light-gray backdrop glare
+              const hasChromaticGarment = totalWeight > 0 && (chromaticWeight / totalWeight) >= 0.16;
+              const scored = Array.from(bins.values()).map(b => {
                 const br = b.r / b.w, bg2 = b.g / b.w, bb = b.b / b.w;
-                if (Math.hypot(br - tr, bg2 - tg, bb - tb) < 34) {
+                const avgChroma = b.chromaSum / b.w;
+                const lum = (br * 0.299 + bg2 * 0.587 + bb * 0.114) / 255;
+                let score = b.w;
+                if (hasChromaticGarment) {
+                  if (avgChroma < 15 && lum > 0.72) {
+                    score *= 0.22; // Demote residual white/light-gray studio glare
+                  } else if (avgChroma >= 16) {
+                    score *= (1.25 + Math.min(1.1, avgChroma / 65)); // Boost true garment hue
+                  }
+                }
+                return { ...b, br, bg2, bb, score };
+              }).sort((a, b) => b.score - a.score);
+
+              // Merge winning bin with immediate neighboring bins for smooth natural average
+              const top = scored[0];
+              let wSum = 0, rSum = 0, gSum = 0, bSum = 0;
+              for (const b of scored) {
+                if (Math.hypot(b.br - top.br, b.bg2 - top.bg2, b.bb - top.bb) < 34) {
                   wSum += b.w; rSum += b.r; gSum += b.g; bSum += b.b;
                 }
               }

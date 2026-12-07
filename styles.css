@@ -4894,3 +4894,12 @@
         padding-bottom: 8px;
       }
     }
+
+    /* v24: Wishlist subview glide */
+    #wishlistContainer.subview-enter-right {
+      animation: subviewEnterRight 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    #wishlistContainer.subview-enter-left {
+      animation: subviewEnterLeft 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }

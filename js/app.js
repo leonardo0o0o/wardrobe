@@ -1,4 +1,4 @@
-/* 衣匣 Wardrobe v23 — 模块 6/6：主页面渲染、液态动效、事件绑定、状态保活与启动入口 */
+/* 衣匣 Wardrobe v24 — 模块 6/6：主页面渲染、液态动效、事件绑定、状态保活与启动入口 */
 'use strict';
 
 /* ======================================================================
@@ -1069,7 +1069,12 @@
 /* ======================================================================
          13. Rendering: Tab 3 (Cooling-Off Wishlist)
          ====================================================================== */
+      let lastRenderedWishlistFilter = null;
+
       function renderWishlist() {
+        const wishSubChanged = lastRenderedWishlistFilter !== null && lastRenderedWishlistFilter !== state.wishlistFilter;
+        const wishGoingRight = state.wishlistFilter === 'done';
+        lastRenderedWishlistFilter = state.wishlistFilter;
         const coolingList = state.wishlist.filter(w => w.status === 'cooling');
         const droppedList = state.wishlist.filter(w => w.status === 'dropped');
         const readyCount = coolingList.filter(w => getWishCoolingInfo(w).isReady).length;
@@ -1099,6 +1104,13 @@
 
         const list = state.wishlistFilter === 'cooling' ? coolingList : droppedList;
         const container = document.getElementById('wishlistContainer');
+        if (container) {
+          container.classList.remove('subview-enter-right', 'subview-enter-left');
+          if (wishSubChanged) {
+            void container.offsetWidth;
+            container.classList.add(wishGoingRight ? 'subview-enter-right' : 'subview-enter-left');
+          }
+        }
 
         if (list.length === 0) {
           container.innerHTML = `
@@ -1895,8 +1907,25 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
          21. Event Bindings
          ====================================================================== */
       const SWIPE_TAB_ORDER = ['wardrobe', 'wishlist', 'outfits', 'insights', 'backup'];
+      const SWIPE_RING = [
+        { tab: 'wardrobe' },
+        { tab: 'wishlist', sub: 'cooling' },
+        { tab: 'wishlist', sub: 'done' },
+        { tab: 'outfits', sub: 'calendar' },
+        { tab: 'outfits', sub: 'templates' },
+        { tab: 'insights' },
+        { tab: 'backup' }
+      ];
 
-      function switchToTab(tab, scrollTop = true, animateFlow = true) {
+      function getCurrentSwipeRingIdx() {
+        if (state.activeTab === 'wardrobe') return 0;
+        if (state.activeTab === 'wishlist') return state.wishlistFilter === 'done' ? 2 : 1;
+        if (state.activeTab === 'outfits') return state.outfitsSubTab === 'templates' ? 4 : 3;
+        if (state.activeTab === 'insights') return 5;
+        return 6;
+      }
+
+      function switchToTab(tab, scrollTop = true, animateFlow = true, explicitDir = 0) {
         if (!SWIPE_TAB_ORDER.includes(tab)) return;
         if (tab === state.activeTab) {
           if (scrollTop && window.scrollY > 12) {
@@ -1904,13 +1933,44 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           }
           return;
         }
-        activateTabUI(tab, scrollTop, animateFlow);
+        // Reset subview trackers when entering from another tab to avoid double-animation
+        if (tab === 'outfits') lastRenderedOutfitsSubTab = state.outfitsSubTab;
+        if (tab === 'wishlist') lastRenderedWishlistFilter = state.wishlistFilter;
+
+        activateTabUI(tab, scrollTop, animateFlow, explicitDir);
         if (tab === 'wardrobe') renderWardrobe(false);
         else if (tab === 'backup') renderBackupTab();
         else if (tab === 'insights') renderInsights();
         else if (tab === 'outfits') renderOutfits();
         else if (tab === 'wishlist') renderWishlist();
         scheduleUiStateSave();
+      }
+
+      function navigateSwipeRing(step) {
+        const curIdx = getCurrentSwipeRingIdx();
+        const nextIdx = (curIdx + step + SWIPE_RING.length) % SWIPE_RING.length;
+        const curStop = SWIPE_RING[curIdx];
+        const nextStop = SWIPE_RING[nextIdx];
+
+        if (nextStop.tab === curStop.tab) {
+          if (nextStop.tab === 'wishlist') {
+            state.wishlistFilter = nextStop.sub;
+            renderWishlist();
+            scheduleUiStateSave();
+          } else if (nextStop.tab === 'outfits') {
+            state.outfitsSubTab = nextStop.sub;
+            renderOutfits();
+            scheduleUiStateSave();
+          }
+          return;
+        }
+
+        if (nextStop.tab === 'wishlist' && nextStop.sub) {
+          state.wishlistFilter = nextStop.sub;
+        } else if (nextStop.tab === 'outfits' && nextStop.sub) {
+          state.outfitsSubTab = nextStop.sub;
+        }
+        switchToTab(nextStop.tab, false, true, step);
       }
 
       function initTabSwipeNavigation() {
@@ -1943,7 +2003,6 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           if (e.touches.length !== 1) return;
           if (document.querySelector('.modal-backdrop.open')) return;
           const t = e.touches[0];
-          // Leave extreme OS gesture edge (~22px) untouched so we never fight system edge-back
           if (t.clientX < 22 || t.clientX > window.innerWidth - 22) {
             lockState = 'vertical';
             return;
@@ -1980,10 +2039,8 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
 
           if (lockState === 'horizontal') {
             if (e.cancelable) e.preventDefault();
-            const curIdx = SWIPE_TAB_ORDER.indexOf(state.activeTab);
-            const atEdge = (curIdx === 0 && curDx > 0) || (curIdx === SWIPE_TAB_ORDER.length - 1 && curDx < 0);
             dx = curDx;
-            const offset = atEdge ? curDx * 0.08 : curDx * 0.22;
+            const offset = curDx * 0.22;
             activePanel.style.transition = 'none';
             activePanel.style.transform = `translate3d(${offset.toFixed(1)}px, 0, 0)`;
           }
@@ -1998,13 +2055,12 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           const panel = activePanel;
           const elapsed = Math.max(16, performance.now() - startTime);
           const velocity = dx / elapsed;
-          const curIdx = SWIPE_TAB_ORDER.indexOf(state.activeTab);
-          let targetIdx = curIdx;
+          let step = 0;
 
-          if (dx < -56 || (dx < -30 && velocity < -0.35)) {
-            targetIdx = Math.min(SWIPE_TAB_ORDER.length - 1, curIdx + 1);
-          } else if (dx > 56 || (dx > 30 && velocity > 0.35)) {
-            targetIdx = Math.max(0, curIdx - 1);
+          if (dx < -54 || (dx < -28 && velocity < -0.35)) {
+            step = 1; // Swipe left -> advance right along ring (including 我的 -> 衣橱)
+          } else if (dx > 54 || (dx > 28 && velocity > 0.35)) {
+            step = -1; // Swipe right -> move left along ring (including 衣橱 -> 我的)
           }
 
           panel.style.transition = '';
@@ -2012,8 +2068,8 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           lockState = null;
           activePanel = null;
 
-          if (targetIdx !== curIdx) {
-            switchToTab(SWIPE_TAB_ORDER[targetIdx], false, true);
+          if (step !== 0) {
+            navigateSwipeRing(step);
           } else {
             panel.style.transition = 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)';
             panel.style.transform = 'translate3d(0, 0, 0)';
@@ -3898,12 +3954,13 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         state.uiStateTimer = setTimeout(persistUiStateNow, 180);
       }
 
-      function activateTabUI(tab, scrollTop = false, animateFlow = true) {
+      function activateTabUI(tab, scrollTop = false, animateFlow = true, explicitDir = 0) {
         const validTabs = ['wardrobe', 'wishlist', 'outfits', 'insights', 'backup'];
         const target = validTabs.includes(tab) ? tab : 'outfits';
         const prevTab = state.activeTab;
         const prevIdx = TAB_ORDER_MAP[prevTab] ?? 2;
         const nextIdx = TAB_ORDER_MAP[target] ?? 2;
+        const goingForward = explicitDir !== 0 ? (explicitDir > 0) : (nextIdx > prevIdx);
         const changed = prevTab !== target;
         state.activeTab = target;
 
@@ -3916,11 +3973,11 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           p.classList.toggle('active', isTarget);
           if (isTarget && changed && animateFlow) {
             void p.offsetWidth;
-            p.classList.add(nextIdx > prevIdx ? 'slide-from-right' : 'slide-from-left');
+            p.classList.add(goingForward ? 'slide-from-right' : 'slide-from-left');
           }
         });
         if (prevPanel && changed && animateFlow) {
-          const exitCls = nextIdx > prevIdx ? 'exiting-left' : 'exiting-right';
+          const exitCls = goingForward ? 'exiting-left' : 'exiting-right';
           prevPanel.classList.add(exitCls);
           prevPanel._exitTimer = setTimeout(() => {
             prevPanel.classList.remove('exiting-left', 'exiting-right');
