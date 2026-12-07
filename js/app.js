@@ -1,4 +1,4 @@
-/* 衣匣 Wardrobe v21 — 模块 6/6：主页面渲染、液态动效、事件绑定、状态保活与启动入口 */
+/* 衣匣 Wardrobe v22 — 模块 6/6：主页面渲染、液态动效、事件绑定、状态保活与启动入口 */
 'use strict';
 
 /* ======================================================================
@@ -309,9 +309,9 @@
         const remoteCount = state.items.length - localCount;
         const locRow = document.getElementById('locationFilterRow');
         const locs = [
-          { key: 'local', label: `手边可穿 (${localCount})` },
-          { key: 'remote', label: `异地 (${remoteCount})` },
-          { key: 'all', label: `全部 (${state.items.length})` }
+          { key: 'local', label: `手边 (${localCount})` },
+          { key: 'all', label: '全部' },
+          { key: 'remote', label: '异地' }
         ];
         locRow.innerHTML = locs.map(l => `
           <button class="chip chip-sm ${state.filters.location === l.key ? 'active' : ''}" data-loc="${l.key}" type="button">${l.label}</button>
@@ -338,14 +338,26 @@
         }
 
         const incBtn = document.getElementById('incompleteFilterBtn');
-        incBtn.textContent = `待补全 (${incompleteCount})`;
-        incBtn.classList.toggle('earth-active', state.filters.incompleteOnly);
+        if (incBtn) {
+          incBtn.style.display = (incompleteCount > 0 || state.filters.incompleteOnly) ? 'inline-flex' : 'none';
+          incBtn.textContent = `待补全 (${incompleteCount})`;
+          incBtn.classList.toggle('earth-active', state.filters.incompleteOnly);
+        }
 
-        const extraCount = (state.filters.color !== '全部' ? 1 : 0) + (state.filters.season !== '全部' ? 1 : 0);
+        const statusRow = document.getElementById('extraStatusRow');
+        if (statusRow) {
+          const hasStatus = incompleteCount > 0 || cooledCount > 0 || state.filters.incompleteOnly || state.filters.cooledOnly;
+          statusRow.style.display = hasStatus ? 'flex' : 'none';
+        }
+
+        const extraCount = (state.filters.color !== '全部' ? 1 : 0)
+          + (state.filters.season !== '全部' ? 1 : 0)
+          + (state.filters.incompleteOnly ? 1 : 0)
+          + (state.filters.cooledOnly ? 1 : 0);
         const extraBtn = document.getElementById('toggleExtraFiltersBtn');
         const extraWrap = document.getElementById('extraFiltersWrap');
         if (extraBtn) {
-          extraBtn.textContent = extraCount > 0 ? `色系/季节 · ${extraCount}` : '色系/季节';
+          extraBtn.textContent = extraCount > 0 ? `色/季 · ${extraCount}` : '色/季';
           extraBtn.classList.toggle('earth-active', state.extraFiltersOpen || extraCount > 0);
         }
         if (extraWrap) {
@@ -529,7 +541,7 @@
           const sizeFitBadge = [item.size, fitStr].filter(Boolean).join(' · ');
 
           return `
-            <article class="item-card ${state.batchMode ? 'batch-selectable' : ''} ${isSelected ? 'batch-selected' : ''} ${animateCascade && idx < 10 ? 'cascade-in' : ''}" ${animateCascade && idx < 10 ? `style="--stagger:${idx * 18}ms;"` : ''} data-open-detail="${escapeHtml(item.id)}">
+            <article class="item-card ${state.batchMode ? 'batch-selectable' : ''} ${isSelected ? 'batch-selected' : ''} ${animateCascade && idx < 10 ? 'cascade-in' : ''}" ${animateCascade && idx < 10 ? `style="--stagger:${idx * 24}ms;"` : ''} data-open-detail="${escapeHtml(item.id)}">
               <div class="item-photo-wrap">
                 ${item.image
                   ? `<img class="item-photo" src="${item.image}" alt="${escapeHtml(item.name)}" loading="lazy" />`
@@ -566,13 +578,41 @@
       /* ======================================================================
          12. Rendering: Tab 2 (Outfits & Calendar View)
          ====================================================================== */
+      let lastRenderedOutfitsSubTab = null;
+
       function renderOutfits() {
         const isTemplates = state.outfitsSubTab === 'templates';
+        const subChanged = lastRenderedOutfitsSubTab !== null && lastRenderedOutfitsSubTab !== state.outfitsSubTab;
+        lastRenderedOutfitsSubTab = state.outfitsSubTab;
+
         document.getElementById('subOutfitsBtn').classList.toggle('active', isTemplates);
         document.getElementById('subCalendarBtn').classList.toggle('active', !isTemplates);
         syncSegmentedControl(document.getElementById('subCalendarBtn')?.parentElement, true);
-        document.getElementById('outfitsSubView').style.display = isTemplates ? 'block' : 'none';
-        document.getElementById('calendarSubView').style.display = isTemplates ? 'none' : 'block';
+
+        const tplView = document.getElementById('outfitsSubView');
+        const calView = document.getElementById('calendarSubView');
+        const enterEl = isTemplates ? tplView : calView;
+        const exitEl = isTemplates ? calView : tplView;
+
+        [tplView, calView].forEach(v => {
+          if (!v) return;
+          if (v._subExitTimer) { clearTimeout(v._subExitTimer); v._subExitTimer = null; }
+          v.classList.remove('subview-enter-right', 'subview-enter-left', 'subview-exit-left', 'subview-exit-right');
+        });
+
+        if (enterEl) enterEl.style.display = 'block';
+        if (subChanged && enterEl && exitEl) {
+          exitEl.classList.add(isTemplates ? 'subview-exit-left' : 'subview-exit-right');
+          void enterEl.offsetWidth;
+          enterEl.classList.add(isTemplates ? 'subview-enter-right' : 'subview-enter-left');
+          exitEl._subExitTimer = setTimeout(() => {
+            exitEl.classList.remove('subview-exit-left', 'subview-exit-right');
+            exitEl.style.display = 'none';
+            exitEl._subExitTimer = null;
+          }, 270);
+        } else if (exitEl) {
+          exitEl.style.display = 'none';
+        }
 
         const listEl = document.getElementById('outfitList');
         const sceneRow = document.getElementById('outfitSceneFilterRow');
@@ -1082,12 +1122,12 @@
           let statusBadge = '';
           if (wish.status === 'cooling') {
             statusBadge = info.isReady
-              ? `<span class="pill-ready">冷静期已满 · 可理性决策</span>`
-              : `<span class="pill-cool tabular">冷静中 · 还剩 ${info.remaining} 天</span>`;
+              ? `<span class="pill-ready">冷静已满 · 可决策</span>`
+              : `<span class="pill-cool tabular">剩 ${info.remaining} 天</span>`;
           } else if (wish.status === 'dropped') {
-            statusBadge = `<span class="pill-dropped">已理性拔草 · 省下 ${formatMoney(wish.price)}</span>`;
+            statusBadge = `<span class="pill-dropped">已拔草 · 省 ${formatMoney(wish.price)}</span>`;
           } else {
-            statusBadge = `<span class="pill-ready">已确认购入并转入衣橱</span>`;
+            statusBadge = `<span class="pill-ready">已入橱</span>`;
           }
 
           return `
@@ -1113,7 +1153,7 @@
                   ${wish.material ? `<div class="item-material-line" style="margin-top:2px;">材质：${escapeHtml(wish.material)}</div>` : ''}
                   <div class="wish-status-row" style="margin-top:6px;">
                     ${statusBadge}
-                    <span class="tabular" style="color:var(--ink-muted);">${wish.addedDate} 加入</span>
+                    <span class="tabular" style="color:var(--ink-muted);">${(wish.addedDate || '').startsWith(new Date().getFullYear() + '-') ? wish.addedDate.slice(5) : wish.addedDate} 加入</span>
                   </div>
                   ${wish.status === 'cooling' ? `
                     <div class="progress-track">
@@ -1125,16 +1165,16 @@
               ${wish.reason ? `<div class="wish-reason">${escapeHtml(wish.reason)}</div>` : ''}
               <div class="wish-actions">
                 <div class="outfit-btn-group">
-                  <button class="btn-ghost-sm" data-pair-wish="${escapeHtml(wish.id)}" type="button" style="color:var(--accent-olive); border-color:var(--accent-olive-border); background:var(--accent-olive-soft); font-weight:600;">搭配试穿</button>
+                  <button class="btn-ghost-sm" data-pair-wish="${escapeHtml(wish.id)}" type="button" style="color:var(--accent-olive); border-color:var(--accent-olive-border); background:var(--accent-olive-soft); font-weight:600;">试穿</button>
                   <button class="btn-ghost-sm" data-edit-wish="${escapeHtml(wish.id)}" type="button">编辑</button>
                   <button class="btn-ghost-sm" data-delete-wish="${escapeHtml(wish.id)}" type="button" style="color:var(--danger);">删除</button>
                 </div>
                 <div class="outfit-btn-group">
                   ${wish.status === 'cooling' ? `
-                    <button class="btn-ghost-sm" data-drop-wish="${escapeHtml(wish.id)}" type="button">理性拔草</button>
-                    <button class="btn-primary-sm" data-buy-wish="${escapeHtml(wish.id)}" type="button">转入衣橱</button>
+                    <button class="btn-ghost-sm" data-drop-wish="${escapeHtml(wish.id)}" type="button">拔草</button>
+                    <button class="btn-primary-sm" data-buy-wish="${escapeHtml(wish.id)}" type="button">入橱</button>
                   ` : `
-                    <button class="btn-ghost-sm" data-reopen-wish="${escapeHtml(wish.id)}" type="button">放回冷静期</button>
+                    <button class="btn-ghost-sm" data-reopen-wish="${escapeHtml(wish.id)}" type="button">再种草</button>
                   `}
                 </div>
               </div>
@@ -3758,7 +3798,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           prevPanel._exitTimer = setTimeout(() => {
             prevPanel.classList.remove('exiting-left', 'exiting-right');
             prevPanel._exitTimer = null;
-          }, 190);
+          }, 270);
         }
 
         syncBottomNavFlow(animateFlow && changed);

@@ -1,4 +1,4 @@
-/* 衣匣 Wardrobe v21 — 模块 5/6：弹窗物理动效、下滑关闭手势与单品/搭配/愿望单表单 */
+/* 衣匣 Wardrobe v22 — 模块 5/6：弹窗物理动效、下滑关闭手势与单品/搭配/愿望单表单 */
 'use strict';
 
 /* ======================================================================
@@ -41,13 +41,17 @@
         const el = document.getElementById(id);
         if (!el) return;
         const sheet = el.querySelector('.modal-sheet');
-        el._originEl = (originEl && originEl.getBoundingClientRect) ? originEl : null;
+        const isMobileDetent = Boolean(sheet && sheet.classList.contains('detent-sheet') && window.innerWidth < 768);
+        el._originEl = (!isMobileDetent && originEl && originEl.getBoundingClientRect) ? originEl : null;
 
         if (sheet) {
           if (el._closeTimer) { clearTimeout(el._closeTimer); el._closeTimer = null; }
+          sheet.classList.remove('sheet-expanded');
           sheet.style.transition = '';
           sheet.style.transform = '';
           sheet.style.opacity = '';
+          const bodyEl = sheet.querySelector('.modal-body');
+          if (bodyEl) bodyEl.scrollTop = 0;
         }
 
         const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -62,20 +66,20 @@
             if (targetRect.width > 0 && targetRect.height > 0) {
               const dx = (origRect.left + origRect.width / 2) - (targetRect.left + targetRect.width / 2);
               const dy = (origRect.top + origRect.height / 2) - (targetRect.top + targetRect.height / 2);
-              const sx = Math.max(0.28, Math.min(0.85, origRect.width / targetRect.width));
-              const sy = Math.max(0.22, Math.min(0.85, origRect.height / targetRect.height));
+              const sx = Math.max(0.32, Math.min(0.86, origRect.width / targetRect.width));
+              const sy = Math.max(0.26, Math.min(0.86, origRect.height / targetRect.height));
               sheet.style.transition = 'none';
               sheet.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
-              sheet.style.opacity = '0.35';
+              sheet.style.opacity = '0.3';
               void sheet.offsetWidth;
-              sheet.style.transition = 'transform 0.36s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.24s cubic-bezier(0.32, 0.72, 0, 1)';
+              sheet.style.transition = 'transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1)';
               sheet.style.transform = 'translate3d(0, 0, 0) scale(1, 1)';
               sheet.style.opacity = '1';
               el._closeTimer = setTimeout(() => {
                 sheet.style.transition = '';
                 sheet.style.transform = '';
                 sheet.style.opacity = '';
-              }, 380);
+              }, 460);
               return;
             }
           }
@@ -98,9 +102,9 @@
           if (origRect.width > 0 && origRect.height > 0 && targetRect.width > 0 && targetRect.height > 0) {
             const dx = (origRect.left + origRect.width / 2) - (targetRect.left + targetRect.width / 2);
             const dy = (origRect.top + origRect.height / 2) - (targetRect.top + targetRect.height / 2);
-            const sx = Math.max(0.28, Math.min(0.85, origRect.width / targetRect.width));
-            const sy = Math.max(0.22, Math.min(0.85, origRect.height / targetRect.height));
-            sheet.style.transition = 'transform 0.26s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.22s ease';
+            const sx = Math.max(0.32, Math.min(0.86, origRect.width / targetRect.width));
+            const sy = Math.max(0.26, Math.min(0.86, origRect.height / targetRect.height));
+            sheet.style.transition = 'transform 0.32s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.26s ease';
             sheet.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
             sheet.style.opacity = '0';
             if (el._closeTimer) clearTimeout(el._closeTimer);
@@ -108,7 +112,7 @@
               sheet.style.transition = '';
               sheet.style.transform = '';
               sheet.style.opacity = '';
-            }, 280);
+            }, 340);
           }
         }
 
@@ -127,12 +131,21 @@
         document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
           const sheet = backdrop.querySelector('.modal-sheet');
           const header = sheet ? sheet.querySelector('.modal-header') : null;
+          const bodyEl = sheet ? sheet.querySelector('.modal-body') : null;
           if (!sheet || !header) return;
 
           if (!sheet.querySelector('.sheet-grabber')) {
             const grabber = document.createElement('div');
             grabber.className = 'sheet-grabber';
             sheet.insertBefore(grabber, sheet.firstChild);
+          }
+
+          const isDetent = () => sheet.classList.contains('detent-sheet') && window.innerWidth < 768;
+          const grabEl = sheet.querySelector('.sheet-grabber');
+          if (grabEl) {
+            grabEl.addEventListener('click', () => {
+              if (isDetent()) sheet.classList.toggle('sheet-expanded');
+            });
           }
 
           let startY = 0;
@@ -152,7 +165,11 @@
           const moveDrag = (clientY) => {
             if (!dragging) return;
             const raw = clientY - startY;
-            deltaY = raw > 0 ? raw : raw * 0.16;
+            if (isDetent() && !sheet.classList.contains('sheet-expanded') && raw < 0) {
+              deltaY = raw * 0.48;
+            } else {
+              deltaY = raw > 0 ? raw : raw * 0.16;
+            }
             sheet.style.transform = `translate3d(0, ${deltaY.toFixed(1)}px, 0)`;
             if (deltaY > 0) {
               const fade = Math.max(0.25, 1 - deltaY / 380);
@@ -167,20 +184,36 @@
             backdrop.style.background = '';
             const elapsed = Math.max(16, performance.now() - startTime);
             const velocity = deltaY / elapsed;
-            if (deltaY > 85 || (deltaY > 36 && velocity > 0.55)) {
+
+            if (isDetent() && !sheet.classList.contains('sheet-expanded') && (deltaY < -28 || velocity < -0.35)) {
+              sheet.style.transform = '';
+              sheet.classList.add('sheet-expanded');
+              return;
+            }
+
+            if (isDetent() && sheet.classList.contains('sheet-expanded') && deltaY > 45) {
+              sheet.style.transform = '';
+              if (deltaY > 175 || velocity > 0.85) {
+                closeModal(backdrop.id);
+              } else {
+                sheet.classList.remove('sheet-expanded');
+              }
+              return;
+            }
+
+            if (deltaY > 82 || (deltaY > 36 && velocity > 0.5)) {
               sheet.style.transform = '';
               closeModal(backdrop.id);
             } else {
-              sheet.style.transition = 'transform 0.32s cubic-bezier(0.32, 0.72, 0, 1)';
+              sheet.style.transition = 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)';
               sheet.style.transform = 'translate3d(0, 0, 0)';
               setTimeout(() => {
                 sheet.style.transition = '';
                 sheet.style.transform = '';
-              }, 340);
+              }, 400);
             }
           };
 
-          const grabEl = sheet.querySelector('.sheet-grabber');
           [header, grabEl].filter(Boolean).forEach(handle => {
             handle.style.touchAction = 'none';
             handle.addEventListener('pointerdown', (e) => {
@@ -188,6 +221,37 @@
               startDrag(e.clientY, e.target);
             });
           });
+
+          if (bodyEl) {
+            let touchStartY = 0;
+            let bodyDragging = false;
+            bodyEl.addEventListener('scroll', () => {
+              if (isDetent() && !sheet.classList.contains('sheet-expanded') && bodyEl.scrollTop > 18) {
+                sheet.classList.add('sheet-expanded');
+              }
+            }, { passive: true });
+            bodyEl.addEventListener('touchstart', (e) => {
+              if (e.touches.length !== 1) return;
+              touchStartY = e.touches[0].clientY;
+              bodyDragging = false;
+            }, { passive: true });
+            bodyEl.addEventListener('touchmove', (e) => {
+              if (e.touches.length !== 1) return;
+              const dy = e.touches[0].clientY - touchStartY;
+              if (!bodyDragging && bodyEl.scrollTop <= 0 && dy > 10) {
+                bodyDragging = true;
+                startDrag(e.touches[0].clientY, null);
+              } else if (bodyDragging) {
+                moveDrag(e.touches[0].clientY);
+              }
+            }, { passive: true });
+            bodyEl.addEventListener('touchend', () => {
+              if (bodyDragging) { bodyDragging = false; endDrag(); }
+            }, { passive: true });
+            bodyEl.addEventListener('touchcancel', () => {
+              if (bodyDragging) { bodyDragging = false; endDrag(); }
+            }, { passive: true });
+          }
 
           window.addEventListener('pointermove', (e) => {
             if (dragging) moveDrag(e.clientY);

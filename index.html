@@ -74,23 +74,25 @@
           </select>
         </div>
 
-        <!-- Location, Incomplete & Extra Filters Single-Row Quick Bar -->
+        <!-- Location & Front-Loaded Extra Filters Single-Row Quick Bar -->
         <div id="wardrobeQuickRow" class="quick-bar-scroll" role="toolbar" aria-label="快捷筛选">
+          <button id="toggleExtraFiltersBtn" class="chip chip-sm" type="button" title="展开或收起色系、季节与状态筛选">色/季</button>
           <div id="locationFilterRow" style="display:inline-flex; gap:6px; flex-shrink:0;" role="tablist" aria-label="存放位置"></div>
           <button id="laundryFilterBtn" class="chip chip-sm" type="button" style="display:none;" title="筛选清洗/干洗中的单品">清洗中</button>
-          <button id="cooledFilterBtn" class="chip chip-sm" type="button" style="display:none;" title="筛选经冷静期考虑后购入的单品">经冷静期</button>
-          <button id="incompleteFilterBtn" class="chip chip-sm" type="button" title="筛选缺少价格或缺少图片的单品">待补全</button>
-          <button id="toggleExtraFiltersBtn" class="chip chip-sm" type="button" title="展开或收起色系与季节筛选">色系/季节</button>
         </div>
 
         <!-- Category Filter Row -->
         <div id="categoryFilterRow" class="filter-scroll" role="tablist" aria-label="品类筛选"></div>
         <!-- Level-2 Sub-Silhouette Row (auto-appears when a category is selected) -->
         <div id="subSilFilterRow" class="filter-scroll sub-sil-row" style="display:none;" role="tablist" aria-label="二级款式筛选"></div>
-        <!-- Collapsible Color & Season Filter Rows -->
+        <!-- Collapsible Color, Season & Secondary Status Filter Rows -->
         <div id="extraFiltersWrap" class="extra-filters-wrap">
           <div id="colorFilterRow" class="filter-scroll" role="tablist" aria-label="色系筛选"></div>
           <div id="seasonFilterRow" class="filter-scroll" role="tablist" aria-label="季节筛选"></div>
+          <div id="extraStatusRow" class="filter-scroll" role="toolbar" aria-label="状态筛选">
+            <button id="incompleteFilterBtn" class="chip chip-sm" type="button" title="筛选缺少价格或缺少图片的单品">待补全</button>
+            <button id="cooledFilterBtn" class="chip chip-sm" type="button" style="display:none;" title="筛选经冷静期考虑后购入的单品">经冷静期</button>
+          </div>
         </div>
 
         <div id="filterSummary" class="filter-summary" style="display:none;">
@@ -108,8 +110,9 @@
           <button id="subOutfitsBtn" class="seg-btn" type="button">搭配模板</button>
         </div>
 
+        <div class="outfits-subview-stage">
         <!-- Sub-view A (Default): Daily Weather + Minimalist Avatar + Outfit Log -->
-        <div id="calendarSubView">
+        <div id="calendarSubView" class="outfits-subview">
           <div class="today-card">
             <div class="today-top-grid">
               <div class="weather-block">
@@ -236,7 +239,7 @@
         </div>
 
         <!-- Sub-view B: Saved Outfit Templates (Themed Minimalist Doll Gallery) -->
-        <div id="outfitsSubView" style="display:none;">
+        <div id="outfitsSubView" class="outfits-subview" style="display:none;">
           <div class="section-intro">
             <span class="ui-verbose-hint">点小人偶载入 DIY · 按主题陈列</span>
             <div style="display:flex; align-items:center; gap:10px; margin-left:auto; flex-shrink:0;">
@@ -250,6 +253,7 @@
           </div>
           <div id="outfitSceneFilterRow" class="filter-scroll" style="margin-bottom:12px;"></div>
           <div id="outfitList" class="lookbook-sections"></div>
+        </div>
         </div>
       </section>
 
@@ -899,7 +903,7 @@
        MODAL 2: Item Detail Drawer
        ======================================================================== -->
   <div id="itemDetailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailItemName">
-    <div class="modal-sheet">
+    <div class="modal-sheet detent-sheet">
       <div class="modal-header">
         <h3 id="detailItemName" class="modal-title" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding-right:8px;">单品详情</h3>
         <button class="close-btn" data-close="itemDetailModal" type="button" aria-label="关闭">
