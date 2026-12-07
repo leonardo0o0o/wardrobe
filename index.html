@@ -557,14 +557,21 @@
           </details>
         </div>
 
-        <!-- 实拍图体积体检与一键瘦身 -->
+        <!-- 实拍图体积体检与一键瘦身 (默认折叠) -->
         <div id="photoAuditCard" class="panel-card">
-          <div class="panel-header">
-            <h2 class="panel-title">图片空间体检</h2>
-            <span id="photoAuditSummary" class="panel-subtitle tabular">0 张实拍</span>
-          </div>
-          <div id="photoAuditList" class="rank-list"></div>
-          <button id="compressLargePhotosBtn" class="btn-block btn-outline" style="margin-top:10px; height:36px; font-size:12px; display:none;" type="button">一键瘦身大图（>150 KB 自动重压缩）</button>
+          <details id="photoAuditDetails" class="sync-details-card">
+            <summary>
+              <h2 class="panel-title">图片空间体检</h2>
+              <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                <span id="photoAuditSummary" class="sync-status-pill tabular">0 张实拍</span>
+                <span class="sync-details-chevron">▾</span>
+              </div>
+            </summary>
+            <div class="sync-details-body">
+              <div id="photoAuditList" class="rank-list"></div>
+              <button id="compressLargePhotosBtn" class="btn-block btn-outline" style="margin-top:10px; height:36px; font-size:12px; display:none;" type="button">一键瘦身大图（>150 KB 自动重压缩）</button>
+            </div>
+          </details>
         </div>
 
         <!-- 界面与外观 (默认折叠，显示当前配色摘要) -->
@@ -619,39 +626,50 @@
           </details>
         </div>
 
-        <!-- 离线数据迁移 -->
+        <!-- 离线数据迁移 (默认折叠) -->
         <div class="panel-card">
-          <div class="panel-header">
-            <h2 class="panel-title">离线数据备份与恢复</h2>
-            <span class="panel-subtitle ui-verbose-hint">IndexedDB 本地存储</span>
-          </div>
-          <div class="action-stack">
-            <button id="exportJsonBtn" class="btn-block btn-dark" type="button">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              导出完整备份 (JSON)
-            </button>
-            <button id="importJsonBtn" class="btn-block btn-outline" type="button">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              导入恢复备份 (JSON)
-            </button>
-            <input id="importFileInput" type="file" accept=".json,application/json" style="display:none;" />
-          </div>
+          <details id="offlineBackupDetails" class="sync-details-card">
+            <summary>
+              <h2 class="panel-title">离线数据备份与恢复</h2>
+              <span class="sync-details-chevron">▾</span>
+            </summary>
+            <div class="sync-details-body">
+              <div class="action-stack">
+                <button id="exportJsonBtn" class="btn-block btn-dark" type="button">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  导出完整备份 (JSON)
+                </button>
+                <button id="importJsonBtn" class="btn-block btn-outline" type="button">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  导入恢复备份 (JSON)
+                </button>
+                <input id="importFileInput" type="file" accept=".json,application/json" style="display:none;" />
+              </div>
+            </div>
+          </details>
         </div>
 
-        <!-- AI 复盘清单 -->
+        <!-- AI 复盘清单 (默认折叠) -->
         <div class="panel-card">
-          <div class="panel-header">
-            <h2 class="panel-title">长期主义 AI 复盘清单</h2>
-            <button id="toggleMdPreviewBtn" class="text-link" type="button">预览内容</button>
-          </div>
-          <p class="ui-verbose-hint" style="margin:0 0 10px; font-size:12px; color:var(--ink-secondary);">
-            一键生成含衣橱统计、材质/季节/细分色台账、吃灰榜与冷静期愿望单的 Markdown 摘要，可直接粘贴给 AI 做换季缺口分析或买前审查。
-          </p>
-          <button id="copyMarkdownBtn" class="btn-block btn-olive" type="button">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            一键复制 Markdown 复盘清单
-          </button>
-          <pre id="mdPreviewBox" class="md-preview"></pre>
+          <details id="aiMarkdownDetails" class="sync-details-card">
+            <summary>
+              <h2 class="panel-title">长期主义 AI 复盘清单</h2>
+              <span class="sync-details-chevron">▾</span>
+            </summary>
+            <div class="sync-details-body">
+              <p class="ui-verbose-hint" style="margin:0 0 10px; font-size:12px; color:var(--ink-secondary);">
+                一键生成含衣橱统计、材质/季节/细分色台账、吃灰榜与冷静期愿望单的 Markdown 摘要，可直接粘贴给 AI 做换季缺口分析或买前审查。
+              </p>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <button id="copyMarkdownBtn" class="btn-block btn-olive" style="flex:1;" type="button">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  一键复制 Markdown
+                </button>
+                <button id="toggleMdPreviewBtn" class="btn-outline" style="height:40px; padding:0 12px; border-radius:var(--radius-sm); font-size:12px; font-weight:600; flex-shrink:0;" type="button">预览</button>
+              </div>
+              <pre id="mdPreviewBox" class="md-preview"></pre>
+            </div>
+          </details>
         </div>
 
         <!-- 吃灰榜阈值设置 (默认折叠) -->

@@ -37,26 +37,6 @@
         shell.classList.toggle('modal-depth', hasOpen);
       }
 
-      let activeModalDrag = null;
-
-      function computeFlipTransform(originEl, targetEl) {
-        const origRect = originEl.getBoundingClientRect();
-        const targetRect = targetEl.getBoundingClientRect();
-        if (origRect.width <= 0 || origRect.height <= 0 || targetRect.width <= 0 || targetRect.height <= 0) return null;
-        const dx = (origRect.left + origRect.width / 2) - (targetRect.left + targetRect.width / 2);
-        const dy = (origRect.top + origRect.height / 2) - (targetRect.top + targetRect.height / 2);
-        const sx = Math.max(0.32, Math.min(0.86, origRect.width / targetRect.width));
-        const sy = Math.max(0.26, Math.min(0.86, origRect.height / targetRect.height));
-        return `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
-      }
-
-      function clearSheetInlineStyle(el, sheet) {
-        if (el._closeTimer) { clearTimeout(el._closeTimer); el._closeTimer = null; }
-        sheet.style.transition = '';
-        sheet.style.transform = '';
-        sheet.style.opacity = '';
-      }
-
       function openModal(id, originEl = null) {
         const el = document.getElementById(id);
         if (!el) return;
@@ -65,29 +45,48 @@
         el._originEl = (!isMobileTopSheet && originEl && originEl.getBoundingClientRect) ? originEl : null;
 
         if (sheet) {
-          clearSheetInlineStyle(el, sheet);
+          if (el._closeTimer) { clearTimeout(el._closeTimer); el._closeTimer = null; }
+          sheet.style.transition = '';
+          sheet.style.transform = '';
+          sheet.style.opacity = '';
           const bodyEl = sheet.querySelector('.modal-body');
           if (bodyEl) bodyEl.scrollTop = 0;
+        }
+
+        const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (sheet && el._originEl && !reduceMotion) {
+          const origRect = el._originEl.getBoundingClientRect();
+          if (origRect.width > 0 && origRect.height > 0) {
+            el.classList.add('open');
+            document.body.style.overflow = 'hidden';
+            syncModalShellDepth();
+
+            const targetRect = sheet.getBoundingClientRect();
+            if (targetRect.width > 0 && targetRect.height > 0) {
+              const dx = (origRect.left + origRect.width / 2) - (targetRect.left + targetRect.width / 2);
+              const dy = (origRect.top + origRect.height / 2) - (targetRect.top + targetRect.height / 2);
+              const sx = Math.max(0.32, Math.min(0.86, origRect.width / targetRect.width));
+              const sy = Math.max(0.26, Math.min(0.86, origRect.height / targetRect.height));
+              sheet.style.transition = 'none';
+              sheet.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+              sheet.style.opacity = '0.3';
+              void sheet.offsetWidth;
+              sheet.style.transition = 'transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1)';
+              sheet.style.transform = 'translate3d(0, 0, 0) scale(1, 1)';
+              sheet.style.opacity = '1';
+              el._closeTimer = setTimeout(() => {
+                sheet.style.transition = '';
+                sheet.style.transform = '';
+                sheet.style.opacity = '';
+              }, 460);
+              return;
+            }
+          }
         }
 
         el.classList.add('open');
         document.body.style.overflow = 'hidden';
         syncModalShellDepth();
-
-        const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (sheet && el._originEl && !reduceMotion) {
-          const flip = computeFlipTransform(el._originEl, sheet);
-          if (flip) {
-            sheet.style.transition = 'none';
-            sheet.style.transform = flip;
-            sheet.style.opacity = '0.3';
-            void sheet.offsetWidth;
-            sheet.style.transition = 'transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1)';
-            sheet.style.transform = 'translate3d(0, 0, 0) scale(1, 1)';
-            sheet.style.opacity = '1';
-            el._closeTimer = setTimeout(() => clearSheetInlineStyle(el, sheet), 460);
-          }
-        }
       }
 
       function closeModal(id) {
@@ -97,13 +96,22 @@
         const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         if (sheet && el._originEl && document.body.contains(el._originEl) && !reduceMotion && el.classList.contains('open')) {
-          const flip = computeFlipTransform(el._originEl, sheet);
-          if (flip) {
+          const origRect = el._originEl.getBoundingClientRect();
+          const targetRect = sheet.getBoundingClientRect();
+          if (origRect.width > 0 && origRect.height > 0 && targetRect.width > 0 && targetRect.height > 0) {
+            const dx = (origRect.left + origRect.width / 2) - (targetRect.left + targetRect.width / 2);
+            const dy = (origRect.top + origRect.height / 2) - (targetRect.top + targetRect.height / 2);
+            const sx = Math.max(0.32, Math.min(0.86, origRect.width / targetRect.width));
+            const sy = Math.max(0.26, Math.min(0.86, origRect.height / targetRect.height));
             sheet.style.transition = 'transform 0.32s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.26s ease';
-            sheet.style.transform = flip;
+            sheet.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
             sheet.style.opacity = '0';
             if (el._closeTimer) clearTimeout(el._closeTimer);
-            el._closeTimer = setTimeout(() => clearSheetInlineStyle(el, sheet), 340);
+            el._closeTimer = setTimeout(() => {
+              sheet.style.transition = '';
+              sheet.style.transform = '';
+              sheet.style.opacity = '';
+            }, 340);
           }
         }
 
@@ -119,63 +127,14 @@
       }
 
       function initModalSwipeGestures() {
-        const startDrag = (backdrop, sheet, clientY, target) => {
-          if (target && target.closest('button, input, select, textarea, a')) return;
-          activeModalDrag = {
-            backdrop,
-            sheet,
-            isTop: sheet.classList.contains('top-sheet') && window.innerWidth < 768,
-            startY: clientY,
-            startTime: performance.now(),
-            deltaY: 0
-          };
-          sheet.classList.add('dragging');
-        };
-
-        const moveDrag = (clientY) => {
-          const d = activeModalDrag;
-          if (!d) return;
-          const raw = clientY - d.startY;
-          d.deltaY = d.isTop ? (raw < 0 ? raw : raw * 0.14) : (raw > 0 ? raw : raw * 0.16);
-          d.sheet.style.transform = `translate3d(0, ${d.deltaY.toFixed(1)}px, 0)`;
-          const dist = d.isTop ? (d.deltaY < 0 ? -d.deltaY : 0) : (d.deltaY > 0 ? d.deltaY : 0);
-          if (dist > 0) {
-            d.backdrop.style.background = `rgba(24, 24, 22, ${(0.38 * Math.max(0.22, 1 - dist / 360)).toFixed(3)})`;
-          }
-        };
-
-        const endDrag = () => {
-          const d = activeModalDrag;
-          if (!d) return;
-          activeModalDrag = null;
-          d.sheet.classList.remove('dragging');
-          d.backdrop.style.background = '';
-          const velocity = d.deltaY / Math.max(16, performance.now() - d.startTime);
-          const dismiss = d.isTop
-            ? (d.deltaY < -72 || (d.deltaY < -32 && velocity < -0.45))
-            : (d.deltaY > 82 || (d.deltaY > 36 && velocity > 0.5));
-
-          if (dismiss) {
-            d.sheet.style.transform = '';
-            closeModal(d.backdrop.id);
-          } else {
-            d.sheet.style.transition = 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)';
-            d.sheet.style.transform = 'translate3d(0, 0, 0)';
-            setTimeout(() => { d.sheet.style.transition = ''; d.sheet.style.transform = ''; }, 400);
-          }
-        };
-
-        // Single global pointermove/up/cancel dispatcher (instead of 14x duplicate listeners)
-        window.addEventListener('pointermove', (e) => { if (activeModalDrag) moveDrag(e.clientY); });
-        window.addEventListener('pointerup', endDrag);
-        window.addEventListener('pointercancel', endDrag);
-
         document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
           const sheet = backdrop.querySelector('.modal-sheet');
           const header = sheet ? sheet.querySelector('.modal-header') : null;
           const bodyEl = sheet ? sheet.querySelector('.modal-body') : null;
           const footerEl = sheet ? sheet.querySelector('.modal-footer') : null;
           if (!sheet || !header) return;
+
+          const isTopSheet = () => sheet.classList.contains('top-sheet') && window.innerWidth < 768;
 
           if (!sheet.querySelector('.sheet-grabber')) {
             const grabber = document.createElement('div');
@@ -191,42 +150,126 @@
             sheet.appendChild(bottomZone);
           }
 
+          let startY = 0;
+          let startTime = 0;
+          let deltaY = 0;
+          let dragging = false;
+
+          const startDrag = (clientY, target) => {
+            if (target && target.closest('button, input, select, textarea, a')) return;
+            startY = clientY;
+            startTime = performance.now();
+            deltaY = 0;
+            dragging = true;
+            sheet.classList.add('dragging');
+          };
+
+          const moveDrag = (clientY) => {
+            if (!dragging) return;
+            const raw = clientY - startY;
+            if (isTopSheet()) {
+              // Top drop-down curtain: swipe UP (raw < 0) moves 1:1 to dismiss; pulling down has gentle rubber resistance
+              deltaY = raw < 0 ? raw : raw * 0.14;
+              sheet.style.transform = `translate3d(0, ${deltaY.toFixed(1)}px, 0)`;
+              if (deltaY < 0) {
+                const fade = Math.max(0.22, 1 - Math.abs(deltaY) / 360);
+                backdrop.style.background = `rgba(24, 24, 22, ${(0.38 * fade).toFixed(3)})`;
+              }
+            } else {
+              // Bottom sheet: swipe DOWN (raw > 0) moves 1:1 to dismiss
+              deltaY = raw > 0 ? raw : raw * 0.16;
+              sheet.style.transform = `translate3d(0, ${deltaY.toFixed(1)}px, 0)`;
+              if (deltaY > 0) {
+                const fade = Math.max(0.25, 1 - deltaY / 380);
+                backdrop.style.background = `rgba(24, 24, 22, ${(0.38 * fade).toFixed(3)})`;
+              }
+            }
+          };
+
+          const endDrag = () => {
+            if (!dragging) return;
+            dragging = false;
+            sheet.classList.remove('dragging');
+            backdrop.style.background = '';
+            const elapsed = Math.max(16, performance.now() - startTime);
+            const velocity = deltaY / elapsed;
+
+            const shouldDismiss = isTopSheet()
+              ? (deltaY < -72 || (deltaY < -32 && velocity < -0.45))
+              : (deltaY > 82 || (deltaY > 36 && velocity > 0.5));
+
+            if (shouldDismiss) {
+              sheet.style.transform = '';
+              closeModal(backdrop.id);
+            } else {
+              sheet.style.transition = 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)';
+              sheet.style.transform = 'translate3d(0, 0, 0)';
+              setTimeout(() => {
+                sheet.style.transition = '';
+                sheet.style.transform = '';
+              }, 400);
+            }
+          };
+
           const topGrab = sheet.querySelector('.sheet-grabber');
           const handles = sheet.classList.contains('top-sheet')
             ? [bottomZone, footerEl, header, topGrab].filter(Boolean)
             : [header, topGrab].filter(Boolean);
 
           handles.forEach(handle => {
-            if (handle !== footerEl) handle.style.touchAction = 'none';
+            if (handle === bottomZone || handle === topGrab || handle === header) {
+              handle.style.touchAction = 'none';
+            }
             handle.addEventListener('pointerdown', (e) => {
               if (e.button && e.button !== 0) return;
-              startDrag(backdrop, sheet, e.clientY, e.target);
+              startDrag(e.clientY, e.target);
             });
           });
 
+          // Body overscroll swipe:
+          // - Top-sheet: when scrolled to the bottom, swiping UP pulls the curtain up to dismiss!
+          // - Bottom-sheet: when scrolled to the top, swiping DOWN pulls the sheet down to dismiss!
           if (bodyEl) {
             let touchStartY = 0;
             let bodyDragging = false;
             bodyEl.addEventListener('touchstart', (e) => {
-              if (e.touches.length === 1) { touchStartY = e.touches[0].clientY; bodyDragging = false; }
+              if (e.touches.length !== 1) return;
+              touchStartY = e.touches[0].clientY;
+              bodyDragging = false;
             }, { passive: true });
             bodyEl.addEventListener('touchmove', (e) => {
               if (e.touches.length !== 1) return;
               const dy = e.touches[0].clientY - touchStartY;
-              const isTop = sheet.classList.contains('top-sheet') && window.innerWidth < 768;
-              const atEdge = isTop
-                ? (bodyEl.scrollTop + bodyEl.clientHeight >= bodyEl.scrollHeight - 3 && dy < -10)
-                : (bodyEl.scrollTop <= 0 && dy > 10);
-              if (!bodyDragging && atEdge) {
-                bodyDragging = true;
-                startDrag(backdrop, sheet, e.touches[0].clientY, null);
-              } else if (bodyDragging) {
-                moveDrag(e.touches[0].clientY);
+              if (isTopSheet()) {
+                const atBottom = bodyEl.scrollTop + bodyEl.clientHeight >= bodyEl.scrollHeight - 3;
+                if (!bodyDragging && atBottom && dy < -10) {
+                  bodyDragging = true;
+                  startDrag(e.touches[0].clientY, null);
+                } else if (bodyDragging) {
+                  moveDrag(e.touches[0].clientY);
+                }
+              } else {
+                if (!bodyDragging && bodyEl.scrollTop <= 0 && dy > 10) {
+                  bodyDragging = true;
+                  startDrag(e.touches[0].clientY, null);
+                } else if (bodyDragging) {
+                  moveDrag(e.touches[0].clientY);
+                }
               }
             }, { passive: true });
-            bodyEl.addEventListener('touchend', () => { if (bodyDragging) { bodyDragging = false; endDrag(); } }, { passive: true });
-            bodyEl.addEventListener('touchcancel', () => { if (bodyDragging) { bodyDragging = false; endDrag(); } }, { passive: true });
+            bodyEl.addEventListener('touchend', () => {
+              if (bodyDragging) { bodyDragging = false; endDrag(); }
+            }, { passive: true });
+            bodyEl.addEventListener('touchcancel', () => {
+              if (bodyDragging) { bodyDragging = false; endDrag(); }
+            }, { passive: true });
           }
+
+          window.addEventListener('pointermove', (e) => {
+            if (dragging) moveDrag(e.clientY);
+          });
+          window.addEventListener('pointerup', endDrag);
+          window.addEventListener('pointercancel', endDrag);
         });
       }
 
@@ -421,33 +464,25 @@
         `;
       }
 
-      function updateModalPhotoPreview({ boxId, removeId, pickId, autoId, hintId, dataUrl, hintText, readyDefault, emptyBox, emptyHint }) {
-        const box = document.getElementById(boxId);
-        const removeBtn = document.getElementById(removeId);
-        const pickBtn = document.getElementById(pickId);
-        const autoBtn = document.getElementById(autoId);
-        const hintEl = document.getElementById(hintId);
+      function updateFormPhotoPreview(dataUrl, hintText = '') {
+        const box = document.getElementById('photoPreviewBox');
+        const removeBtn = document.getElementById('removePhotoBtn');
+        const pickBtn = document.getElementById('itemPickFromPhotoBtn');
+        const autoBtn = document.getElementById('itemAutoColorBtn');
+        const hintEl = document.getElementById('photoSizeHint');
         if (dataUrl) {
           box.innerHTML = `<img src="${dataUrl}" alt="预览" />`;
           removeBtn.style.display = 'inline-block';
           if (pickBtn) pickBtn.style.display = 'inline-flex';
           if (autoBtn) autoBtn.style.display = 'inline-flex';
-          hintEl.textContent = hintText || readyDefault;
+          hintEl.textContent = hintText || '已准备就绪，保存后写入本地数据库';
         } else {
-          box.textContent = emptyBox;
+          box.textContent = '暂无实拍';
           removeBtn.style.display = 'none';
           if (pickBtn) pickBtn.style.display = 'none';
           if (autoBtn) autoBtn.style.display = 'none';
-          hintEl.textContent = emptyHint;
+          hintEl.textContent = '无图时将自动显示下方选中的线稿插画';
         }
-      }
-
-      function updateFormPhotoPreview(dataUrl, hintText = '') {
-        updateModalPhotoPreview({
-          boxId: 'photoPreviewBox', removeId: 'removePhotoBtn', pickId: 'itemPickFromPhotoBtn',
-          autoId: 'itemAutoColorBtn', hintId: 'photoSizeHint', dataUrl, hintText,
-          readyDefault: '已准备就绪，保存后写入本地数据库', emptyBox: '暂无实拍', emptyHint: '无图时将自动显示下方选中的线稿插画'
-        });
       }
 
       function openItemForm(editItemId = null, keepQueue = false, duplicateFrom = null) {
@@ -1162,15 +1197,17 @@
       /* ======================================================================
          18. Outfit Form Modal & Calendar Log Modal
          ====================================================================== */
-      function renderItemSelectionPicker({ catRowId, gridId, catAttr, itemAttr, activeCat, search, selectedIds, chipCls, emptyText }) {
+      function renderOutfitPicker() {
+        const catRow = document.getElementById('outfitPickerCatRow');
         const cats = ['全部', ...CATEGORIES];
-        document.getElementById(catRowId).innerHTML = cats.map(c => `
-          <button class="${chipCls} ${activeCat === c ? 'active' : ''}" ${catAttr}="${c}" type="button">${c}</button>
+        catRow.innerHTML = cats.map(c => `
+          <button class="chip ${state.outfitDraft.pickerCat === c ? 'active' : ''}" data-picker-cat="${c}" type="button">${c}</button>
         `).join('');
 
-        const q = (search || '').trim().toLowerCase();
+        const q = (state.outfitDraft.pickerSearch || '').trim().toLowerCase();
+        const grid = document.getElementById('outfitPickerGrid');
         const filtered = state.items.filter(i => {
-          if (activeCat !== '全部' && i.category !== activeCat) return false;
+          if (state.outfitDraft.pickerCat !== '全部' && i.category !== state.outfitDraft.pickerCat) return false;
           if (q) {
             const hay = `${i.name} ${i.fit || ''} ${i.color} ${i.subColor || ''} ${i.material || ''} ${i.size || ''}`.toLowerCase();
             if (!hay.includes(q)) return false;
@@ -1178,29 +1215,22 @@
           return true;
         });
 
-        const grid = document.getElementById(gridId);
         if (filtered.length === 0) {
-          grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:20px; font-size:12px; color:var(--ink-muted);">${emptyText}</div>`;
-          return;
+          grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:20px; font-size:12px; color:var(--ink-muted);">该分类下暂无可选单品</div>`;
+        } else {
+          grid.innerHTML = filtered.map(item => {
+            const selected = state.outfitDraft.selectedIds.has(item.id);
+            return `
+              <div class="picker-tile ${selected ? 'selected' : ''}" data-toggle-pick="${escapeHtml(item.id)}">
+                ${item.image ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" />` : renderNoPhotoCard(item, true)}
+                <div class="picker-tile-name">${escapeHtml(item.name)}</div>
+                <span class="picker-check">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+              </div>
+            `;
+          }).join('');
         }
-        grid.innerHTML = filtered.map(item => `
-          <div class="picker-tile ${selectedIds.has(item.id) ? 'selected' : ''}" ${itemAttr}="${escapeHtml(item.id)}">
-            ${item.image ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" />` : renderNoPhotoCard(item, true)}
-            <div class="picker-tile-name">${escapeHtml(item.name)}</div>
-            <span class="picker-check">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            </span>
-          </div>
-        `).join('');
-      }
-
-      function renderOutfitPicker() {
-        renderItemSelectionPicker({
-          catRowId: 'outfitPickerCatRow', gridId: 'outfitPickerGrid',
-          catAttr: 'data-picker-cat', itemAttr: 'data-toggle-pick',
-          activeCat: state.outfitDraft.pickerCat, search: state.outfitDraft.pickerSearch,
-          selectedIds: state.outfitDraft.selectedIds, chipCls: 'chip', emptyText: '该分类下暂无可选单品'
-        });
 
         const selectedItems = state.items.filter(i => state.outfitDraft.selectedIds.has(i.id));
         const total = selectedItems.reduce((s, i) => s + (Number(i.price) || 0), 0);
@@ -1299,12 +1329,39 @@
           outfitsSec.style.display = 'none';
         }
 
-        renderItemSelectionPicker({
-          catRowId: 'calLogCatRow', gridId: 'calLogGrid',
-          catAttr: 'data-cal-picker-cat', itemAttr: 'data-cal-toggle-item',
-          activeCat: state.calendar.logPickerCat, search: state.calendar.logPickerSearch,
-          selectedIds: state.calendar.logSelectedIds, chipCls: 'chip chip-sm', emptyText: '没有匹配的单品'
+        const calCatRow = document.getElementById('calLogCatRow');
+        const cats = ['全部', ...CATEGORIES];
+        calCatRow.innerHTML = cats.map(c => `
+          <button class="chip chip-sm ${state.calendar.logPickerCat === c ? 'active' : ''}" data-cal-picker-cat="${c}" type="button">${c}</button>
+        `).join('');
+
+        const q = (state.calendar.logPickerSearch || '').trim().toLowerCase();
+        const calFiltered = state.items.filter(item => {
+          if (state.calendar.logPickerCat !== '全部' && item.category !== state.calendar.logPickerCat) return false;
+          if (q) {
+            const hay = `${item.name} ${item.fit || ''} ${item.color} ${item.subColor || ''} ${item.material || ''} ${item.size || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
         });
+
+        const grid = document.getElementById('calLogGrid');
+        if (calFiltered.length === 0) {
+          grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:20px; font-size:12px; color:var(--ink-muted);">没有匹配的单品</div>`;
+        } else {
+          grid.innerHTML = calFiltered.map(item => {
+            const selected = state.calendar.logSelectedIds.has(item.id);
+            return `
+              <div class="picker-tile ${selected ? 'selected' : ''}" data-cal-toggle-item="${escapeHtml(item.id)}">
+                ${item.image ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" />` : renderNoPhotoCard(item, true)}
+                <div class="picker-tile-name">${escapeHtml(item.name)}</div>
+                <span class="picker-check">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+              </div>
+            `;
+          }).join('');
+        }
         document.getElementById('calLogSummary').textContent = `已选 ${state.calendar.logSelectedIds.size} 件`;
       }
 
@@ -1417,11 +1474,24 @@
       }
 
       function updateWishPhotoPreview(dataUrl, hintText = '') {
-        updateModalPhotoPreview({
-          boxId: 'wishPhotoPreviewBox', removeId: 'removeWishPhotoBtn', pickId: 'wishPickFromPhotoBtn',
-          autoId: 'wishAutoColorBtn', hintId: 'wishPhotoSizeHint', dataUrl, hintText,
-          readyDefault: '已准备就绪', emptyBox: '暂无图片', emptyHint: '无图时将以色系与细分色色卡展示'
-        });
+        const box = document.getElementById('wishPhotoPreviewBox');
+        const removeBtn = document.getElementById('removeWishPhotoBtn');
+        const pickBtn = document.getElementById('wishPickFromPhotoBtn');
+        const autoBtn = document.getElementById('wishAutoColorBtn');
+        const hintEl = document.getElementById('wishPhotoSizeHint');
+        if (dataUrl) {
+          box.innerHTML = `<img src="${dataUrl}" alt="预览" />`;
+          removeBtn.style.display = 'inline-block';
+          if (pickBtn) pickBtn.style.display = 'inline-flex';
+          if (autoBtn) autoBtn.style.display = 'inline-flex';
+          hintEl.textContent = hintText || '已准备就绪';
+        } else {
+          box.textContent = '暂无图片';
+          removeBtn.style.display = 'none';
+          if (pickBtn) pickBtn.style.display = 'none';
+          if (autoBtn) autoBtn.style.display = 'none';
+          hintEl.textContent = '无图时将以色系与细分色色卡展示';
+        }
       }
 
       function openWishForm(editWishId = null) {

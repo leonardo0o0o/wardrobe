@@ -1412,21 +1412,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      flex-wrap: nowrap;
+      gap: 8px;
       padding-top: 8px;
       border-top: 1px solid var(--bg-subtle);
-    }
-
-    .wish-actions .outfit-btn-group {
-      gap: 5px;
-      flex-wrap: nowrap;
-    }
-
-    .wish-actions button {
-      white-space: nowrap;
-      padding: 5px 9px;
-      font-size: 11.5px;
     }
 
     /* ==========================================================================
@@ -1832,6 +1820,12 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      animation: slideUp 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(28px); opacity: 0.9; }
+      to { transform: translateY(0); opacity: 1; }
     }
 
     .modal-dialog {
@@ -3622,7 +3616,17 @@
       display: none;
     }
 
+    .extra-filters-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      margin-bottom: 4px;
+      animation: fadeIn 0.16s ease;
+    }
 
+    .extra-filters-wrap.open {
+      display: flex;
+    }
 
     /* Large Avatar Showcase Mode (左侧紧凑小框图列 + 右侧大图人偶) */
     .today-studio-split.avatar-focus {
@@ -4460,20 +4464,9 @@
       background: radial-gradient(circle at 50% 15%, rgba(164, 192, 220, 0.14) 0%, transparent 60%), var(--avatar-stage-bg);
     }
 
-    /* ==========================================================================
-       V3: Spatial Depth, Top/Bottom Sheet Gestures, Swipe Choreography & Polish
-       ========================================================================== */
-    html, body {
-      overscroll-behavior-x: none;
-    }
-
-    .main-content {
-      position: relative;
-      touch-action: pan-y;
-    }
-
+    /* Apple-Grade Spatial Depth & Spring Motion Choreography */
     .app-shell {
-      transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.44s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
+      transition: background-color 0.28s ease, border-color 0.28s ease, transform 0.36s cubic-bezier(0.32, 0.72, 0, 1), border-radius 0.36s cubic-bezier(0.32, 0.72, 0, 1);
       transform-origin: center top;
     }
 
@@ -4482,17 +4475,22 @@
       border-radius: 16px;
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      .app-shell.modal-depth { transform: none; }
+    button {
+      transition: transform 0.14s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.14s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
     }
 
-    /* Bidirectional Modal Transitions + Top-Sheet Curtain + iOS Grabbers */
+    button:active {
+      opacity: 0.88;
+      transform: scale(0.968);
+    }
+
+    /* Smooth Bidirectional Modal Transitions + iOS Sheet Grabber */
     .modal-backdrop {
       display: flex;
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.34s;
+      transition: opacity 0.26s cubic-bezier(0.32, 0.72, 0, 1), visibility 0.26s;
     }
 
     .modal-backdrop.open {
@@ -4503,9 +4501,10 @@
     }
 
     .modal-sheet {
-      transform: translateY(44px) scale(0.988);
-      opacity: 0.72;
-      transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(36px) scale(0.985);
+      opacity: 0.85;
+      transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.26s cubic-bezier(0.32, 0.72, 0, 1);
+      animation: none;
       will-change: transform, opacity;
     }
 
@@ -4530,13 +4529,188 @@
     }
 
     .sheet-grabber {
-      width: 40px;
-      height: 4.5px;
+      width: 36px;
+      height: 4px;
       border-radius: 999px;
       background: var(--border-strong);
-      margin: 10px auto 0;
+      margin: 8px auto -2px;
       flex-shrink: 0;
       opacity: 0.8;
+    }
+
+    /* Staggered Wardrobe Card Entrance (fluid rail cascade) */
+    @keyframes cardCascadeIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .item-card.cascade-in {
+      animation: cardCascadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: var(--stagger, 0ms);
+    }
+
+    /* Tab Outgoing Choreography & Avatar Soft Settle */
+    @keyframes tabExitLeft {
+      from { opacity: 1; transform: translateX(0) scale(1); }
+      to { opacity: 0; transform: translateX(-14px) scale(0.99); }
+    }
+
+    @keyframes tabExitRight {
+      from { opacity: 1; transform: translateX(0) scale(1); }
+      to { opacity: 0; transform: translateX(14px) scale(0.99); }
+    }
+
+    .tab-panel.exiting-left {
+      display: block !important;
+      position: absolute;
+      inset: 14px 16px auto;
+      pointer-events: none;
+      animation: tabExitLeft 0.18s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+    }
+
+    .tab-panel.exiting-right {
+      display: block !important;
+      position: absolute;
+      inset: 14px 16px auto;
+      pointer-events: none;
+      animation: tabExitRight 0.18s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+    }
+
+    .main-content {
+      position: relative;
+    }
+
+    @keyframes avatarSettle {
+      from { opacity: 0.55; transform: scale(0.968) translateY(5px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    #todayAvatarWrap.avatar-settle svg {
+      animation: avatarSettle 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .today-studio-split {
+      transition: gap 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    .today-avatar-stage {
+      transition: min-height 0.32s cubic-bezier(0.32, 0.72, 0, 1), padding 0.32s cubic-bezier(0.32, 0.72, 0, 1), background 0.45s ease;
+    }
+
+    .today-avatar-stage svg {
+      transition: max-width 0.34s cubic-bezier(0.32, 0.72, 0, 1), transform 0.24s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    /* Theme Palette Swatch Chips in Settings */
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      margin: 8px 0 10px;
+    }
+
+    .palette-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 8px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--bg-page);
+      color: var(--ink-secondary);
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+
+    .palette-chip.active {
+      border-color: var(--accent-olive);
+      background: var(--accent-olive-soft);
+      color: var(--accent-olive);
+      font-weight: 600;
+    }
+
+    .palette-swatch-pair {
+      display: inline-flex;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 1px solid var(--dot-border);
+      flex-shrink: 0;
+    }
+
+    .palette-swatch-pair span {
+      flex: 1;
+      height: 100%;
+    }
+
+    /* ==========================================================================
+       v22: Graceful Unhurried Motion, Detent Sheet, Subview Glide & Compact UI
+       ========================================================================== */
+    /* 1. Single-line non-wrapping Wishlist action row */
+    .wish-actions {
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .wish-actions .outfit-btn-group {
+      gap: 5px;
+      flex-wrap: nowrap;
+    }
+
+    .wish-actions button {
+      white-space: nowrap;
+      padding: 5px 9px;
+      font-size: 11.5px;
+    }
+
+    /* 2. Smooth Accordion Glide for Wardrobe Extra Filters */
+    .extra-filters-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      margin-bottom: 0;
+      pointer-events: none;
+      transform: translateY(-4px);
+      transition: max-height 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), margin-bottom 0.32s ease;
+      animation: none;
+    }
+
+    .extra-filters-wrap.open {
+      max-height: 170px;
+      opacity: 1;
+      margin-bottom: 6px;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    /* 3. Unhurried Apple-Grade Motion Timings (优雅舒适，不急促) */
+    .app-shell {
+      transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.44s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
+    }
+
+    .modal-backdrop {
+      transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.34s;
+    }
+
+    .modal-sheet {
+      transform: translateY(44px) scale(0.988);
+      opacity: 0.72;
+      transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-backdrop.open .modal-sheet {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .sheet-grabber {
+      width: 40px;
+      height: 4.5px;
+      margin: 10px auto 0;
       cursor: grab;
       transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
     }
@@ -4546,6 +4720,101 @@
       opacity: 1;
     }
 
+    /* (detent-sheet superseded by top-sheet in v23) */
+
+    /* 5. Outfits Subview Directional Cross-Glide (今日穿搭 ↔ 搭配模板) */
+    .outfits-subview-stage {
+      position: relative;
+    }
+
+    @keyframes subviewEnterRight {
+      from { opacity: 0; transform: translateX(20px) scale(0.992); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    @keyframes subviewEnterLeft {
+      from { opacity: 0; transform: translateX(-20px) scale(0.992); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    @keyframes subviewExitLeft {
+      from { opacity: 1; transform: translateX(0) scale(1); }
+      to { opacity: 0; transform: translateX(-16px) scale(0.988); }
+    }
+
+    @keyframes subviewExitRight {
+      from { opacity: 1; transform: translateX(0) scale(1); }
+      to { opacity: 0; transform: translateX(16px) scale(0.988); }
+    }
+
+    .outfits-subview.subview-enter-right {
+      animation: subviewEnterRight 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .outfits-subview.subview-enter-left {
+      animation: subviewEnterLeft 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .outfits-subview.subview-exit-left {
+      display: block !important;
+      position: absolute;
+      inset: 0 0 auto;
+      width: 100%;
+      pointer-events: none;
+      animation: subviewExitLeft 0.26s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+    }
+
+    .outfits-subview.subview-exit-right {
+      display: block !important;
+      position: absolute;
+      inset: 0 0 auto;
+      width: 100%;
+      pointer-events: none;
+      animation: subviewExitRight 0.26s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+    }
+
+    /* 6. Gentler Tab & Card Cascade Pacing */
+    .tab-panel.slide-from-right {
+      animation-duration: 0.38s;
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .tab-panel.slide-from-left {
+      animation-duration: 0.38s;
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .tab-panel.exiting-left,
+    .tab-panel.exiting-right {
+      animation-duration: 0.26s;
+    }
+
+    .item-card.cascade-in {
+      animation-duration: 0.42s;
+    }
+
+    #todayAvatarWrap.avatar-settle svg {
+      animation-duration: 0.38s;
+    }
+
+    /* ==========================================================================
+       v23: Top Drop-Down Detail Sheet, Zero-Flicker Nav & In-App Horizontal Swipe
+       ========================================================================== */
+    html, body {
+      overscroll-behavior-x: none;
+    }
+
+    .main-content {
+      touch-action: pan-y;
+    }
+
+    .nav-btn,
+    .seg-btn,
+    .chip {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Top Drop-Down Curtain for Item Detail on Mobile (hangs from top, swipe UP from bottom) */
     .sheet-grabber-bottom {
       display: none;
       width: 44px;
@@ -4590,136 +4859,74 @@
         opacity: 1;
       }
 
-      .modal-sheet.top-sheet > .sheet-grabber { display: none; }
-      .modal-sheet.top-sheet .sheet-grabber-bottom-zone { display: flex; align-items: center; justify-content: center; }
-      .modal-sheet.top-sheet .sheet-grabber-bottom { display: block; }
-      .modal-sheet.top-sheet .modal-footer { padding-bottom: 8px; }
+      .modal-sheet.top-sheet > .sheet-grabber {
+        display: none;
+      }
+
+      .modal-sheet.top-sheet .sheet-grabber-bottom-zone {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .modal-sheet.top-sheet .sheet-grabber-bottom {
+        display: block;
+      }
+
+      .modal-sheet.top-sheet .modal-footer {
+        padding-bottom: 8px;
+      }
     }
 
-    /* Smooth Accordion for Wardrobe Extra Filters */
-    .extra-filters-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      max-height: 0;
-      opacity: 0;
-      overflow: hidden;
-      margin-bottom: 0;
-      pointer-events: none;
-      transform: translateY(-4px);
-      transition: max-height 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), margin-bottom 0.32s ease;
+    /* v24: Wishlist subview glide */
+    #wishlistContainer.subview-enter-right {
+      animation: subviewEnterRight 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    .extra-filters-wrap.open {
-      max-height: 170px;
-      opacity: 1;
-      margin-bottom: 6px;
-      pointer-events: auto;
-      transform: translateY(0);
+    #wishlistContainer.subview-enter-left {
+      animation: subviewEnterLeft 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    /* Tab, Subview, Avatar & Card Choreography */
-    @keyframes tabExitLeft {
-      from { opacity: 1; transform: translateX(0) scale(1); }
-      to { opacity: 0; transform: translateX(-14px) scale(0.99); }
+    /* ==========================================================================
+       v25: 60fps Wardrobe Virtualization & Smooth Containment
+       ========================================================================== */
+    .item-card {
+      content-visibility: auto;
+      contain-intrinsic-size: 165px 248px;
+      contain: layout style paint;
     }
 
-    @keyframes tabExitRight {
-      from { opacity: 1; transform: translateX(0) scale(1); }
-      to { opacity: 0; transform: translateX(14px) scale(0.99); }
+    .wish-card {
+      content-visibility: auto;
+      contain-intrinsic-size: 320px 180px;
+      contain: layout style paint;
     }
 
-    .tab-panel.slide-from-right { animation-duration: 0.38s; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); will-change: transform, opacity; }
-    .tab-panel.slide-from-left { animation-duration: 0.38s; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); will-change: transform, opacity; }
-
+    .tab-panel.slide-from-right,
+    .tab-panel.slide-from-left,
     .tab-panel.exiting-left,
     .tab-panel.exiting-right {
-      display: block !important;
-      position: absolute;
-      inset: 14px 16px auto;
-      pointer-events: none;
       will-change: transform, opacity;
-      animation: tabExitLeft 0.26s cubic-bezier(0.32, 0.72, 0, 1) forwards;
     }
 
-    .tab-panel.exiting-right {
-      animation-name: tabExitRight;
-    }
-
-    .outfits-subview-stage { position: relative; }
-
-    @keyframes subviewEnterRight {
-      from { opacity: 0; transform: translateX(20px) scale(0.992); }
-      to { opacity: 1; transform: translateX(0) scale(1); }
-    }
-
-    @keyframes subviewEnterLeft {
-      from { opacity: 0; transform: translateX(-20px) scale(0.992); }
-      to { opacity: 1; transform: translateX(0) scale(1); }
-    }
-
-    @keyframes subviewExitLeft {
-      from { opacity: 1; transform: translateX(0) scale(1); }
-      to { opacity: 0; transform: translateX(-16px) scale(0.988); }
-    }
-
-    @keyframes subviewExitRight {
-      from { opacity: 1; transform: translateX(0) scale(1); }
-      to { opacity: 0; transform: translateX(16px) scale(0.988); }
-    }
-
-    .subview-enter-right { animation: subviewEnterRight 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .subview-enter-left { animation: subviewEnterLeft 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
-
-    .outfits-subview.subview-exit-left,
-    .outfits-subview.subview-exit-right {
-      display: block !important;
-      position: absolute;
-      inset: 0 0 auto;
-      width: 100%;
-      pointer-events: none;
-      animation: subviewExitLeft 0.26s cubic-bezier(0.32, 0.72, 0, 1) forwards;
-    }
-
-    .outfits-subview.subview-exit-right { animation-name: subviewExitRight; }
-
-    @keyframes cardCascadeIn {
-      from { opacity: 0; transform: translateY(10px) scale(0.97); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .item-card.cascade-in {
-      animation: cardCascadeIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
-      animation-delay: var(--stagger, 0ms);
-    }
-
-    @keyframes avatarSettle {
-      from { opacity: 0.55; transform: scale(0.968) translateY(5px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
-    #todayAvatarWrap.avatar-settle svg { animation: avatarSettle 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
-
-    .today-studio-split { transition: gap 0.32s cubic-bezier(0.32, 0.72, 0, 1); }
-    .today-avatar-stage { transition: min-height 0.32s cubic-bezier(0.32, 0.72, 0, 1), padding 0.32s cubic-bezier(0.32, 0.72, 0, 1), background 0.45s ease; }
-    .today-avatar-stage svg { transition: max-width 0.34s cubic-bezier(0.32, 0.72, 0, 1), transform 0.24s cubic-bezier(0.32, 0.72, 0, 1); }
-
-    /* Offscreen Virtualization */
-    .item-card { content-visibility: auto; contain-intrinsic-size: 165px 248px; contain: layout style paint; }
-    .wish-card { content-visibility: auto; contain-intrinsic-size: 320px 180px; contain: layout style paint; }
-
-    /* Palette Chips & Watercolor Theme Bloom */
-    .palette-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin: 8px 0 10px; }
-    .palette-chip { display: flex; align-items: center; gap: 6px; padding: 7px 8px; border-radius: var(--radius-sm); border: 1.5px solid var(--border); background: var(--bg-page); color: var(--ink-secondary); font-size: 11.5px; font-weight: 500; }
-    .palette-chip.active { border-color: var(--accent-olive); background: var(--accent-olive-soft); color: var(--accent-olive); font-weight: 600; }
-    .palette-swatch-pair { display: inline-flex; width: 16px; height: 16px; border-radius: 50%; overflow: hidden; border: 1px solid var(--dot-border); flex-shrink: 0; }
-    .palette-swatch-pair span { flex: 1; height: 100%; }
-
+    /* ==========================================================================
+       v28: Watercolor Theme Bloom & Artisan Tactile Button Micro-Interactions
+       ========================================================================== */
     ::view-transition-old(root),
-    ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-    ::view-transition-old(root) { z-index: 1; }
-    ::view-transition-new(root) { z-index: 9999; }
+    ::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
 
+    ::view-transition-old(root) {
+      z-index: 1;
+    }
+
+    ::view-transition-new(root) {
+      z-index: 9999;
+    }
+
+    /* Soft fallback color-morph when View Transitions API is unavailable */
     html.theme-morphing body,
     html.theme-morphing .app-header,
     html.theme-morphing .bottom-nav,
@@ -4733,44 +4940,110 @@
     html.theme-morphing .segmented,
     html.theme-morphing .btn-block,
     html.theme-morphing .modal-sheet {
-      transition: background-color 0.52s cubic-bezier(0.22, 1, 0.36, 1), color 0.42s ease, border-color 0.48s ease, box-shadow 0.48s ease !important;
+      transition: background-color 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+                  color 0.42s ease,
+                  border-color 0.48s ease,
+                  box-shadow 0.48s ease !important;
     }
 
+    /* Delicate Theme Icon Spin-Morph */
     @keyframes themeIconSpin {
       0% { transform: rotate(-110deg) scale(0.76); opacity: 0.45; }
       65% { transform: rotate(12deg) scale(1.06); opacity: 1; }
       100% { transform: rotate(0deg) scale(1); opacity: 1; }
     }
-    #themeCycleIcon.theme-icon-spin svg { animation: themeIconSpin 0.48s cubic-bezier(0.22, 1, 0.36, 1); }
 
-    /* Artisan Tactile Micro-Press Physics */
-    .chip, .btn-ghost-sm, .btn-primary-sm, .header-icon-btn, .palette-chip, .close-btn, .focus-thumb-tile, .text-link, .week-day-pill, .look-tab-pill {
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.24s ease, border-color 0.24s ease, color 0.22s ease, box-shadow 0.26s ease, opacity 0.22s ease;
+    #themeCycleIcon.theme-icon-spin svg {
+      animation: themeIconSpin 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Artisan Tactile Micro-Press Physics for Small & Action Buttons */
+    .chip,
+    .btn-ghost-sm,
+    .btn-primary-sm,
+    .header-icon-btn,
+    .palette-chip,
+    .close-btn,
+    .focus-thumb-tile,
+    .text-link,
+    .week-day-pill,
+    .look-tab-pill {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.24s ease,
+                  border-color 0.24s ease,
+                  color 0.22s ease,
+                  box-shadow 0.26s ease,
+                  opacity 0.22s ease;
       -webkit-tap-highlight-color: transparent;
     }
-    .nav-btn, .seg-btn { -webkit-tap-highlight-color: transparent; }
 
-    .chip:active, .btn-ghost-sm:active, .btn-primary-sm:active, .header-icon-btn:active, .palette-chip:active, .close-btn:active, .focus-thumb-tile:active, .week-day-pill:active, .look-tab-pill:active {
+    .chip:active,
+    .btn-ghost-sm:active,
+    .btn-primary-sm:active,
+    .header-icon-btn:active,
+    .palette-chip:active,
+    .close-btn:active,
+    .focus-thumb-tile:active,
+    .week-day-pill:active,
+    .look-tab-pill:active {
       transform: scale(0.93);
     }
 
     .btn-block {
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.24s ease, border-color 0.24s ease, color 0.22s ease, box-shadow 0.26s ease;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.24s ease,
+                  border-color 0.24s ease,
+                  color 0.22s ease,
+                  box-shadow 0.26s ease;
     }
-    .btn-block:active { transform: scale(0.975); }
+
+    .btn-block:active {
+      transform: scale(0.975);
+    }
 
     .fab-btn {
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, box-shadow 0.28s ease, background-color 0.24s ease;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.28s ease,
+                  box-shadow 0.28s ease,
+                  background-color 0.24s ease;
     }
-    .fab-btn:active { transform: scale(0.90); }
 
-    .ui-switch-track::after { transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1), width 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
-    .ui-switch:active .ui-switch-track::after { width: 22px; }
+    .fab-btn:active {
+      transform: scale(0.90);
+    }
 
-    .sync-details-chevron { transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1); }
-    @keyframes detailsBodyUnfold { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
-    .sync-details-card[open] > .sync-details-body { animation: detailsBodyUnfold 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
+    /* iOS-Style Elastic Switch Thumb */
+    .ui-switch-track::after {
+      transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1), width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
-    .nav-btn svg { transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), stroke-width 0.2s ease; }
-    .nav-btn:active svg { transform: scale(0.88); }
-    .nav-btn.active svg { transform: translateY(-1px) scale(1.05); }
+    .ui-switch:active .ui-switch-track::after {
+      width: 22px;
+    }
+
+    /* Smooth Accordion Chevron & Body Entrance on 「我的」 Cards */
+    .sync-details-chevron {
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes detailsBodyUnfold {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sync-details-card[open] > .sync-details-body {
+      animation: detailsBodyUnfold 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Subtle Active Nav Icon Lift */
+    .nav-btn svg {
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), stroke-width 0.2s ease;
+    }
+
+    .nav-btn:active svg {
+      transform: scale(0.88);
+    }
+
+    .nav-btn.active svg {
+      transform: translateY(-1px) scale(1.05);
+    }

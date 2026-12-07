@@ -1,4 +1,4 @@
-/* 衣匣 Wardrobe v3 — 模块 6/6：主页面渲染、液态动效、事件绑定、状态保活与启动入口 */
+/* 衣匣 Wardrobe v3.0 — 模块 6/6：主页面渲染、液态动效、事件绑定、状态保活与启动入口 */
 'use strict';
 
 /* ======================================================================
@@ -1158,10 +1158,16 @@
           const hex = resolveVisualHex(wish);
           const wDot = getColorDotAttrs(wish.color, wish.color === '多色/印花' && !wish.visualHex ? '' : hex);
           const seasonStr = formatSeasonsCompact(wish.seasons);
-          const isCooling = wish.status === 'cooling';
-          const statusBadge = isCooling
-            ? (info.isReady ? `<span class="pill-ready">冷静已满 · 可决策</span>` : `<span class="pill-cool tabular">剩 ${info.remaining} 天</span>`)
-            : `<span class="pill-dropped">已拔草 · 省 ${formatMoney(wish.price)}</span>`;
+          let statusBadge = '';
+          if (wish.status === 'cooling') {
+            statusBadge = info.isReady
+              ? `<span class="pill-ready">冷静已满 · 可决策</span>`
+              : `<span class="pill-cool tabular">剩 ${info.remaining} 天</span>`;
+          } else if (wish.status === 'dropped') {
+            statusBadge = `<span class="pill-dropped">已拔草 · 省 ${formatMoney(wish.price)}</span>`;
+          } else {
+            statusBadge = `<span class="pill-ready">已入橱</span>`;
+          }
 
           return `
             <article class="wish-card">
@@ -1188,7 +1194,7 @@
                     ${statusBadge}
                     <span class="tabular" style="color:var(--ink-muted);">${(wish.addedDate || '').startsWith(new Date().getFullYear() + '-') ? wish.addedDate.slice(5) : wish.addedDate} 加入</span>
                   </div>
-                  ${isCooling ? `
+                  ${wish.status === 'cooling' ? `
                     <div class="progress-track">
                       <div class="progress-fill ${info.isReady ? 'olive' : ''}" style="width:${info.pct}%;"></div>
                     </div>
@@ -1203,7 +1209,7 @@
                   <button class="btn-ghost-sm" data-delete-wish="${escapeHtml(wish.id)}" type="button" style="color:var(--danger);">删除</button>
                 </div>
                 <div class="outfit-btn-group">
-                  ${isCooling ? `
+                  ${wish.status === 'cooling' ? `
                     <button class="btn-ghost-sm" data-drop-wish="${escapeHtml(wish.id)}" type="button">拔草</button>
                     <button class="btn-primary-sm" data-buy-wish="${escapeHtml(wish.id)}" type="button">入橱</button>
                   ` : `
