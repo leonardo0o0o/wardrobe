@@ -226,50 +226,71 @@
             });
           });
 
-          // Body overscroll swipe:
-          // - Top-sheet: when scrolled to the bottom, swiping UP pulls the curtain up to dismiss!
-          // - Bottom-sheet: when scrolled to the top, swiping DOWN pulls the sheet down to dismiss!
+          // Body overscroll swipe (passive:false + immune to pointercancel while touch-dragging):
+          // - Top-sheet: once scrolled to bottom (or if content fits), swiping UP pulls curtain up to dismiss!
+          // - Bottom-sheet: once scrolled to top, swiping DOWN pulls sheet down to dismiss!
+          let bodyDragging = false;
           if (bodyEl) {
             let touchStartY = 0;
-            let bodyDragging = false;
+            let wasAtBottomOnStart = false;
+            let wasAtTopOnStart = false;
+
+            const isAtBottom = () => bodyEl.scrollTop + bodyEl.clientHeight >= bodyEl.scrollHeight - 4;
+            const isAtTop = () => bodyEl.scrollTop <= 2;
+
             bodyEl.addEventListener('touchstart', (e) => {
               if (e.touches.length !== 1) return;
               touchStartY = e.touches[0].clientY;
               bodyDragging = false;
+              wasAtBottomOnStart = isAtBottom();
+              wasAtTopOnStart = isAtTop();
             }, { passive: true });
+
             bodyEl.addEventListener('touchmove', (e) => {
               if (e.touches.length !== 1) return;
-              const dy = e.touches[0].clientY - touchStartY;
+              const curY = e.touches[0].clientY;
+              const dy = curY - touchStartY;
+
               if (isTopSheet()) {
-                const atBottom = bodyEl.scrollTop + bodyEl.clientHeight >= bodyEl.scrollHeight - 3;
-                if (!bodyDragging && atBottom && dy < -10) {
+                if (!bodyDragging && wasAtBottomOnStart && isAtBottom() && dy < -8) {
                   bodyDragging = true;
-                  startDrag(e.touches[0].clientY, null);
-                } else if (bodyDragging) {
-                  moveDrag(e.touches[0].clientY);
+                  startDrag(curY, null);
+                }
+                if (bodyDragging) {
+                  if (e.cancelable) e.preventDefault();
+                  moveDrag(curY);
                 }
               } else {
-                if (!bodyDragging && bodyEl.scrollTop <= 0 && dy > 10) {
+                if (!bodyDragging && wasAtTopOnStart && isAtTop() && dy > 8) {
                   bodyDragging = true;
-                  startDrag(e.touches[0].clientY, null);
-                } else if (bodyDragging) {
-                  moveDrag(e.touches[0].clientY);
+                  startDrag(curY, null);
+                }
+                if (bodyDragging) {
+                  if (e.cancelable) e.preventDefault();
+                  moveDrag(curY);
                 }
               }
-            }, { passive: true });
-            bodyEl.addEventListener('touchend', () => {
-              if (bodyDragging) { bodyDragging = false; endDrag(); }
-            }, { passive: true });
-            bodyEl.addEventListener('touchcancel', () => {
-              if (bodyDragging) { bodyDragging = false; endDrag(); }
-            }, { passive: true });
+            }, { passive: false });
+
+            const stopBodyDrag = () => {
+              if (bodyDragging) {
+                bodyDragging = false;
+                endDrag();
+              }
+            };
+            bodyEl.addEventListener('touchend', stopBodyDrag, { passive: true });
+            bodyEl.addEventListener('touchcancel', stopBodyDrag, { passive: true });
           }
 
           window.addEventListener('pointermove', (e) => {
-            if (dragging) moveDrag(e.clientY);
+            if (dragging && !bodyDragging) moveDrag(e.clientY);
           });
-          window.addEventListener('pointerup', endDrag);
-          window.addEventListener('pointercancel', endDrag);
+          window.addEventListener('pointerup', () => {
+            if (!bodyDragging) endDrag();
+          });
+          window.addEventListener('pointercancel', () => {
+            if (!bodyDragging) endDrag();
+          });
         });
       }
 
@@ -1141,8 +1162,14 @@
           state.dailyDraft.lockedIds = new Set([itemId]);
           state.dailyDraft.previewingNew = true;
           state.outfitsSubTab = 'calendar';
-          activateTabUI('outfits', true);
+          if (typeof switchToTab === 'function') {
+            switchToTab('outfits', true, true);
+          } else {
+            activateTabUI('outfits', true);
+            renderOutfits();
+          }
           generateWeatherRecommendation(false);
+          renderOutfits();
           showToast(`已锁定「${item.name}」并围绕它生成搭配`);
         });
         document.querySelectorAll('#detailModalBody [data-detail-try-outfit]').forEach(btn => {
@@ -1157,7 +1184,11 @@
             state.dailyDraft.lockedIds = new Set(valid);
             state.dailyDraft.previewingNew = true;
             state.outfitsSubTab = 'calendar';
-            activateTabUI('outfits', true);
+            if (typeof switchToTab === 'function') {
+              switchToTab('outfits', true, true);
+            } else {
+              activateTabUI('outfits', true);
+            }
             renderOutfits();
             showToast(`已载入「${o.name}」到今日穿搭`);
           });
@@ -1235,11 +1266,21 @@
         }
       }
 
+      function syncOutfitFormHeaderTitle(baseMode = null) {
+        const titleEl = document.getElementById('outfitFormTitle');
+        if (!titleEl) return;
+        if (baseMode) titleEl.dataset.baseMode = baseMode;
+        const base = titleEl.dataset.baseMode || '保存当前造型';
+        const val = (document.getElementById('outfitNameInput')?.value || '').trim();
+        titleEl.textContent = val ? `模板 · ${val}` : base;
+      }
+
       function openOutfitForm(editOutfitId = null, prefill = null) {
         const outfit = editOutfitId ? state.outfits.find(o => o.id === editOutfitId) : null;
-        document.getElementById('outfitFormTitle').textContent = outfit ? '编辑组合搭配' : (prefill ? '保存当前造型为固定搭配' : '新建组合搭配');
+        const baseMode = outfit ? '编辑搭配' : (prefill ? '保存当前造型为固定搭配' : '新建组合搭配');
         document.getElementById('outfitIdField').value = outfit ? outfit.id : '';
         document.getElementById('outfitNameInput').value = outfit ? outfit.name : (prefill?.name || '');
+        syncOutfitFormHeaderTitle(baseMode);
         document.getElementById('outfitNotesInput').value = outfit ? (outfit.notes || '') : (prefill?.notes || '');
         state.outfitDraft.selectedIds = new Set(outfit ? outfit.itemIds : (Array.isArray(prefill?.itemIds) ? prefill.itemIds : []));
         state.outfitDraft.scenes = outfit && Array.isArray(outfit.scenes) ? [...outfit.scenes] : (Array.isArray(prefill?.scenes) ? [...prefill.scenes] : []);

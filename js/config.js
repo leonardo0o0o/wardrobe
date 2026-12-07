@@ -581,6 +581,66 @@
         return Boolean(darkMediaQuery && darkMediaQuery.matches);
       }
 
+      let themeMorphTimer = null;
+
+      function transitionThemeChange(applyFn, sourceEvent = null) {
+        const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduceMotion) {
+          applyFn();
+          return;
+        }
+
+        // Compute origin point from tapped button or click coordinates
+        let x = window.innerWidth - 36;
+        let y = 28;
+        if (sourceEvent) {
+          if (typeof sourceEvent.clientX === 'number' && sourceEvent.clientX > 0) {
+            x = sourceEvent.clientX;
+            y = sourceEvent.clientY;
+          } else if (sourceEvent.currentTarget && sourceEvent.currentTarget.getBoundingClientRect) {
+            const r = sourceEvent.currentTarget.getBoundingClientRect();
+            x = r.left + r.width / 2;
+            y = r.top + r.height / 2;
+          }
+        }
+
+        // Layer 1: Native View Transitions circular ink-wash bloom (Android Chrome / modern desktop)
+        if (typeof document.startViewTransition === 'function') {
+          const maxRadius = Math.hypot(
+            Math.max(x, window.innerWidth - x),
+            Math.max(y, window.innerHeight - y)
+          );
+          const vt = document.startViewTransition(() => {
+            applyFn();
+          });
+          vt.ready.then(() => {
+            document.documentElement.animate(
+              {
+                clipPath: [
+                  `circle(0px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`,
+                  `circle(${maxRadius.toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`
+                ]
+              },
+              {
+                duration: 560,
+                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                pseudoElement: '::view-transition-new(root)'
+              }
+            );
+          }).catch(() => {});
+          return;
+        }
+
+        // Layer 2: Soft CSS color-morph fallback
+        document.documentElement.classList.add('theme-morphing');
+        applyFn();
+        if (themeMorphTimer) clearTimeout(themeMorphTimer);
+        themeMorphTimer = setTimeout(() => {
+          document.documentElement.classList.remove('theme-morphing');
+          themeMorphTimer = null;
+        }, 560);
+      }
+
       function applyTheme() {
         const pref = state.config.theme || 'system';
         document.documentElement.setAttribute('data-theme', pref);
@@ -609,6 +669,12 @@
               <span>${p.label}</span>
             </button>
           `).join('');
+        }
+        const appPill = document.getElementById('appearanceSummaryPill');
+        if (appPill) {
+          const prefObj = PALETTES.find(x => x.key === palPref) || PALETTES[0];
+          const modeTxt = state.config.theme === 'dark' ? '深色' : (state.config.theme === 'light' ? '浅色' : '跟随系统');
+          appPill.textContent = `${prefObj.label} · ${modeTxt}`;
         }
 
         // Update header theme icon & tooltip

@@ -894,9 +894,17 @@
         }
       }
 
+      function syncTripPackHeaderTitle(cityOverride = '') {
+        const titleEl = document.getElementById('tripPackTitle');
+        if (!titleEl) return;
+        const city = (cityOverride || state.tripPack.destCity?.name || '').trim();
+        titleEl.textContent = city ? `行李 · ${city}` : '出行胶囊行李';
+      }
+
       async function fetchTripDestWeather(city) {
         if (!city) return;
         state.tripPack.destCity = city;
+        syncTripPackHeaderTitle(city.name);
         state.tripPack.loading = true;
         const sumEl = document.getElementById('tripPackSummary');
         if (sumEl) sumEl.innerHTML = `<strong>正在拉取「${escapeHtml(city.name)}」未来 16 日天气预报...</strong>`;
@@ -1005,6 +1013,7 @@
       }
 
       function renderTripPackModal() {
+        syncTripPackHeaderTitle();
         const items = state.tripPack.itemIds.map(id => state.items.find(i => i.id === id)).filter(Boolean);
         const packed = items.filter(i => state.tripPack.checkedIds.has(i.id)).length;
         const sumEl = document.getElementById('tripPackSummary');
@@ -1081,8 +1090,14 @@
         state.dailyDraft.lockedIds = new Set([picked.id]);
         state.dailyDraft.previewingNew = true;
         state.outfitsSubTab = 'calendar';
-        activateTabUI('outfits', true);
+        if (typeof switchToTab === 'function') {
+          switchToTab('outfits', true, true);
+        } else {
+          activateTabUI('outfits', true);
+          renderOutfits();
+        }
         generateWeatherRecommendation(false);
+        renderOutfits();
 
         const matchHint = tempMatched.length > 0
           ? `保暖${wLevel}档，适配今日 ${todayTemp}°C`

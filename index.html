@@ -567,49 +567,56 @@
           <button id="compressLargePhotosBtn" class="btn-block btn-outline" style="margin-top:10px; height:36px; font-size:12px; display:none;" type="button">一键瘦身大图（>150 KB 自动重压缩）</button>
         </div>
 
-        <!-- 界面与外观 -->
+        <!-- 界面与外观 (默认折叠，显示当前配色摘要) -->
         <div class="panel-card">
-          <div class="panel-header">
-            <h2 class="panel-title">界面与外观</h2>
-            <span class="panel-subtitle ui-verbose-hint">偏好自动同步</span>
-          </div>
-          <div class="segmented three" style="margin-bottom:10px;">
-            <button id="themeOptSystem" class="seg-btn active" data-set-theme="system" type="button">跟随系统</button>
-            <button id="themeOptLight" class="seg-btn" data-set-theme="light" type="button">浅色纸感</button>
-            <button id="themeOptDark" class="seg-btn" data-set-theme="dark" type="button">深色暖炭</button>
-          </div>
-          <div style="font-size:12px; font-weight:600; color:var(--ink-secondary); margin-top:4px;">杂志配色方案</div>
-          <div id="palettePickerGrid" class="palette-grid"></div>
-          <div class="setting-row">
-            <div>
-              <div class="setting-info-title">天气微光氛围渲染</div>
-              <div class="setting-info-desc">根据晴/雨/寒冬给天气卡片与人偶舞台叠加极淡环境光</div>
+          <details id="appearanceDetails" class="sync-details-card">
+            <summary>
+              <h2 class="panel-title">界面与外观</h2>
+              <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                <span id="appearanceSummaryPill" class="sync-status-pill">原纸橄榄 · 跟随系统</span>
+                <span class="sync-details-chevron">▾</span>
+              </div>
+            </summary>
+            <div class="sync-details-body">
+              <div class="segmented three" style="margin-bottom:10px;">
+                <button id="themeOptSystem" class="seg-btn active" data-set-theme="system" type="button">跟随系统</button>
+                <button id="themeOptLight" class="seg-btn" data-set-theme="light" type="button">浅色纸感</button>
+                <button id="themeOptDark" class="seg-btn" data-set-theme="dark" type="button">深色暖炭</button>
+              </div>
+              <div style="font-size:12px; font-weight:600; color:var(--ink-secondary); margin-top:4px;">杂志配色方案</div>
+              <div id="palettePickerGrid" class="palette-grid"></div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-info-title">天气微光氛围渲染</div>
+                  <div class="setting-info-desc">根据晴/雨/寒冬给天气卡片与人偶舞台叠加极淡环境光</div>
+                </div>
+                <label class="ui-switch">
+                  <input id="settingWeatherAtmosphere" type="checkbox" checked />
+                  <span class="ui-switch-track"></span>
+                </label>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-info-title">底部导航仅显示图标</div>
+                  <div class="setting-info-desc">关闭底部栏文字，释放更大主界面视觉空间</div>
+                </div>
+                <label class="ui-switch">
+                  <input id="settingHideNavLabels" type="checkbox" />
+                  <span class="ui-switch-track"></span>
+                </label>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-info-title">极简无提示模式</div>
+                  <div class="setting-info-desc">隐藏表单说明与引导文案，适合熟练后日常使用</div>
+                </div>
+                <label class="ui-switch">
+                  <input id="settingMinimalUi" type="checkbox" />
+                  <span class="ui-switch-track"></span>
+                </label>
+              </div>
             </div>
-            <label class="ui-switch">
-              <input id="settingWeatherAtmosphere" type="checkbox" checked />
-              <span class="ui-switch-track"></span>
-            </label>
-          </div>
-          <div class="setting-row">
-            <div>
-              <div class="setting-info-title">底部导航仅显示图标</div>
-              <div class="setting-info-desc">关闭底部栏文字，释放更大主界面视觉空间</div>
-            </div>
-            <label class="ui-switch">
-              <input id="settingHideNavLabels" type="checkbox" />
-              <span class="ui-switch-track"></span>
-            </label>
-          </div>
-          <div class="setting-row">
-            <div>
-              <div class="setting-info-title">极简无提示模式</div>
-              <div class="setting-info-desc">隐藏表单说明与引导文案，适合熟练后日常使用</div>
-            </div>
-            <label class="ui-switch">
-              <input id="settingMinimalUi" type="checkbox" />
-              <span class="ui-switch-track"></span>
-            </label>
-          </div>
+          </details>
         </div>
 
         <!-- 离线数据迁移 -->
@@ -647,38 +654,47 @@
           <pre id="mdPreviewBox" class="md-preview"></pre>
         </div>
 
-        <!-- 吃灰榜阈值设置 -->
+        <!-- 吃灰榜阈值设置 (默认折叠) -->
         <div class="panel-card">
-          <div class="panel-header">
-            <h2 class="panel-title">吃灰榜阈值设置</h2>
-            <span class="panel-subtitle ui-verbose-hint">即时保存</span>
-          </div>
-          <div class="setting-row">
-            <div>
-              <div class="setting-info-title">未穿提醒天数</div>
-              <div class="setting-info-desc">距上次穿着超过该天数则进入吃灰榜</div>
+          <details id="idleSettingsDetails" class="sync-details-card">
+            <summary>
+              <h2 class="panel-title">吃灰榜阈值设置</h2>
+              <span class="sync-details-chevron">▾</span>
+            </summary>
+            <div class="sync-details-body">
+              <div class="setting-row">
+                <div>
+                  <div class="setting-info-title">未穿提醒天数</div>
+                  <div class="setting-info-desc">距上次穿着超过该天数则进入吃灰榜</div>
+                </div>
+                <input id="settingIdleDays" class="num-input-sm tabular" type="number" min="7" max="365" value="60" />
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-info-title">零穿闲置天数</div>
+                  <div class="setting-info-desc">购入满该天数仍为 0 次穿着则预警</div>
+                </div>
+                <input id="settingZeroWearDays" class="num-input-sm tabular" type="number" min="1" max="365" value="30" />
+              </div>
             </div>
-            <input id="settingIdleDays" class="num-input-sm tabular" type="number" min="7" max="365" value="60" />
-          </div>
-          <div class="setting-row">
-            <div>
-              <div class="setting-info-title">零穿闲置天数</div>
-              <div class="setting-info-desc">购入满该天数仍为 0 次穿着则预警</div>
-            </div>
-            <input id="settingZeroWearDays" class="num-input-sm tabular" type="number" min="1" max="365" value="30" />
-          </div>
+          </details>
         </div>
 
-        <!-- 示例数据与重置 -->
+        <!-- 示例数据与重置 (默认折叠防误触) -->
         <div class="panel-card">
-          <div class="panel-header">
-            <h2 class="panel-title">数据与示例管理</h2>
-          </div>
-          <div class="action-stack">
-            <button id="clearDemoBtn" class="btn-block btn-outline" type="button">仅清空示例数据（保留我的衣物）</button>
-            <button id="resetAllBtn" class="btn-block btn-danger-outline" type="button">清空全部本地数据 / 重置</button>
-            <button id="reseedDemoBtn" class="text-link" type="button" style="text-align:center; padding:4px;">重新写入演示用示例数据</button>
-          </div>
+          <details id="dangerZoneDetails" class="sync-details-card">
+            <summary>
+              <h2 class="panel-title">数据与示例管理</h2>
+              <span class="sync-details-chevron">▾</span>
+            </summary>
+            <div class="sync-details-body">
+              <div class="action-stack">
+                <button id="clearDemoBtn" class="btn-block btn-outline" type="button">仅清空示例数据（保留我的衣物）</button>
+                <button id="resetAllBtn" class="btn-block btn-danger-outline" type="button">清空全部本地数据 / 重置</button>
+                <button id="reseedDemoBtn" class="text-link" type="button" style="text-align:center; padding:4px;">重新写入演示用示例数据</button>
+              </div>
+            </div>
+          </details>
         </div>
 
         <!-- 离线使用提示 -->
@@ -918,26 +934,26 @@
   <!-- ========================================================================
        MODAL 3: Create / Edit Outfit
        ======================================================================== -->
-  <div id="outfitFormModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="outfitFormTitle">
-    <div class="modal-sheet">
+  <div id="outfitFormModal" class="modal-backdrop top-sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="outfitFormTitle">
+    <div class="modal-sheet top-sheet">
       <div class="modal-header">
-        <h3 id="outfitFormTitle" class="modal-title">新建组合搭配</h3>
+        <h3 id="outfitFormTitle" class="modal-title" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding-right:8px;">新建组合搭配</h3>
         <button class="close-btn" data-close="outfitFormModal" type="button" aria-label="关闭">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
       <div class="modal-body">
         <input id="outfitIdField" type="hidden" />
+        <div class="form-group" style="margin-bottom:10px;">
+          <label class="form-label" for="outfitNameInput">搭配名称 *</label>
+          <input id="outfitNameInput" class="form-input" type="text" placeholder="如：冬季通勤极简套、周末咖啡馆松弛风" maxlength="40" />
+        </div>
         <div class="outfit-modal-preview">
           <div id="outfitModalAvatarWrap"></div>
           <div style="flex:1; min-width:0;">
             <div style="font-size:12px; font-weight:600; color:var(--ink);">小人偶实时试穿预览</div>
             <div id="outfitModalPreviewMeta" class="ui-verbose-hint" style="font-size:11px; color:var(--ink-secondary); margin-top:3px; line-height:1.45;">勾选下方单品即可实时换装，保存后将以小人偶形式按主题陈列。</div>
           </div>
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="outfitNameInput">搭配名称 *</label>
-          <input id="outfitNameInput" class="form-input" type="text" placeholder="如：冬季通勤极简套、周末咖啡馆松弛风" maxlength="40" />
         </div>
         <div class="form-group">
           <label class="form-label">适用场景标签<span class="form-hint">（可多选，用于今日场景筛选）</span></label>
@@ -1000,8 +1016,8 @@
   <!-- ========================================================================
        MODAL 5: Add / Edit Wishlist Item (Cooling-Off Period)
        ======================================================================== -->
-  <div id="wishFormModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="wishFormTitle">
-    <div class="modal-sheet">
+  <div id="wishFormModal" class="modal-backdrop top-sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="wishFormTitle">
+    <div class="modal-sheet top-sheet">
       <div class="modal-header">
         <h3 id="wishFormTitle" class="modal-title">加入买前冷静期</h3>
         <button class="close-btn" data-close="wishFormModal" type="button" aria-label="关闭">
@@ -1297,8 +1313,8 @@
   <!-- ========================================================================
        MODAL 12: Wishlist Virtual Pairing & Redundancy Explorer
        ======================================================================== -->
-  <div id="wishPairModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="wishPairTitle">
-    <div class="modal-sheet">
+  <div id="wishPairModal" class="modal-backdrop top-sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="wishPairTitle">
+    <div class="modal-sheet top-sheet">
       <div class="modal-header">
         <h3 id="wishPairTitle" class="modal-title">买前搭配可能性预览</h3>
         <button class="close-btn" data-close="wishPairModal" type="button" aria-label="关闭">
@@ -1316,10 +1332,10 @@
   <!-- ========================================================================
        MODAL 13: Travel / Trip Capsule Packing List
        ======================================================================== -->
-  <div id="tripPackModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tripPackTitle">
-    <div class="modal-sheet">
+  <div id="tripPackModal" class="modal-backdrop top-sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="tripPackTitle">
+    <div class="modal-sheet top-sheet">
       <div class="modal-header">
-        <h3 id="tripPackTitle" class="modal-title">出行胶囊行李清单</h3>
+        <h3 id="tripPackTitle" class="modal-title" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding-right:8px;">出行胶囊行李</h3>
         <button class="close-btn" data-close="tripPackModal" type="button" aria-label="关闭">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>

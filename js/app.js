@@ -1,4 +1,4 @@
-/* 衣匣 Wardrobe v24 — 模块 6/6：主页面渲染、液态动效、事件绑定、状态保活与启动入口 */
+/* 衣匣 Wardrobe v30 — 模块 6/6：主页面渲染、液态动效、事件绑定、状态保活与启动入口 */
 'use strict';
 
 /* ======================================================================
@@ -480,7 +480,34 @@
         }
       }
 
-      function renderWardrobe(allowCascade = true) {
+      let lastWardrobeRenderKey = '';
+
+      function computeWardrobeRenderKey() {
+        const f = state.filters;
+        const sel = state.batchMode ? Array.from(state.batchSelectedIds).sort().join(',') : '';
+        const itemSig = state.items.map(i =>
+          `${i.id}:${i.updatedAt || 0}:${i.wearCount || 0}:${i.inLaundry ? 1 : 0}:${i.location || ''}:${i.muteAlerts ? 1 : 0}:${i.image ? i.image.length : 0}`
+        ).join('|');
+        return [
+          itemSig,
+          f.location, f.category, f.silhouette, f.color, f.season,
+          f.incompleteOnly ? 1 : 0, f.laundryOnly ? 1 : 0, f.cooledOnly ? 1 : 0,
+          f.search, f.sort,
+          state.batchMode ? 1 : 0, sel,
+          state.extraFiltersOpen ? 1 : 0,
+          state.config.imageFitMode || 'cover',
+          state.config.idleDays || 60,
+          state.config.zeroWearDays || 30
+        ].join('§');
+      }
+
+      function renderWardrobe(allowCascade = true, force = false) {
+        const nextKey = computeWardrobeRenderKey();
+        const gridElCheck = document.getElementById('wardrobeGrid');
+        if (!force && nextKey === lastWardrobeRenderKey && gridElCheck && gridElCheck.childElementCount > 0) {
+          return;
+        }
+        lastWardrobeRenderKey = nextKey;
         const totalCount = state.items.length;
         const paidItems = state.items.filter(hasPaidPrice);
         const totalValue = paidItems.reduce((sum, i) => sum + (Number(i.price) || 0), 0);
@@ -544,7 +571,7 @@
             <article class="item-card ${state.batchMode ? 'batch-selectable' : ''} ${isSelected ? 'batch-selected' : ''} ${animateCascade && idx < 10 ? 'cascade-in' : ''}" ${animateCascade && idx < 10 ? `style="--stagger:${idx * 24}ms;"` : ''} data-open-detail="${escapeHtml(item.id)}">
               <div class="item-photo-wrap">
                 ${item.image
-                  ? `<img class="item-photo" src="${item.image}" alt="${escapeHtml(item.name)}" loading="lazy" />`
+                  ? `<img class="item-photo" src="${item.image}" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async" />`
                   : renderNoPhotoCard(item)
                 }
                 ${sizeFitBadge ? `<span class="badge-size">${escapeHtml(sizeFitBadge)}</span>` : ''}
@@ -1134,12 +1161,12 @@
           let statusBadge = '';
           if (wish.status === 'cooling') {
             statusBadge = info.isReady
-              ? `<span class="pill-ready">冷静已满 · 可决策</span>`
-              : `<span class="pill-cool tabular">剩 ${info.remaining} 天</span>`;
+              ? `<span class="pill-ready">冷静期已满 · 可理性决策</span>`
+              : `<span class="pill-cool tabular">冷静中 · 还剩 ${info.remaining} 天</span>`;
           } else if (wish.status === 'dropped') {
-            statusBadge = `<span class="pill-dropped">已拔草 · 省 ${formatMoney(wish.price)}</span>`;
+            statusBadge = `<span class="pill-dropped">已理性拔草 · 省下 ${formatMoney(wish.price)}</span>`;
           } else {
-            statusBadge = `<span class="pill-ready">已入橱</span>`;
+            statusBadge = `<span class="pill-ready">已确认购入并转入衣橱</span>`;
           }
 
           return `
@@ -1147,7 +1174,7 @@
               <div class="wish-top">
                 <div class="wish-thumb-box">
                   ${wish.image
-                    ? `<img src="${wish.image}" alt="${escapeHtml(wish.name)}" loading="lazy" />`
+                    ? `<img src="${wish.image}" alt="${escapeHtml(wish.name)}" loading="lazy" decoding="async" />`
                     : `<span class="${wDot.cls}" style="width:24px;height:24px;${wDot.style}margin-bottom:4px;"></span><span style="font-size:10px;color:var(--ink-secondary);padding:0 4px;">${escapeHtml(wish.subColor || wish.color)}</span>`
                   }
                 </div>
@@ -1165,7 +1192,7 @@
                   ${wish.material ? `<div class="item-material-line" style="margin-top:2px;">材质：${escapeHtml(wish.material)}</div>` : ''}
                   <div class="wish-status-row" style="margin-top:6px;">
                     ${statusBadge}
-                    <span class="tabular" style="color:var(--ink-muted);">${(wish.addedDate || '').startsWith(new Date().getFullYear() + '-') ? wish.addedDate.slice(5) : wish.addedDate} 加入</span>
+                    <span class="tabular" style="color:var(--ink-muted);">${wish.addedDate} 加入</span>
                   </div>
                   ${wish.status === 'cooling' ? `
                     <div class="progress-track">
@@ -1177,16 +1204,16 @@
               ${wish.reason ? `<div class="wish-reason">${escapeHtml(wish.reason)}</div>` : ''}
               <div class="wish-actions">
                 <div class="outfit-btn-group">
-                  <button class="btn-ghost-sm" data-pair-wish="${escapeHtml(wish.id)}" type="button" style="color:var(--accent-olive); border-color:var(--accent-olive-border); background:var(--accent-olive-soft); font-weight:600;">试穿</button>
+                  <button class="btn-ghost-sm" data-pair-wish="${escapeHtml(wish.id)}" type="button" style="color:var(--accent-olive); border-color:var(--accent-olive-border); background:var(--accent-olive-soft); font-weight:600;">搭配试穿</button>
                   <button class="btn-ghost-sm" data-edit-wish="${escapeHtml(wish.id)}" type="button">编辑</button>
                   <button class="btn-ghost-sm" data-delete-wish="${escapeHtml(wish.id)}" type="button" style="color:var(--danger);">删除</button>
                 </div>
                 <div class="outfit-btn-group">
                   ${wish.status === 'cooling' ? `
-                    <button class="btn-ghost-sm" data-drop-wish="${escapeHtml(wish.id)}" type="button">拔草</button>
-                    <button class="btn-primary-sm" data-buy-wish="${escapeHtml(wish.id)}" type="button">入橱</button>
+                    <button class="btn-ghost-sm" data-drop-wish="${escapeHtml(wish.id)}" type="button">理性拔草</button>
+                    <button class="btn-primary-sm" data-buy-wish="${escapeHtml(wish.id)}" type="button">转入衣橱</button>
                   ` : `
-                    <button class="btn-ghost-sm" data-reopen-wish="${escapeHtml(wish.id)}" type="button">再种草</button>
+                    <button class="btn-ghost-sm" data-reopen-wish="${escapeHtml(wish.id)}" type="button">放回冷静期</button>
                   `}
                 </div>
               </div>
@@ -1894,7 +1921,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
 
       function renderAll() {
         applyTheme();
-        renderWardrobe();
+        renderWardrobe(false, true);
         renderOutfits();
         renderWishlist();
         renderInsights();
@@ -1938,7 +1965,14 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         if (tab === 'wishlist') lastRenderedWishlistFilter = state.wishlistFilter;
 
         activateTabUI(tab, scrollTop, animateFlow, explicitDir);
-        if (tab === 'wardrobe') renderWardrobe(false);
+        if (tab === 'wardrobe') {
+          const gridNow = document.getElementById('wardrobeGrid');
+          if (gridNow && gridNow.childElementCount > 0 && computeWardrobeRenderKey() !== lastWardrobeRenderKey) {
+            setTimeout(() => renderWardrobe(false), 180);
+          } else {
+            renderWardrobe(false);
+          }
+        }
         else if (tab === 'backup') renderBackupTab();
         else if (tab === 'insights') renderInsights();
         else if (tab === 'outfits') renderOutfits();
@@ -1980,7 +2014,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         const isInsideHorizontalScroller = (node) => {
           let cur = node;
           while (cur && cur !== mainEl && cur !== document.body) {
-            if (cur.matches && cur.matches('input, textarea, select, canvas, .filter-scroll, .quick-bar-scroll, .week-days-row, .color-dna-grid, .modal-backdrop')) {
+            if (cur.matches && cur.matches('input, textarea, select, canvas, .filter-scroll, .quick-bar-scroll, .week-days-row, .color-dna-grid, .temp-timeline, .modal-backdrop')) {
               return true;
             }
             if (cur.scrollWidth > cur.clientWidth + 6) {
@@ -2087,15 +2121,34 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
       function bindNavAndHeaderEvents() {
         document.querySelectorAll('.nav-btn').forEach(btn => {
           btn.addEventListener('click', () => {
-            switchToTab(btn.dataset.tab, true, true);
+            const tab = btn.dataset.tab;
+            if (tab === 'wishlist') {
+              const needResetSub = state.wishlistFilter !== 'cooling';
+              state.wishlistFilter = 'cooling';
+              if (tab === state.activeTab) {
+                if (needResetSub) { renderWishlist(); scheduleUiStateSave(); }
+                if (window.scrollY > 12) window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+              }
+            } else if (tab === 'outfits') {
+              const needResetSub = state.outfitsSubTab !== 'calendar';
+              state.outfitsSubTab = 'calendar';
+              if (tab === state.activeTab) {
+                if (needResetSub) { renderOutfits(); scheduleUiStateSave(); }
+                if (window.scrollY > 12) window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+              }
+            }
+            switchToTab(tab, true, true);
           });
         });
 
         document.getElementById('headerSyncBtn').addEventListener('click', () => {
           if (!isGithubSyncConfigured(state.syncConfig)) {
-            const backupNav = document.querySelector('.nav-btn[data-tab="backup"]');
-            if (backupNav) backupNav.click();
-            setTimeout(() => document.getElementById('cloudSyncCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+            switchToTab('backup', true, true);
+            const ghDetails = document.getElementById('cloudSyncDetails');
+            if (ghDetails) ghDetails.open = true;
+            setTimeout(() => document.getElementById('cloudSyncCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
             showToast('请先启用并填写 GitHub 私有库同步配置');
             return;
           }
@@ -2128,22 +2181,41 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           renderWardrobe();
         });
 
-        document.getElementById('themeCycleBtn').addEventListener('click', async () => {
+        document.getElementById('themeCycleBtn').addEventListener('click', async (e) => {
           const order = ['system', 'light', 'dark'];
           const next = order[(order.indexOf(state.config.theme || 'system') + 1) % order.length];
           state.config.theme = next;
+          const iconWrap = document.getElementById('themeCycleIcon');
+          if (iconWrap) {
+            iconWrap.classList.remove('theme-icon-spin');
+            void iconWrap.offsetWidth;
+            iconWrap.classList.add('theme-icon-spin');
+          }
+          transitionThemeChange(() => {
+            applyTheme();
+            requestAnimationFrame(() => syncAllSegmentedControls(false));
+          }, e);
           await db.put('settings', state.config);
-          renderAll();
+          markLocalDirty();
           const labels = { system: '外观已设为跟随系统', light: '已切换为浅色纸感模式', dark: '已切换为深色暖炭模式' };
           showToast(labels[next]);
         });
 
+        const appDetEl = document.getElementById('appearanceDetails');
+        if (appDetEl) {
+          appDetEl.addEventListener('toggle', () => {
+            if (appDetEl.open) requestAnimationFrame(() => syncAllSegmentedControls(false));
+          });
+        }
         document.querySelectorAll('[data-set-theme]').forEach(btn => {
-          btn.addEventListener('click', async () => {
+          btn.addEventListener('click', async (e) => {
             state.config.theme = btn.dataset.setTheme;
+            transitionThemeChange(() => {
+              applyTheme();
+              requestAnimationFrame(() => syncAllSegmentedControls(false));
+            }, e);
             await db.put('settings', state.config);
             markLocalDirty();
-            renderAll();
           });
         });
         const palGridEl = document.getElementById('palettePickerGrid');
@@ -2152,9 +2224,11 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
             const btn = e.target.closest('[data-set-palette]');
             if (!btn) return;
             state.config.palette = btn.dataset.setPalette;
+            transitionThemeChange(() => {
+              applyTheme();
+            }, e);
             await db.put('settings', state.config);
             markLocalDirty();
-            applyTheme();
             const palMeta = PALETTES.find(x => x.key === state.config.palette);
             showToast(`已切换配色：${palMeta ? palMeta.label : state.config.palette}`);
           });
@@ -2682,6 +2756,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           }
           const cityInp = document.getElementById('tripCityInput');
           if (cityInp) cityInp.value = state.tripPack.destCity?.name || '';
+          syncTripPackHeaderTitle();
           const resBox = document.getElementById('tripCityResults');
           if (resBox) { resBox.style.display = 'none'; resBox.innerHTML = ''; }
           generateTripCapsule(false);
@@ -2689,6 +2764,9 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         });
         document.getElementById('tripCitySearchBtn').addEventListener('click', () => {
           searchTripCities(document.getElementById('tripCityInput').value);
+        });
+        document.getElementById('tripCityInput').addEventListener('input', (e) => {
+          syncTripPackHeaderTitle(e.target.value);
         });
         document.getElementById('tripCityInput').addEventListener('keydown', (e) => {
           if (e.key === 'Enter') { e.preventDefault(); searchTripCities(e.target.value); }
@@ -3039,6 +3117,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           state.outfitDraft.selectedIds.has(id) ? state.outfitDraft.selectedIds.delete(id) : state.outfitDraft.selectedIds.add(id);
           renderOutfitPicker();
         });
+        document.getElementById('outfitNameInput').addEventListener('input', () => syncOutfitFormHeaderTitle());
         document.getElementById('saveOutfitBtn').addEventListener('click', saveOutfitForm);
       }
 

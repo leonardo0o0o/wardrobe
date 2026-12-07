@@ -605,10 +605,11 @@
         setVal('gdClientIdInput', d.clientId);
         const monthInp = document.getElementById('gdArchiveMonthInput');
         if (monthInp && !monthInp.value) monthInp.value = getLocalDateStr().slice(0, 7);
+        // Auto-collapse configured sync & archive cards to keep 「我的」 clean and prevent accidental taps
         const ghDetails = document.getElementById('cloudSyncDetails');
-        if (ghDetails) ghDetails.open = isGithubSyncConfigured(state.syncConfig) || state.syncConfig.provider === 'github';
+        if (ghDetails) ghDetails.open = false;
         const gdDetails = document.getElementById('gdriveArchiveDetails');
-        if (gdDetails) gdDetails.open = isGdriveConfigured(state.syncConfig);
+        if (gdDetails) gdDetails.open = false;
         updateSyncUI();
       }
 

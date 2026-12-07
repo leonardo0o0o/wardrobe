@@ -4647,21 +4647,9 @@
     /* ==========================================================================
        v22: Graceful Unhurried Motion, Detent Sheet, Subview Glide & Compact UI
        ========================================================================== */
-    /* 1. Single-line non-wrapping Wishlist action row */
-    .wish-actions {
-      gap: 6px;
-      flex-wrap: nowrap;
-    }
-
-    .wish-actions .outfit-btn-group {
-      gap: 5px;
-      flex-wrap: nowrap;
-    }
-
-    .wish-actions button {
-      white-space: nowrap;
-      padding: 5px 9px;
-      font-size: 11.5px;
+    /* 1. Modal body overscroll containment so swipe-up-to-dismiss never fights page scroll */
+    .modal-body {
+      overscroll-behavior-y: contain;
     }
 
     /* 2. Smooth Accordion Glide for Wardrobe Extra Filters */
@@ -4720,24 +4708,7 @@
       opacity: 1;
     }
 
-    /* 4. One-Handed Two-Detent Bottom Sheet for Item Detail (Mobile) */
-    @media (max-width: 767px) {
-      .modal-sheet.detent-sheet {
-        height: 68dvh;
-        max-height: 68dvh;
-        border-radius: 22px 22px 0 0;
-        transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1), height 0.44s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.44s cubic-bezier(0.22, 1, 0.36, 1);
-      }
-
-      .modal-sheet.detent-sheet.sheet-expanded {
-        height: 92dvh;
-        max-height: 92dvh;
-      }
-
-      .modal-sheet.detent-sheet.dragging {
-        transition: none !important;
-      }
-    }
+    /* (detent-sheet superseded by top-sheet in v23) */
 
     /* 5. Outfits Subview Directional Cross-Glide (今日穿搭 ↔ 搭配模板) */
     .outfits-subview-stage {
@@ -4902,4 +4873,165 @@
 
     #wishlistContainer.subview-enter-left {
       animation: subviewEnterLeft 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* ==========================================================================
+       v25: 60fps Wardrobe Virtualization & Smooth Containment
+       ========================================================================== */
+    .item-card {
+      content-visibility: auto;
+      contain-intrinsic-size: 165px 248px;
+      contain: layout style paint;
+    }
+
+    .wish-card {
+      content-visibility: auto;
+      contain-intrinsic-size: 320px 180px;
+      contain: layout style paint;
+    }
+
+    .tab-panel.slide-from-right,
+    .tab-panel.slide-from-left,
+    .tab-panel.exiting-left,
+    .tab-panel.exiting-right {
+      will-change: transform, opacity;
+    }
+
+    /* ==========================================================================
+       v28: Watercolor Theme Bloom & Artisan Tactile Button Micro-Interactions
+       ========================================================================== */
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+
+    ::view-transition-old(root) {
+      z-index: 1;
+    }
+
+    ::view-transition-new(root) {
+      z-index: 9999;
+    }
+
+    /* Soft fallback color-morph when View Transitions API is unavailable */
+    html.theme-morphing body,
+    html.theme-morphing .app-header,
+    html.theme-morphing .bottom-nav,
+    html.theme-morphing .panel-card,
+    html.theme-morphing .today-card,
+    html.theme-morphing .today-avatar-stage,
+    html.theme-morphing .metrics-bar,
+    html.theme-morphing .item-card,
+    html.theme-morphing .wish-card,
+    html.theme-morphing .chip,
+    html.theme-morphing .segmented,
+    html.theme-morphing .btn-block,
+    html.theme-morphing .modal-sheet {
+      transition: background-color 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+                  color 0.42s ease,
+                  border-color 0.48s ease,
+                  box-shadow 0.48s ease !important;
+    }
+
+    /* Delicate Theme Icon Spin-Morph */
+    @keyframes themeIconSpin {
+      0% { transform: rotate(-110deg) scale(0.76); opacity: 0.45; }
+      65% { transform: rotate(12deg) scale(1.06); opacity: 1; }
+      100% { transform: rotate(0deg) scale(1); opacity: 1; }
+    }
+
+    #themeCycleIcon.theme-icon-spin svg {
+      animation: themeIconSpin 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Artisan Tactile Micro-Press Physics for Small & Action Buttons */
+    .chip,
+    .btn-ghost-sm,
+    .btn-primary-sm,
+    .header-icon-btn,
+    .palette-chip,
+    .close-btn,
+    .focus-thumb-tile,
+    .text-link,
+    .week-day-pill,
+    .look-tab-pill {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.24s ease,
+                  border-color 0.24s ease,
+                  color 0.22s ease,
+                  box-shadow 0.26s ease,
+                  opacity 0.22s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .chip:active,
+    .btn-ghost-sm:active,
+    .btn-primary-sm:active,
+    .header-icon-btn:active,
+    .palette-chip:active,
+    .close-btn:active,
+    .focus-thumb-tile:active,
+    .week-day-pill:active,
+    .look-tab-pill:active {
+      transform: scale(0.93);
+    }
+
+    .btn-block {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.24s ease,
+                  border-color 0.24s ease,
+                  color 0.22s ease,
+                  box-shadow 0.26s ease;
+    }
+
+    .btn-block:active {
+      transform: scale(0.975);
+    }
+
+    .fab-btn {
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.28s ease,
+                  box-shadow 0.28s ease,
+                  background-color 0.24s ease;
+    }
+
+    .fab-btn:active {
+      transform: scale(0.90);
+    }
+
+    /* iOS-Style Elastic Switch Thumb */
+    .ui-switch-track::after {
+      transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1), width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ui-switch:active .ui-switch-track::after {
+      width: 22px;
+    }
+
+    /* Smooth Accordion Chevron & Body Entrance on 「我的」 Cards */
+    .sync-details-chevron {
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes detailsBodyUnfold {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sync-details-card[open] > .sync-details-body {
+      animation: detailsBodyUnfold 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Subtle Active Nav Icon Lift */
+    .nav-btn svg {
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), stroke-width 0.2s ease;
+    }
+
+    .nav-btn:active svg {
+      transform: scale(0.88);
+    }
+
+    .nav-btn.active svg {
+      transform: translateY(-1px) scale(1.05);
     }
