@@ -808,7 +808,13 @@
           tlLbls.innerHTML = `<span>早 ${fmtT(dayWeather.morningTemp)}</span><span>午 ${fmtT(dayWeather.noonTemp)}</span><span>晚 ${fmtT(dayWeather.eveningTemp)}</span>`;
         }
 
-        const activeScene = getActiveSceneForDate(selectedDate);
+        let activeScene = getActiveSceneForDate(selectedDate);
+        const rawLooksForScene = state.config.dailyLooks && Array.isArray(state.config.dailyLooks[selectedDate])
+          ? state.config.dailyLooks[selectedDate] : [];
+        if (rawLooksForScene.length > 0 && !state.dailyDraft.previewingNew) {
+          const curLk = rawLooksForScene[Math.max(0, Math.min(state.dailyDraft.activeLookIdx || 0, rawLooksForScene.length - 1))];
+          if (curLk && curLk.label) activeScene = curLk.label;
+        }
         const sceneLbl = document.getElementById('todaySceneLabel');
         if (sceneLbl) sceneLbl.textContent = activeScene;
 
@@ -3521,8 +3527,13 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           const chip = e.target.closest('[data-select-scene]');
           if (!chip) return;
           const sc = chip.dataset.selectScene;
+          const dStr = state.calendar.selectedDate;
           state.config.activeScene = sc;
-          state.config.dailyMeta = { ...(state.config.dailyMeta || {}), [state.calendar.selectedDate]: { ...(state.config.dailyMeta?.[state.calendar.selectedDate] || {}), scene: sc } };
+          state.config.dailyMeta = { ...(state.config.dailyMeta || {}), [dStr]: { ...(state.config.dailyMeta?.[dStr] || {}), scene: sc } };
+          if (!state.dailyDraft.previewingNew && state.config.dailyLooks && Array.isArray(state.config.dailyLooks[dStr]) && state.config.dailyLooks[dStr].length > 0) {
+            const lkIdx = Math.max(0, Math.min(state.dailyDraft.activeLookIdx || 0, state.config.dailyLooks[dStr].length - 1));
+            state.config.dailyLooks[dStr][lkIdx] = { ...state.config.dailyLooks[dStr][lkIdx], label: sc };
+          }
           await db.put('settings', state.config);
           markLocalDirty();
           closeModal('sceneModal');
@@ -3535,9 +3546,14 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           if (!val) { showToast('请填写场景名称'); return; }
           const scenes = getUserScenes();
           if (!scenes.includes(val)) scenes.push(val);
+          const dStr = state.calendar.selectedDate;
           state.config.scenes = scenes;
           state.config.activeScene = val;
-          state.config.dailyMeta = { ...(state.config.dailyMeta || {}), [state.calendar.selectedDate]: { ...(state.config.dailyMeta?.[state.calendar.selectedDate] || {}), scene: val } };
+          state.config.dailyMeta = { ...(state.config.dailyMeta || {}), [dStr]: { ...(state.config.dailyMeta?.[dStr] || {}), scene: val } };
+          if (!state.dailyDraft.previewingNew && state.config.dailyLooks && Array.isArray(state.config.dailyLooks[dStr]) && state.config.dailyLooks[dStr].length > 0) {
+            const lkIdx = Math.max(0, Math.min(state.dailyDraft.activeLookIdx || 0, state.config.dailyLooks[dStr].length - 1));
+            state.config.dailyLooks[dStr][lkIdx] = { ...state.config.dailyLooks[dStr][lkIdx], label: val };
+          }
           await db.put('settings', state.config);
           markLocalDirty();
           if (inp) inp.value = '';
@@ -3615,7 +3631,13 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           if (!selBtn) return;
           const val = selBtn.dataset.selectLook;
           if (val === 'new') return;
-          state.dailyDraft.activeLookIdx = Number(val) || 0;
+          const nextIdx = Number(val) || 0;
+          if (!state.dailyDraft.previewingNew && state.dailyDraft.activeLookIdx === nextIdx) {
+            renderSceneManageList();
+            openModal('sceneModal');
+            return;
+          }
+          state.dailyDraft.activeLookIdx = nextIdx;
           state.dailyDraft.previewingNew = false;
           state.dailyDraft.creatingNewLook = false;
           renderCalendar();
