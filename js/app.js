@@ -1,4 +1,4 @@
-/* 衣匣 Wardrobe v30 — 模块 6/6：主页面渲染、液态动效、事件绑定、状态保活与启动入口 */
+/* 衣匣 Wardrobe v3 — 模块 6/6：主页面渲染、液态动效、事件绑定、状态保活与启动入口 */
 'use strict';
 
 /* ======================================================================
@@ -1158,16 +1158,10 @@
           const hex = resolveVisualHex(wish);
           const wDot = getColorDotAttrs(wish.color, wish.color === '多色/印花' && !wish.visualHex ? '' : hex);
           const seasonStr = formatSeasonsCompact(wish.seasons);
-          let statusBadge = '';
-          if (wish.status === 'cooling') {
-            statusBadge = info.isReady
-              ? `<span class="pill-ready">冷静已满 · 可决策</span>`
-              : `<span class="pill-cool tabular">剩 ${info.remaining} 天</span>`;
-          } else if (wish.status === 'dropped') {
-            statusBadge = `<span class="pill-dropped">已拔草 · 省 ${formatMoney(wish.price)}</span>`;
-          } else {
-            statusBadge = `<span class="pill-ready">已入橱</span>`;
-          }
+          const isCooling = wish.status === 'cooling';
+          const statusBadge = isCooling
+            ? (info.isReady ? `<span class="pill-ready">冷静已满 · 可决策</span>` : `<span class="pill-cool tabular">剩 ${info.remaining} 天</span>`)
+            : `<span class="pill-dropped">已拔草 · 省 ${formatMoney(wish.price)}</span>`;
 
           return `
             <article class="wish-card">
@@ -1194,7 +1188,7 @@
                     ${statusBadge}
                     <span class="tabular" style="color:var(--ink-muted);">${(wish.addedDate || '').startsWith(new Date().getFullYear() + '-') ? wish.addedDate.slice(5) : wish.addedDate} 加入</span>
                   </div>
-                  ${wish.status === 'cooling' ? `
+                  ${isCooling ? `
                     <div class="progress-track">
                       <div class="progress-fill ${info.isReady ? 'olive' : ''}" style="width:${info.pct}%;"></div>
                     </div>
@@ -1209,7 +1203,7 @@
                   <button class="btn-ghost-sm" data-delete-wish="${escapeHtml(wish.id)}" type="button" style="color:var(--danger);">删除</button>
                 </div>
                 <div class="outfit-btn-group">
-                  ${wish.status === 'cooling' ? `
+                  ${isCooling ? `
                     <button class="btn-ghost-sm" data-drop-wish="${escapeHtml(wish.id)}" type="button">拔草</button>
                     <button class="btn-primary-sm" data-buy-wish="${escapeHtml(wish.id)}" type="button">入橱</button>
                   ` : `
@@ -2765,11 +2759,9 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         document.getElementById('tripCitySearchBtn').addEventListener('click', () => {
           searchTripCities(document.getElementById('tripCityInput').value);
         });
-        const tripCityInpEl = document.getElementById('tripCityInput');
-        if (tripCityInpEl) {
-          tripCityInpEl.addEventListener('input', (e) => { if (!e.isComposing) syncTripPackHeaderTitle(e.target.value); });
-          tripCityInpEl.addEventListener('compositionend', (e) => syncTripPackHeaderTitle(e.target.value));
-        }
+        document.getElementById('tripCityInput').addEventListener('input', (e) => {
+          syncTripPackHeaderTitle(e.target.value);
+        });
         document.getElementById('tripCityInput').addEventListener('keydown', (e) => {
           if (e.key === 'Enter') { e.preventDefault(); searchTripCities(e.target.value); }
         });
@@ -3119,11 +3111,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           state.outfitDraft.selectedIds.has(id) ? state.outfitDraft.selectedIds.delete(id) : state.outfitDraft.selectedIds.add(id);
           renderOutfitPicker();
         });
-        const outfitNameInpEl = document.getElementById('outfitNameInput');
-        if (outfitNameInpEl) {
-          outfitNameInpEl.addEventListener('input', (e) => { if (!e.isComposing) syncOutfitFormHeaderTitle(); });
-          outfitNameInpEl.addEventListener('compositionend', () => syncOutfitFormHeaderTitle());
-        }
+        document.getElementById('outfitNameInput').addEventListener('input', () => syncOutfitFormHeaderTitle());
         document.getElementById('saveOutfitBtn').addEventListener('click', saveOutfitForm);
       }
 
@@ -3397,11 +3385,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           state.formDraft.warmth = Number(btn.dataset.pickWarmth) || 0;
           renderFormWarmthPicker();
         });
-        const matInp = document.getElementById('itemMaterialInput');
-        if (matInp) {
-          matInp.addEventListener('input', (e) => { if (!e.isComposing) renderFormWarmthPicker(); });
-          matInp.addEventListener('compositionend', renderFormWarmthPicker);
-        }
+        document.getElementById('itemMaterialInput').addEventListener('input', renderFormWarmthPicker);
         document.getElementById('formMutePicker').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-pick-mute]');
           if (!btn) return;
@@ -4349,8 +4333,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         ['itemFormModal', 'wishFormModal', 'outfitFormModal'].forEach(mid => {
           const el = document.getElementById(mid);
           if (!el) return;
-          el.addEventListener('input', (e) => { if (!e.isComposing) scheduleFormDraftSave(); });
-          el.addEventListener('compositionend', scheduleFormDraftSave);
+          el.addEventListener('input', scheduleFormDraftSave);
           el.addEventListener('change', scheduleFormDraftSave);
           el.addEventListener('click', (e) => {
             if (e.target.closest('button, label, .picker-tile')) {

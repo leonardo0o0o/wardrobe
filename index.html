@@ -781,7 +781,7 @@
 
         <div class="form-group">
           <label class="form-label" for="itemNameInput">单品名称 *</label>
-          <input id="itemNameInput" class="form-input" type="text" placeholder="如：藏青立领羽绒服、原色亚麻衬衫" required autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+          <input id="itemNameInput" class="form-input" type="text" placeholder="如：藏青立领羽绒服、原色亚麻衬衫" required maxlength="60" />
         </div>
 
         <div class="form-row-2">
@@ -791,7 +791,7 @@
           </div>
           <div class="form-group">
             <label class="form-label" for="itemSizeInput">尺码</label>
-            <input id="itemSizeInput" class="form-input" type="text" placeholder="M / 170/82A / 42" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+            <input id="itemSizeInput" class="form-input" type="text" placeholder="M / 170/82A / 42" maxlength="24" />
           </div>
         </div>
 
@@ -831,13 +831,13 @@
             <label class="form-label" for="itemSubColorInput" style="margin-bottom:4px;">
               专属色名 / 花纹备注<span class="form-hint">（选填，仅用于本单品记忆与搜索）</span>
             </label>
-            <input id="itemSubColorInput" class="form-input" style="padding:8px 10px; font-size:13px;" type="text" placeholder="如：66号靛蓝、蓝白细条纹、06紫灰（可留空）" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+            <input id="itemSubColorInput" class="form-input" style="padding:8px 10px; font-size:13px;" type="text" placeholder="如：66号靛蓝、蓝白细条纹、06紫灰（可留空）" maxlength="24" />
           </div>
         </div>
 
         <div class="form-group">
           <label class="form-label" for="itemMaterialInput">材质成分</label>
-          <input id="itemMaterialInput" class="form-input" type="text" placeholder="如：100% 美丽诺羊毛、重磅纯棉、90%白鸭绒" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+          <input id="itemMaterialInput" class="form-input" type="text" placeholder="如：100% 美丽诺羊毛、重磅纯棉、90%白鸭绒" maxlength="60" />
         </div>
 
         <div class="form-row-2">
@@ -946,7 +946,7 @@
         <input id="outfitIdField" type="hidden" />
         <div class="form-group" style="margin-bottom:10px;">
           <label class="form-label" for="outfitNameInput">搭配名称 *</label>
-          <input id="outfitNameInput" class="form-input" type="text" placeholder="如：冬季通勤极简套、周末咖啡馆松弛风" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+          <input id="outfitNameInput" class="form-input" type="text" placeholder="如：冬季通勤极简套、周末咖啡馆松弛风" maxlength="40" />
         </div>
         <div class="outfit-modal-preview">
           <div id="outfitModalAvatarWrap"></div>
@@ -961,7 +961,7 @@
         </div>
         <div class="form-group">
           <label class="form-label" for="outfitNotesInput">温度 / 搭配备注</label>
-          <input id="outfitNotesInput" class="form-input" type="text" placeholder="如：5-12°C 晴天、舒适步行" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+          <input id="outfitNotesInput" class="form-input" type="text" placeholder="如：5-12°C 晴天、舒适步行" maxlength="80" />
         </div>
         <div class="form-group" style="margin-bottom:4px;">
           <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
@@ -1041,7 +1041,7 @@
 
         <div class="form-group">
           <label class="form-label" for="wishNameInput">想买的单品 *</label>
-          <input id="wishNameInput" class="form-input" type="text" placeholder="如：驼色双面呢大衣、棕色切尔西靴" required autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+          <input id="wishNameInput" class="form-input" type="text" placeholder="如：驼色双面呢大衣、棕色切尔西靴" required maxlength="60" />
         </div>
 
         <div class="form-row-2">
@@ -1066,14 +1066,14 @@
             <div id="wishShadeRow" class="shade-row"></div>
           </div>
           <div style="margin-top:8px;">
-            <input id="wishSubColorInput" class="form-input" style="padding:8px 10px; font-size:13px;" type="text" placeholder="专属色名备注（选填，如：暖驼色、焦糖棕...）" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+            <input id="wishSubColorInput" class="form-input" style="padding:8px 10px; font-size:13px;" type="text" placeholder="专属色名备注（选填，如：暖驼色、焦糖棕...）" maxlength="24" />
           </div>
         </div>
 
         <div class="form-row-2">
           <div class="form-group">
             <label class="form-label" for="wishMaterialInput">材质</label>
-            <input id="wishMaterialInput" class="form-input" type="text" placeholder="如：100% 澳洲羊毛" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+            <input id="wishMaterialInput" class="form-input" type="text" placeholder="如：100% 澳洲羊毛" maxlength="50" />
           </div>
           <div class="form-group">
             <label class="form-label" for="wishCoolDaysInput">冷静期天数</label>
@@ -1159,7 +1159,7 @@
         <div class="form-group" style="margin-bottom:4px;">
           <label class="form-label" for="newSceneInput">添加新场景<span class="form-hint">（自动随配置同步到云端）</span></label>
           <div class="input-with-btn">
-            <input id="newSceneInput" class="form-input" type="text" placeholder="如：兼职授课、咖啡馆、运动、约会..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+            <input id="newSceneInput" class="form-input" type="text" placeholder="如：兼职授课、咖啡馆、运动、约会..." maxlength="16" />
             <button id="addSceneBtn" class="btn-dark" style="padding:0 14px; border-radius:var(--radius-sm); font-size:12px; font-weight:600; flex-shrink:0;" type="button">添加</button>
           </div>
         </div>
@@ -1222,7 +1222,7 @@
       </div>
       <div class="modal-body" style="padding:12px 16px;">
         <div id="sketchNameRow" class="form-group" style="margin-bottom:10px; display:none;">
-          <input id="sketchNameInput" class="form-input" style="padding:8px 10px; font-size:13px;" type="text" placeholder="给这个手绘廓形起个名字（如：古巴领短袖、阔腿弯刀裤）" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+          <input id="sketchNameInput" class="form-input" style="padding:8px 10px; font-size:13px;" type="text" placeholder="给这个手绘廓形起个名字（如：古巴领短袖、阔腿弯刀裤）" maxlength="16" />
         </div>
 
         <div id="sketchHairLayerRow" class="segmented" style="margin-bottom:10px; display:none;">

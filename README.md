@@ -1,27 +1,14 @@
-# 衣匣 · Wardrobe (v30)
+# 衣匣 · Wardrobe V3
 
-极简杂志感离线个人衣橱与智能搭配 PWA（零构建，直接部署 GitHub Pages）。
+极简杂志感离线个人衣橱 PWA（零构建，直接上传 GitHub Pages 即可使用）。
 
-## 文件结构
+## 目录结构
 
-```text
-.
-├── .nojekyll
-├── index.html          # 应用骨架与 14 个弹窗视图
-├── styles.css          # 5 套手工杂志配色（含深浅双态）、天气微光渲染与 Apple 级物理动效
-├── sw.js               # 离线缓存 Service Worker (wardrobe-shell-v30)
-└── js/
-    ├── config.js       # 配色系统、季节流转、天气氛围与默认配置
-    ├── svg-avatar.js   # 极简分层穿搭人偶 SVG 引擎与单品剪影库
-    ├── db-sync.js      # IndexedDB 持久化、多套记录合并、GitHub 私有库同步与 Drive 归档
-    ├── outfit-ai.js    # HSL 色轮和谐度推荐引擎、16 天天气预报与吃灰盲盒
-    ├── modals.js       # 弹窗物理阻尼、点击源点展开/回弹、下拉手势关闭与表单交互
-    └── app.js          # 5 大主界面渲染、Tab 优雅退场编排、状态保活与启动入口
-```
-
-## v30 升级亮点
-
-- **5 套手工杂志配色 + 随季节流转**：原纸橄榄、雾蓝青瓷、红茶陶土、松烟墨韵、苔藓森林（均含浅色/深色双态），支持按春夏秋冬自动流转。
-- **天气微光氛围渲染**：可自由开关，根据晴/雨/寒冬为天气卡片与人偶舞台叠加 8%–16% 极淡环境光，保持衣物与色相墙色彩零偏差。
-- **Apple 级空间动效与编排**：点击衣物卡片/缩略图/洞察条目从源点展开并回弹收起；底栏弹窗支持 iOS 把手 1:1 跟手下拉关闭；底层页面景深退让；Tab 切换退场漂移；衣橱卡片错落入场；人偶换装柔和落位。
-- **6 模块均衡架构**：从原 `app.js` 拆出独立 `js/modals.js`，零打包、保持对 GitHub Pages 与离线单文件合成的 100% 兼容。
+- `.nojekyll`：关闭 GitHub Pages Jekyll 解析
+- `index.html` / `styles.css` / `sw.js`：页面骨架、杂志主题样式与离线缓存（`wardrobe-shell-v3`）
+- `js/config.js`：5 套手工配色、随季节流转与天气微光
+- `js/svg-avatar.js`：极简分层人偶与衣物剪影引擎
+- `js/db-sync.js`：IndexedDB 本地存储、GitHub 私有库同步与 Google Drive 月度归档
+- `js/outfit-ai.js`：HSL 色轮搭配、16 天天气预报、胶囊行李与吃灰盲盒
+- `js/modals.js`：顶部/底部双形态抽屉、手势收起、边缘漫水取色与表单交互
+- `js/app.js`：5 大主界面、7 站环形左右滑页、虚拟化渲染与启动入口
