@@ -4647,9 +4647,25 @@
     /* ==========================================================================
        v22: Graceful Unhurried Motion, Detent Sheet, Subview Glide & Compact UI
        ========================================================================== */
-    /* 1. Modal body overscroll containment so swipe-up-to-dismiss never fights page scroll */
-    .modal-body {
-      overscroll-behavior-y: contain;
+    /* 1. Full-width single-row 5-button Wishlist action bar */
+    .wish-actions.cols-5 {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .wish-actions.cols-4 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.6fr;
+      gap: 6px;
+    }
+
+    .wish-actions button {
+      white-space: nowrap;
+      justify-content: center;
+      padding: 6px 4px;
+      font-size: 12px;
+      width: 100%;
     }
 
     /* 2. Smooth Accordion Glide for Wardrobe Extra Filters */

@@ -1202,20 +1202,16 @@
                 </div>
               </div>
               ${wish.reason ? `<div class="wish-reason">${escapeHtml(wish.reason)}</div>` : ''}
-              <div class="wish-actions">
-                <div class="outfit-btn-group">
-                  <button class="btn-ghost-sm" data-pair-wish="${escapeHtml(wish.id)}" type="button" style="color:var(--accent-olive); border-color:var(--accent-olive-border); background:var(--accent-olive-soft); font-weight:600;">搭配试穿</button>
-                  <button class="btn-ghost-sm" data-edit-wish="${escapeHtml(wish.id)}" type="button">编辑</button>
-                  <button class="btn-ghost-sm" data-delete-wish="${escapeHtml(wish.id)}" type="button" style="color:var(--danger);">删除</button>
-                </div>
-                <div class="outfit-btn-group">
-                  ${wish.status === 'cooling' ? `
-                    <button class="btn-ghost-sm" data-drop-wish="${escapeHtml(wish.id)}" type="button">理性拔草</button>
-                    <button class="btn-primary-sm" data-buy-wish="${escapeHtml(wish.id)}" type="button">转入衣橱</button>
-                  ` : `
-                    <button class="btn-ghost-sm" data-reopen-wish="${escapeHtml(wish.id)}" type="button">放回冷静期</button>
-                  `}
-                </div>
+              <div class="wish-actions ${wish.status === 'cooling' ? 'cols-5' : 'cols-4'}">
+                <button class="btn-ghost-sm" data-pair-wish="${escapeHtml(wish.id)}" type="button" style="color:var(--accent-olive); border-color:var(--accent-olive-border); background:var(--accent-olive-soft); font-weight:600;">试穿</button>
+                <button class="btn-ghost-sm" data-edit-wish="${escapeHtml(wish.id)}" type="button">编辑</button>
+                <button class="btn-ghost-sm" data-delete-wish="${escapeHtml(wish.id)}" type="button" style="color:var(--danger);">删除</button>
+                ${wish.status === 'cooling' ? `
+                  <button class="btn-ghost-sm" data-drop-wish="${escapeHtml(wish.id)}" type="button">拔草</button>
+                  <button class="btn-primary-sm" data-buy-wish="${escapeHtml(wish.id)}" type="button">入橱</button>
+                ` : `
+                  <button class="btn-ghost-sm" data-reopen-wish="${escapeHtml(wish.id)}" type="button">放回冷静期</button>
+                `}
               </div>
             </article>
           `;

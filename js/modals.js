@@ -226,71 +226,50 @@
             });
           });
 
-          // Body overscroll swipe (passive:false + immune to pointercancel while touch-dragging):
-          // - Top-sheet: once scrolled to bottom (or if content fits), swiping UP pulls curtain up to dismiss!
-          // - Bottom-sheet: once scrolled to top, swiping DOWN pulls sheet down to dismiss!
-          let bodyDragging = false;
+          // Body overscroll swipe:
+          // - Top-sheet: when scrolled to the bottom, swiping UP pulls the curtain up to dismiss!
+          // - Bottom-sheet: when scrolled to the top, swiping DOWN pulls the sheet down to dismiss!
           if (bodyEl) {
             let touchStartY = 0;
-            let wasAtBottomOnStart = false;
-            let wasAtTopOnStart = false;
-
-            const isAtBottom = () => bodyEl.scrollTop + bodyEl.clientHeight >= bodyEl.scrollHeight - 4;
-            const isAtTop = () => bodyEl.scrollTop <= 2;
-
+            let bodyDragging = false;
             bodyEl.addEventListener('touchstart', (e) => {
               if (e.touches.length !== 1) return;
               touchStartY = e.touches[0].clientY;
               bodyDragging = false;
-              wasAtBottomOnStart = isAtBottom();
-              wasAtTopOnStart = isAtTop();
             }, { passive: true });
-
             bodyEl.addEventListener('touchmove', (e) => {
               if (e.touches.length !== 1) return;
-              const curY = e.touches[0].clientY;
-              const dy = curY - touchStartY;
-
+              const dy = e.touches[0].clientY - touchStartY;
               if (isTopSheet()) {
-                if (!bodyDragging && wasAtBottomOnStart && isAtBottom() && dy < -8) {
+                const atBottom = bodyEl.scrollTop + bodyEl.clientHeight >= bodyEl.scrollHeight - 3;
+                if (!bodyDragging && atBottom && dy < -10) {
                   bodyDragging = true;
-                  startDrag(curY, null);
-                }
-                if (bodyDragging) {
-                  if (e.cancelable) e.preventDefault();
-                  moveDrag(curY);
+                  startDrag(e.touches[0].clientY, null);
+                } else if (bodyDragging) {
+                  moveDrag(e.touches[0].clientY);
                 }
               } else {
-                if (!bodyDragging && wasAtTopOnStart && isAtTop() && dy > 8) {
+                if (!bodyDragging && bodyEl.scrollTop <= 0 && dy > 10) {
                   bodyDragging = true;
-                  startDrag(curY, null);
-                }
-                if (bodyDragging) {
-                  if (e.cancelable) e.preventDefault();
-                  moveDrag(curY);
+                  startDrag(e.touches[0].clientY, null);
+                } else if (bodyDragging) {
+                  moveDrag(e.touches[0].clientY);
                 }
               }
-            }, { passive: false });
-
-            const stopBodyDrag = () => {
-              if (bodyDragging) {
-                bodyDragging = false;
-                endDrag();
-              }
-            };
-            bodyEl.addEventListener('touchend', stopBodyDrag, { passive: true });
-            bodyEl.addEventListener('touchcancel', stopBodyDrag, { passive: true });
+            }, { passive: true });
+            bodyEl.addEventListener('touchend', () => {
+              if (bodyDragging) { bodyDragging = false; endDrag(); }
+            }, { passive: true });
+            bodyEl.addEventListener('touchcancel', () => {
+              if (bodyDragging) { bodyDragging = false; endDrag(); }
+            }, { passive: true });
           }
 
           window.addEventListener('pointermove', (e) => {
-            if (dragging && !bodyDragging) moveDrag(e.clientY);
+            if (dragging) moveDrag(e.clientY);
           });
-          window.addEventListener('pointerup', () => {
-            if (!bodyDragging) endDrag();
-          });
-          window.addEventListener('pointercancel', () => {
-            if (!bodyDragging) endDrag();
-          });
+          window.addEventListener('pointerup', endDrag);
+          window.addEventListener('pointercancel', endDrag);
         });
       }
 
