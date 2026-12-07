@@ -1,4 +1,4 @@
-/* 衣匣 Wardrobe v17 — 模块 1/5：常量、工具函数、全局状态、主题与图片压缩 */
+/* 衣匣 Wardrobe v3.1 — 模块 1/7：常量、工具函数、全局状态、主题与图片压缩 */
 'use strict';
 
 /* ======================================================================
@@ -10,6 +10,7 @@
       const WEATHER_CACHE_KEY = 'MinimalWardrobe_WeatherCache_v1';
       const DEFAULT_SCENES = ['日常上课', '通勤外出', '休闲放松', '运动户外'];
       const GD_SESSION_TOKEN_KEY = 'MinimalWardrobe_GDToken_v1';
+      const ONBOARDING_DONE_KEY = 'MinimalWardrobe_Onboarding_v31';
 
       const CATEGORIES = ['外套', '上装', '打底', '裤装', '鞋履', '包袋', '配饰'];
       const CATEGORY_ORDER = Object.fromEntries(CATEGORIES.map((c, idx) => [c, idx]));
@@ -406,7 +407,9 @@
           palette: 'olive', // 'olive' | 'celadon' | 'terracotta' | 'ink' | 'moss' | 'season'
           weatherAtmosphere: true,
           hideNavLabels: false,
-          minimalUi: false
+          minimalUi: false,
+          tempOffset: 0,
+          onboardingDone: false
         },
         syncConfig: {
           key: 'syncConfig',
@@ -561,6 +564,8 @@
         },
         detailItemId: null,
         detailFitCover: false,
+        detailWishId: null,
+        detailWishFitCover: false,
         lastKnownToday: getLocalDateStr(todayDate),
         uiStateTimer: null,
         draftSaveTimer: null,

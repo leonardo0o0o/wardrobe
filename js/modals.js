@@ -1,4 +1,4 @@
-/* 衣匣 Wardrobe v24 — 模块 5/6：弹窗物理动效、下滑关闭手势与单品/搭配/愿望单表单 */
+/* 衣匣 Wardrobe v3.1 — 模块 5/7：弹窗物理动效、下滑关闭手势与单品/搭配/愿望单表单 */
 'use strict';
 
 /* ======================================================================
@@ -126,7 +126,20 @@
         syncModalShellDepth();
       }
 
+      let activeSheetDrag = null;
+
       function initModalSwipeGestures() {
+        // Single global pointer listener shared across all modal sheets (replaces 14x3 per-modal listeners)
+        window.addEventListener('pointermove', (e) => {
+          if (activeSheetDrag) activeSheetDrag.moveDrag(e.clientY);
+        }, { passive: true });
+        window.addEventListener('pointerup', () => {
+          if (activeSheetDrag) activeSheetDrag.endDrag();
+        }, { passive: true });
+        window.addEventListener('pointercancel', () => {
+          if (activeSheetDrag) activeSheetDrag.endDrag();
+        }, { passive: true });
+
         document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
           const sheet = backdrop.querySelector('.modal-sheet');
           const header = sheet ? sheet.querySelector('.modal-header') : null;
@@ -135,6 +148,7 @@
           if (!sheet || !header) return;
 
           const isTopSheet = () => sheet.classList.contains('top-sheet') && window.innerWidth < 768;
+          const isCanvasModal = backdrop.id === 'sketchStudioModal' || backdrop.id === 'eyedropperModal';
 
           if (!sheet.querySelector('.sheet-grabber')) {
             const grabber = document.createElement('div');
@@ -142,8 +156,8 @@
             sheet.insertBefore(grabber, sheet.firstChild);
           }
 
-          let bottomZone = null;
-          if (sheet.classList.contains('top-sheet') && !sheet.querySelector('.sheet-grabber-bottom-zone')) {
+          let bottomZone = sheet.querySelector('.sheet-grabber-bottom-zone');
+          if (sheet.classList.contains('top-sheet') && !bottomZone) {
             bottomZone = document.createElement('div');
             bottomZone.className = 'sheet-grabber-bottom-zone';
             bottomZone.innerHTML = '<div class="sheet-grabber-bottom"></div>';
@@ -155,33 +169,22 @@
           let deltaY = 0;
           let dragging = false;
 
-          const startDrag = (clientY, target) => {
-            if (target && target.closest('button, input, select, textarea, a')) return;
-            startY = clientY;
-            startTime = performance.now();
-            deltaY = 0;
-            dragging = true;
-            sheet.classList.add('dragging');
-          };
-
           const moveDrag = (clientY) => {
             if (!dragging) return;
             const raw = clientY - startY;
             if (isTopSheet()) {
-              // Top drop-down curtain: swipe UP (raw < 0) moves 1:1 to dismiss; pulling down has gentle rubber resistance
               deltaY = raw < 0 ? raw : raw * 0.14;
               sheet.style.transform = `translate3d(0, ${deltaY.toFixed(1)}px, 0)`;
               if (deltaY < 0) {
-                const fade = Math.max(0.22, 1 - Math.abs(deltaY) / 360);
-                backdrop.style.background = `rgba(24, 24, 22, ${(0.38 * fade).toFixed(3)})`;
+                const fade = Math.max(0.22, 1 - Math.abs(deltaY) / 340);
+                backdrop.style.background = `rgba(24, 24, 22, ${(0.40 * fade).toFixed(3)})`;
               }
             } else {
-              // Bottom sheet: swipe DOWN (raw > 0) moves 1:1 to dismiss
               deltaY = raw > 0 ? raw : raw * 0.16;
               sheet.style.transform = `translate3d(0, ${deltaY.toFixed(1)}px, 0)`;
               if (deltaY > 0) {
                 const fade = Math.max(0.25, 1 - deltaY / 380);
-                backdrop.style.background = `rgba(24, 24, 22, ${(0.38 * fade).toFixed(3)})`;
+                backdrop.style.background = `rgba(24, 24, 22, ${(0.40 * fade).toFixed(3)})`;
               }
             }
           };
@@ -189,26 +192,39 @@
           const endDrag = () => {
             if (!dragging) return;
             dragging = false;
+            if (activeSheetDrag && activeSheetDrag.backdrop === backdrop) {
+              activeSheetDrag = null;
+            }
             sheet.classList.remove('dragging');
             backdrop.style.background = '';
             const elapsed = Math.max(16, performance.now() - startTime);
             const velocity = deltaY / elapsed;
 
             const shouldDismiss = isTopSheet()
-              ? (deltaY < -72 || (deltaY < -32 && velocity < -0.45))
+              ? (deltaY < -64 || (deltaY < -28 && velocity < -0.42))
               : (deltaY > 82 || (deltaY > 36 && velocity > 0.5));
 
             if (shouldDismiss) {
               sheet.style.transform = '';
               closeModal(backdrop.id);
             } else {
-              sheet.style.transition = 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)';
+              sheet.style.transition = 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)';
               sheet.style.transform = 'translate3d(0, 0, 0)';
               setTimeout(() => {
                 sheet.style.transition = '';
                 sheet.style.transform = '';
-              }, 400);
+              }, 380);
             }
+          };
+
+          const startDrag = (clientY, target) => {
+            if (target && target.closest('button, input, select, textarea, a, label')) return;
+            startY = clientY;
+            startTime = performance.now();
+            deltaY = 0;
+            dragging = true;
+            activeSheetDrag = { backdrop, moveDrag, endDrag };
+            sheet.classList.add('dragging');
           };
 
           const topGrab = sheet.querySelector('.sheet-grabber');
@@ -222,23 +238,21 @@
             }
             handle.addEventListener('pointerdown', (e) => {
               if (e.button && e.button !== 0) return;
+              if (window.innerWidth >= 768) return;
               startDrag(e.clientY, e.target);
             });
           });
 
-          // Body overscroll swipe:
-          // - Top-sheet: when scrolled to the bottom, swiping UP pulls the curtain up to dismiss!
-          // - Bottom-sheet: when scrolled to the top, swiping DOWN pulls the sheet down to dismiss!
-          if (bodyEl) {
+          if (bodyEl && !isCanvasModal) {
             let touchStartY = 0;
             let bodyDragging = false;
             bodyEl.addEventListener('touchstart', (e) => {
-              if (e.touches.length !== 1) return;
+              if (e.touches.length !== 1 || window.innerWidth >= 768) return;
               touchStartY = e.touches[0].clientY;
               bodyDragging = false;
             }, { passive: true });
             bodyEl.addEventListener('touchmove', (e) => {
-              if (e.touches.length !== 1) return;
+              if (e.touches.length !== 1 || window.innerWidth >= 768) return;
               const dy = e.touches[0].clientY - touchStartY;
               if (isTopSheet()) {
                 const atBottom = bodyEl.scrollTop + bodyEl.clientHeight >= bodyEl.scrollHeight - 3;
@@ -264,12 +278,6 @@
               if (bodyDragging) { bodyDragging = false; endDrag(); }
             }, { passive: true });
           }
-
-          window.addEventListener('pointermove', (e) => {
-            if (dragging) moveDrag(e.clientY);
-          });
-          window.addEventListener('pointerup', endDrag);
-          window.addEventListener('pointercancel', endDrag);
         });
       }
 
@@ -592,6 +600,7 @@
           seasons: [...state.formDraft.seasons],
           location: state.formDraft.location,
           inLaundry: existing ? Boolean(existing.inLaundry) : false,
+          wearsSinceWash: existing ? (Number(existing.wearsSinceWash) || 0) : 0,
           muteAlerts: Boolean(state.formDraft.muteAlerts),
           wishOrigin: existing && existing.wishOrigin ? existing.wishOrigin : null,
           iconType: pickedIcon,
@@ -973,7 +982,7 @@
       }
 
       /* ======================================================================
-         17. Item Detail Drawer
+         17. Compact One-Hand Top-Sheet Drawers (Item Detail & Wishlist Detail)
          ====================================================================== */
       function renderDetailModal(itemId, originEl = null) {
         const item = state.items.find(i => i.id === itemId);
@@ -988,41 +997,36 @@
         const fitStr = FIT_CATEGORIES.has(item.category) ? (item.fit || '') : '';
         const recentHistory = Array.isArray(item.wearHistory) ? item.wearHistory.slice(0, 12) : [];
         const seasonStr = formatSeasonsCompact(item.seasons);
+        const wearsSinceWash = Number(item.wearsSinceWash) || 0;
+        const cpwColor = !hasPrice(item)
+          ? 'var(--accent-earth)'
+          : (Number(item.price) === 0 ? 'var(--ink-secondary)' : (item.wearCount > 0 ? 'var(--accent-olive)' : 'var(--accent-earth)'));
 
         document.getElementById('detailItemName').textContent = item.name;
         document.getElementById('detailModalBody').innerHTML = `
-          <div id="detailHeroBox" class="detail-hero ${state.detailFitCover ? 'cover' : ''}" style="cursor:pointer;">
+          <div id="detailHeroBox" class="detail-hero compact-hero ${state.detailFitCover ? 'cover' : ''}" style="cursor:pointer;">
             ${item.image
-              ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" /><span class="detail-fit-hint">点击切换比例</span>`
+              ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" /><span class="detail-fit-hint">点图切比例</span>`
               : renderNoPhotoCard(item)
             }
           </div>
 
-          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-            <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-size:12px; color:var(--ink-secondary);">
-              <span class="mini-tag" style="color:var(--ink); font-weight:600;">${escapeHtml(item.category)}</span>
-              <span style="display:inline-flex; align-items:center; gap:5px;">
-                <span class="${dDot.cls}" style="${dDot.style}"></span>${escapeHtml(formatColorFull(item))}
-              </span>
-              ${item.size ? `<span class="mini-tag">尺码 ${escapeHtml(item.size)}</span>` : ''}
-              ${fitStr ? `<span class="mini-tag">版型 ${escapeHtml(fitStr)}</span>` : ''}
-              ${item.warmth ? `<span class="mini-tag">保暖 ${item.warmth}档</span>` : ''}
-              ${seasonStr ? `<span class="mini-tag olive">${escapeHtml(seasonStr)}</span>` : ''}
-              ${isRemote ? `<span class="mini-tag earth">异地存放</span>` : ''}
-              ${item.wishOrigin ? `<span class="mini-tag earth">经冷静期购入</span>` : ''}
-              ${item.inLaundry ? `<span class="mini-tag olive">清洗中</span>` : ''}
-              ${item.muteAlerts ? `<span class="mini-tag" style="background:var(--bg-muted); color:var(--ink-secondary);">已封存</span>` : ''}
-            </div>
+          <div class="detail-tags-line">
+            <span class="mini-tag" style="color:var(--ink); font-weight:600;">${escapeHtml(item.category)}</span>
+            <span class="detail-color-inline">
+              <span class="${dDot.cls}" style="${dDot.style}"></span>${escapeHtml(formatColorFull(item))}
+            </span>
+            ${item.size ? `<span class="mini-tag">${escapeHtml(item.size)}</span>` : ''}
+            ${fitStr ? `<span class="mini-tag">${escapeHtml(fitStr)}</span>` : ''}
+            ${seasonStr ? `<span class="mini-tag olive">${escapeHtml(seasonStr)}</span>` : ''}
+            ${isRemote ? `<span class="mini-tag earth">异地存放</span>` : ''}
+            ${item.inLaundry ? `<span class="mini-tag olive">清洗中</span>` : ''}
+            ${item.muteAlerts ? `<span class="mini-tag">已封存</span>` : ''}
             ${idle.isIdle ? `<span class="pill-alert tabular">${idle.label}</span>` : ''}
           </div>
 
-          ${item.material ? `
-            <div style="margin-top:8px; font-size:12px; color:var(--ink-secondary);">
-              <strong style="color:var(--ink);">材质：</strong>${escapeHtml(item.material)}
-            </div>
-          ` : ''}
-
-          <div class="detail-stat-grid">
+          <!-- Primary 1-Row 3-KPI Grid (总价 / 次数 / CPW — 一屏直达，单手友好) -->
+          <div class="detail-stat-grid compact-stat-row">
             <div class="detail-stat-box">
               <div class="detail-stat-k">购入价格</div>
               <div class="detail-stat-v tabular" style="${!hasPrice(item) ? 'color:var(--accent-earth);' : ''}">${formatPriceDisplay(item)}</div>
@@ -1033,21 +1037,27 @@
             </div>
             <div class="detail-stat-box">
               <div class="detail-stat-k">当前 CPW</div>
-              <div class="detail-stat-v tabular" style="color:${!hasPrice(item) ? 'var(--accent-earth)' : (Number(item.price) === 0 ? 'var(--ink-secondary)' : (item.wearCount > 0 ? 'var(--accent-olive)' : 'var(--accent-earth)'))};">${formatCpwLabel(item)}</div>
-            </div>
-            <div class="detail-stat-box">
-              <div class="detail-stat-k">购入日期</div>
-              <div class="detail-stat-v tabular" style="font-size:12px;">${escapeHtml(item.purchaseDate || '未填')}</div>
-            </div>
-            <div class="detail-stat-box">
-              <div class="detail-stat-k">已持有</div>
-              <div class="detail-stat-v tabular">${ownedDays !== null ? `${ownedDays} 天` : '—'}</div>
-            </div>
-            <div class="detail-stat-box">
-              <div class="detail-stat-k">最近穿着</div>
-              <div class="detail-stat-v tabular" style="font-size:12px;">${escapeHtml(item.lastWornDate || ((Number(item.wearCount) || 0) > 0 ? '历史已穿（未记日期）' : '尚未穿过'))}</div>
+              <div class="detail-stat-v tabular" style="color:${cpwColor};">${formatCpwLabel(item)}</div>
             </div>
           </div>
+
+          <!-- Scrollable Secondary Details (below the primary fold, keeps sheet height fixed & compact) -->
+          <div class="detail-more-divider"><span>下拉查看更多档案与管理</span></div>
+
+          <div class="detail-secondary-meta tabular">
+            <div><span>购入日期</span><strong>${escapeHtml(item.purchaseDate || '未填')}</strong></div>
+            <div><span>已持有</span><strong>${ownedDays !== null ? `${ownedDays} 天` : '—'}</strong></div>
+            <div><span>最近穿着</span><strong>${escapeHtml(item.lastWornDate || ((Number(item.wearCount) || 0) > 0 ? '历史已穿' : '未穿'))}</strong></div>
+          </div>
+
+          ${(item.material || item.warmth || wearsSinceWash > 0 || item.wishOrigin) ? `
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; font-size:12px; color:var(--ink-secondary);">
+              ${item.material ? `<span class="mini-tag">材质 ${escapeHtml(item.material)}</span>` : ''}
+              ${item.warmth ? `<span class="mini-tag">保暖 ${item.warmth}档</span>` : ''}
+              ${wearsSinceWash > 0 ? `<span class="mini-tag ${wearsSinceWash >= 5 ? 'earth' : ''}">洗后已穿 ${wearsSinceWash} 次</span>` : ''}
+              ${item.wishOrigin ? `<span class="mini-tag earth">经冷静期购入</span>` : ''}
+            </div>
+          ` : ''}
 
           ${item.wishOrigin ? (() => {
             const wo = item.wishOrigin;
@@ -1068,7 +1078,7 @@
           })() : ''}
 
           ${item.notes ? `
-            <div style="padding:10px 12px; border-radius:var(--radius-sm); background:var(--bg-page); border:1px solid var(--border); font-size:13px; color:var(--ink-secondary); margin-bottom:12px;">
+            <div class="detail-note-box">
               ${escapeHtml(item.notes)}
             </div>
           ` : ''}
@@ -1098,7 +1108,7 @@
           <div class="mute-toggle-row">
             <div>
               <div style="font-size:12px; font-weight:600; color:var(--ink);">清洗 / 护理中</div>
-              <div class="ui-verbose-hint" style="font-size:11px; color:var(--ink-muted);">标记后暂不参与随机搭配，取回后一键恢复</div>
+              <div class="ui-verbose-hint" style="font-size:11px; color:var(--ink-muted);">标记后暂不参与随机搭配，洗净归位自动清零洗后穿次</div>
             </div>
             <button id="detailLaundryBtn" class="chip chip-sm ${item.inLaundry ? 'active' : ''}" type="button">${item.inLaundry ? '已洗净归位' : '标记清洗中'}</button>
           </div>
@@ -1118,8 +1128,9 @@
           </div>
         `;
 
+        const decDisabled = (item.wearCount || 0) <= 0;
         document.getElementById('detailModalFooter').innerHTML = `
-          <button id="detailDecBtn" class="btn-outline btn-block" type="button" style="flex:1;" ${(item.wearCount || 0) <= 0 ? 'disabled style="opacity:0.45;"' : ''}>-1 次</button>
+          <button id="detailDecBtn" class="btn-outline btn-block ${decDisabled ? 'is-disabled' : ''}" type="button" style="flex:1;" ${decDisabled ? 'disabled' : ''}>-1 次</button>
           <button id="detailIncBtn" class="btn-olive btn-block" type="button" style="flex:2;">+1 今日穿着</button>
         `;
 
@@ -1192,6 +1203,204 @@
         });
 
         openModal('itemDetailModal', originEl);
+      }
+
+      /* ---------- Wishlist Compact Top-Sheet Detail Drawer (大图 + 价格 + 购买理由重点提示) ---------- */
+      function renderWishDetailModal(wishId, originEl = null) {
+        const wish = state.wishlist.find(w => w.id === wishId);
+        if (!wish) return;
+        state.detailWishId = wishId;
+
+        const info = getWishCoolingInfo(wish);
+        const hex = resolveVisualHex(wish);
+        const wDot = getColorDotAttrs(wish.color, wish.color === '多色/印花' && !wish.visualHex ? '' : hex);
+        const seasonStr = formatSeasonsCompact(wish.seasons);
+        const sameCatColor = state.items.filter(i => i.category === wish.category && i.color === wish.color);
+        const sameCatAll = state.items.filter(i => i.category === wish.category);
+
+        const coolingLabel = wish.status === 'dropped'
+          ? '已理性拔草'
+          : (info.isReady ? '冷静已满' : `剩 ${info.remaining} 天`);
+        const coolingColor = wish.status === 'dropped'
+          ? 'var(--ink-secondary)'
+          : (info.isReady ? 'var(--accent-olive)' : 'var(--accent-earth)');
+
+        const overlapText = sameCatColor.length > 0 ? `已有 ${sameCatColor.length} 件` : '衣橱缺口';
+        const overlapColor = sameCatColor.length > 0 ? 'var(--danger)' : 'var(--accent-olive)';
+
+        document.getElementById('wishDetailName').textContent = wish.name;
+        document.getElementById('wishDetailBody').innerHTML = `
+          <div id="wishDetailHeroBox" class="detail-hero compact-hero wish-hero ${state.detailWishFitCover ? 'cover' : ''}" style="cursor:pointer;">
+            ${wish.image
+              ? `<img src="${wish.image}" alt="${escapeHtml(wish.name)}" /><span class="detail-fit-hint">点图切比例</span>`
+              : renderNoPhotoCard({ ...wish, fit: '', iconType: 'auto' })
+            }
+          </div>
+
+          <div class="detail-tags-line">
+            <span class="mini-tag" style="color:var(--ink); font-weight:600;">${escapeHtml(wish.category)}</span>
+            <span class="detail-color-inline">
+              <span class="${wDot.cls}" style="${wDot.style}"></span>${escapeHtml(formatColorFull(wish))}
+            </span>
+            ${seasonStr ? `<span class="mini-tag olive">${escapeHtml(seasonStr)}</span>` : ''}
+            ${wish.material ? `<span class="mini-tag">${escapeHtml(wish.material)}</span>` : ''}
+          </div>
+
+          <!-- Primary 1-Row 3-KPI Grid (重点突出预估价格 / 冷静状态 / 衣橱同款) -->
+          <div class="detail-stat-grid compact-stat-row">
+            <div class="detail-stat-box wish-price-kpi">
+              <div class="detail-stat-k">预估价格</div>
+              <div class="detail-stat-v tabular" style="color:var(--accent-earth); font-size:16px;">${formatMoney(wish.price)}</div>
+            </div>
+            <div class="detail-stat-box">
+              <div class="detail-stat-k">冷静状态</div>
+              <div class="detail-stat-v tabular" style="color:${coolingColor};">${coolingLabel}</div>
+            </div>
+            <div class="detail-stat-box">
+              <div class="detail-stat-k">同色同品类</div>
+              <div class="detail-stat-v tabular" style="color:${overlapColor};">${overlapText}</div>
+            </div>
+          </div>
+
+          <!-- Highlighted Purchase Reason Box (重点提示购买理由，辅助理性决策) -->
+          <div class="wish-detail-reason-hero">
+            <div class="wish-detail-reason-head">
+              <span>购买理由 · 买前自问</span>
+              <span class="tabular" style="font-size:11px; color:var(--ink-muted); font-weight:500;">${escapeHtml(wish.addedDate || '')} 加入</span>
+            </div>
+            <div class="wish-detail-reason-text">
+              ${wish.reason ? escapeHtml(wish.reason) : '<span style="color:var(--ink-muted);">暂未写下购买理由 — 建议点下方编辑写清真实穿着场景，冷静后再决定。</span>'}
+            </div>
+          </div>
+
+          <!-- Scrollable Secondary Info -->
+          <div class="detail-more-divider"><span>下拉查看冷静进度与衣橱对比</span></div>
+
+          ${wish.status === 'cooling' ? `
+            <div style="margin-bottom:12px;">
+              <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--ink-secondary); margin-bottom:4px;" class="tabular">
+                <span>冷静期进度（共 ${info.coolDays} 天）</span>
+                <span>已冷静 ${info.elapsed} 天 · ${info.pct}%</span>
+              </div>
+              <div class="progress-track" style="height:6px; margin-top:0;">
+                <div class="progress-fill ${info.isReady ? 'olive' : ''}" style="width:${info.pct}%;"></div>
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="wish-overlap-box ${sameCatColor.length > 0 ? 'warn' : ''}" style="margin-bottom:12px;">
+            ${sameCatColor.length > 0
+              ? `<strong>重复预警：</strong>衣橱中已有 <strong>${sameCatColor.length} 件</strong>「${escapeHtml(wish.category)} · ${escapeHtml(wish.color)}」（同品类共 ${sameCatAll.length} 件）：<div style="margin-top:4px;">${sameCatColor.slice(0, 4).map(i => `「${escapeHtml(i.name)}」`).join('、')}${sameCatColor.length > 4 ? '…' : ''}</div>`
+              : `<strong>缺口核查：</strong>衣橱暂无「${escapeHtml(wish.category)} · ${escapeHtml(wish.color)}」（同品类共 ${sameCatAll.length} 件），属于较干净的补充色。`
+            }
+          </div>
+
+          <div style="display:flex; gap:8px; padding-top:8px; border-top:1px solid var(--bg-subtle);">
+            <button id="wishDetailEditBtn" class="btn-outline btn-block" style="height:36px; font-size:12px;" type="button">编辑愿望</button>
+            <button id="wishDetailDelBtn" class="btn-danger-outline btn-block" style="height:36px; font-size:12px;" type="button">删除记录</button>
+          </div>
+        `;
+
+        const footerEl = document.getElementById('wishDetailFooter');
+        if (wish.status === 'cooling') {
+          footerEl.innerHTML = `
+            <button id="wishDetailPairBtn" class="btn-outline btn-block" style="flex:1; color:var(--accent-olive); border-color:var(--accent-olive-border); background:var(--accent-olive-soft);" type="button">试穿</button>
+            <button id="wishDetailDropBtn" class="btn-outline btn-block" style="flex:1;" type="button">拔草</button>
+            <button id="wishDetailBuyBtn" class="btn-olive btn-block" style="flex:1.4;" type="button">入橱</button>
+          `;
+        } else {
+          footerEl.innerHTML = `
+            <button id="wishDetailPairBtn" class="btn-outline btn-block" style="flex:1; color:var(--accent-olive); border-color:var(--accent-olive-border); background:var(--accent-olive-soft);" type="button">试穿</button>
+            <button id="wishDetailReopenBtn" class="btn-dark btn-block" style="flex:1.8;" type="button">放回冷静期</button>
+          `;
+        }
+
+        if (wish.image) {
+          document.getElementById('wishDetailHeroBox')?.addEventListener('click', () => {
+            state.detailWishFitCover = !state.detailWishFitCover;
+            document.getElementById('wishDetailHeroBox').classList.toggle('cover', state.detailWishFitCover);
+          });
+        }
+        document.getElementById('wishDetailPairBtn')?.addEventListener('click', () => {
+          closeModal('wishDetailModal');
+          generateWishPairing(wishId, false);
+        });
+        document.getElementById('wishDetailEditBtn')?.addEventListener('click', () => {
+          closeModal('wishDetailModal');
+          openWishForm(wishId);
+        });
+        document.getElementById('wishDetailDelBtn')?.addEventListener('click', () => {
+          showDialog({
+            title: '删除愿望单记录',
+            message: `确定删除「${wish.name}」吗？`,
+            buttons: [
+              {
+                label: '确认删除',
+                variant: 'btn-danger-outline',
+                onClick: async () => {
+                  await db.delete('wishlist', wishId);
+                  await recordTombstone('wishlist', wishId);
+                  state.wishlist = state.wishlist.filter(w => w.id !== wishId);
+                  markLocalDirty();
+                  closeModal('wishDetailModal');
+                  renderActiveTab();
+                  showToast('已删除该愿望');
+                }
+              },
+              { label: '取消', variant: 'btn-outline' }
+            ]
+          });
+        });
+        document.getElementById('wishDetailDropBtn')?.addEventListener('click', async () => {
+          const idx = state.wishlist.findIndex(w => w.id === wishId);
+          if (idx === -1) return;
+          const orig = deepClone(state.wishlist[idx]);
+          const next = { ...orig, status: 'dropped', updatedAt: Date.now() };
+          await db.put('wishlist', next);
+          state.wishlist[idx] = next;
+          markLocalDirty();
+          closeModal('wishDetailModal');
+          renderActiveTab();
+          showToast(`理性拔草「${next.name}」，省下 ${formatMoney(next.price)}`, async () => {
+            await db.put('wishlist', orig);
+            const cur = state.wishlist.findIndex(w => w.id === wishId);
+            if (cur !== -1) state.wishlist[cur] = orig;
+            markLocalDirty();
+            renderActiveTab();
+            showToast('已恢复到冷静期');
+          });
+        });
+        document.getElementById('wishDetailBuyBtn')?.addEventListener('click', () => {
+          showDialog({
+            title: '确认转入衣橱',
+            message: info.isReady
+              ? `「${wish.name}」已满冷静期，确认购入并按 ${formatMoney(wish.price)} 录入衣橱吗？`
+              : `「${wish.name}」距离冷静期满还有 ${info.remaining} 天，确认现在就购入并转入衣橱吗？`,
+            buttons: [
+              {
+                label: '确认转入衣橱',
+                variant: 'btn-olive',
+                onClick: async () => {
+                  closeModal('wishDetailModal');
+                  await convertWishToWardrobe(wishId);
+                }
+              },
+              { label: '再冷静一下', variant: 'btn-outline' }
+            ]
+          });
+        });
+        document.getElementById('wishDetailReopenBtn')?.addEventListener('click', async () => {
+          const idx = state.wishlist.findIndex(w => w.id === wishId);
+          if (idx === -1) return;
+          state.wishlist[idx] = { ...state.wishlist[idx], status: 'cooling', updatedAt: Date.now() };
+          await db.put('wishlist', state.wishlist[idx]);
+          markLocalDirty();
+          closeModal('wishDetailModal');
+          renderActiveTab();
+          showToast('已放回冷静期');
+        });
+
+        openModal('wishDetailModal', originEl);
       }
 
       /* ======================================================================

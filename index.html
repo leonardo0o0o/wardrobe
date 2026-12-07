@@ -9,6 +9,9 @@
   <meta name="apple-mobile-web-app-title" content="衣匣" />
   <meta name="description" content="纯离线极简衣橱管理 PWA：记录单品、追踪 CPW、识别吃灰衣物、穿搭日历与买前冷静期愿望单，建立长期主义消费习惯。" />
   <title>衣匣 · Wardrobe</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -51,7 +54,7 @@
             <div id="metricValue" class="metric-value tabular">¥0</div>
           </div>
           <div class="metric-cell">
-            <div class="metric-label">平均 CPW</div>
+            <div class="metric-label">平均 CPW <button id="cpwHelpBtn" class="metric-help-btn" type="button" aria-label="什么是 CPW" title="点击查看 CPW 说明">?</button></div>
             <div id="metricCpw" class="metric-value accent tabular">—</div>
           </div>
         </div>
@@ -154,6 +157,15 @@
 
             <div id="todayAdvisoryRow" class="today-advisory-row ui-verbose-hint">
               <span id="todayWarmthText">体感舒适 · 智能匹配衣橱</span>
+            </div>
+
+            <div id="todayComfortRow" class="comfort-feedback-row" style="display:none;" role="group" aria-label="今日体感反馈">
+              <span class="comfort-label">今日体感</span>
+              <div class="comfort-pills">
+                <button type="button" class="comfort-pill" data-comfort="cold">偏冷</button>
+                <button type="button" class="comfort-pill" data-comfort="ok">刚好</button>
+                <button type="button" class="comfort-pill" data-comfort="hot">偏热</button>
+              </div>
             </div>
 
             <!-- Collapsible Full Month Calendar Drawer -->
@@ -622,6 +634,13 @@
                   <span class="ui-switch-track"></span>
                 </label>
               </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-info-title">新手交互引导</div>
+                  <div class="setting-info-desc">重温人偶换装、体感校准与冷静期使用气泡提示</div>
+                </div>
+                <button id="replayOnboardingBtn" class="btn-ghost-sm" style="height:30px; flex-shrink:0;" type="button">重播引导</button>
+              </div>
             </div>
           </details>
         </div>
@@ -773,8 +792,8 @@
   <!-- ========================================================================
        MODAL 1: Add / Edit Clothing Item
        ======================================================================== -->
-  <div id="itemFormModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="itemFormTitle">
-    <div class="modal-sheet">
+  <div id="itemFormModal" class="modal-backdrop top-sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="itemFormTitle">
+    <div class="modal-sheet top-sheet">
       <div class="modal-header">
         <h3 id="itemFormTitle" class="modal-title">录入新单品</h3>
         <button class="close-btn" data-close="itemFormModal" type="button" aria-label="关闭">
@@ -937,7 +956,7 @@
        MODAL 2: Item Detail Drawer
        ======================================================================== -->
   <div id="itemDetailModal" class="modal-backdrop top-sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailItemName">
-    <div class="modal-sheet top-sheet">
+    <div class="modal-sheet top-sheet compact-top-sheet">
       <div class="modal-header">
         <h3 id="detailItemName" class="modal-title" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding-right:8px;">单品详情</h3>
         <button class="close-btn" data-close="itemDetailModal" type="button" aria-label="关闭">
@@ -946,6 +965,23 @@
       </div>
       <div id="detailModalBody" class="modal-body"></div>
       <div id="detailModalFooter" class="modal-footer"></div>
+    </div>
+  </div>
+
+
+  <!-- ========================================================================
+       MODAL 2B: Wishlist Item Detail Compact Top-Sheet (大图 + 价格 + 购买理由)
+       ======================================================================== -->
+  <div id="wishDetailModal" class="modal-backdrop top-sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="wishDetailName">
+    <div class="modal-sheet top-sheet compact-top-sheet">
+      <div class="modal-header">
+        <h3 id="wishDetailName" class="modal-title" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding-right:8px;">愿望单品</h3>
+        <button class="close-btn" data-close="wishDetailModal" type="button" aria-label="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="wishDetailBody" class="modal-body"></div>
+      <div id="wishDetailFooter" class="modal-footer"></div>
     </div>
   </div>
 
@@ -1001,8 +1037,8 @@
   <!-- ========================================================================
        MODAL 4: Calendar Log Wear for Specific Date
        ======================================================================== -->
-  <div id="calLogModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="calLogTitle">
-    <div class="modal-sheet">
+  <div id="calLogModal" class="modal-backdrop top-sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="calLogTitle">
+    <div class="modal-sheet top-sheet">
       <div class="modal-header">
         <h3 id="calLogTitle" class="modal-title">记录当日穿搭</h3>
         <button class="close-btn" data-close="calLogModal" type="button" aria-label="关闭">
@@ -1034,8 +1070,8 @@
   <!-- ========================================================================
        MODAL 5: Add / Edit Wishlist Item (Cooling-Off Period)
        ======================================================================== -->
-  <div id="wishFormModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="wishFormTitle">
-    <div class="modal-sheet">
+  <div id="wishFormModal" class="modal-backdrop top-sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="wishFormTitle">
+    <div class="modal-sheet top-sheet">
       <div class="modal-header">
         <h3 id="wishFormTitle" class="modal-title">加入买前冷静期</h3>
         <button class="close-btn" data-close="wishFormModal" type="button" aria-label="关闭">
@@ -1124,8 +1160,8 @@
   <!-- ========================================================================
        MODAL 8: Weather City & Manual Temp Selector
        ======================================================================== -->
-  <div id="weatherModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="weatherModalTitle">
-    <div class="modal-sheet">
+  <div id="weatherModal" class="modal-backdrop top-sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="weatherModalTitle">
+    <div class="modal-sheet top-sheet medium-top-sheet">
       <div class="modal-header">
         <h3 id="weatherModalTitle" class="modal-title">设置城市与今日天气</h3>
         <button class="close-btn" data-close="weatherModal" type="button" aria-label="关闭">
@@ -1161,8 +1197,8 @@
   <!-- ========================================================================
        MODAL 9: Scene Switcher & Custom Scene Manager
        ======================================================================== -->
-  <div id="sceneModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sceneModalTitle">
-    <div class="modal-sheet">
+  <div id="sceneModal" class="modal-backdrop top-sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="sceneModalTitle">
+    <div class="modal-sheet top-sheet medium-top-sheet">
       <div class="modal-header">
         <h3 id="sceneModalTitle" class="modal-title">切换与自定义场景</h3>
         <button class="close-btn" data-close="sceneModal" type="button" aria-label="关闭">
@@ -1191,8 +1227,8 @@
   <!-- ========================================================================
        MODAL 10: Avatar Style (8 Hairstyles, Custom Hair Color & Hand-Drawn Hair)
        ======================================================================== -->
-  <div id="avatarModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="avatarModalTitle">
-    <div class="modal-sheet">
+  <div id="avatarModal" class="modal-backdrop top-sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="avatarModalTitle">
+    <div class="modal-sheet top-sheet medium-top-sheet">
       <div class="modal-header">
         <h3 id="avatarModalTitle" class="modal-title">人偶形象 · 发型与发色</h3>
         <button class="close-btn" data-close="avatarModal" type="button" aria-label="关闭">
@@ -1227,8 +1263,8 @@
   <!-- ========================================================================
        MODAL 11: Vector Sketch Studio (iPad / Tablet Pen + Symmetry + Grid)
        ======================================================================== -->
-  <div id="sketchStudioModal" class="modal-backdrop sketch-modal" role="dialog" aria-modal="true" aria-labelledby="sketchStudioTitle">
-    <div class="modal-sheet sketch-sheet">
+  <div id="sketchStudioModal" class="modal-backdrop sketch-modal top-sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="sketchStudioTitle">
+    <div class="modal-sheet top-sheet sketch-sheet">
       <div class="modal-header">
         <div style="display:flex; align-items:center; gap:8px;">
           <h3 id="sketchStudioTitle" class="modal-title">矢量手绘廓形</h3>
@@ -1295,8 +1331,8 @@
   <!-- ========================================================================
        MODAL 7: Canvas Image Eyedropper
        ======================================================================== -->
-  <div id="eyedropperModal" class="modal-backdrop eyedrop-modal" role="dialog" aria-modal="true" aria-labelledby="eyedropTitle">
-    <div class="modal-sheet">
+  <div id="eyedropperModal" class="modal-backdrop eyedrop-modal top-sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="eyedropTitle">
+    <div class="modal-sheet top-sheet medium-top-sheet">
       <div class="modal-header">
         <h3 id="eyedropTitle" class="modal-title">从商品图取色</h3>
         <button class="close-btn" data-close="eyedropperModal" type="button" aria-label="关闭">
@@ -1331,8 +1367,8 @@
   <!-- ========================================================================
        MODAL 12: Wishlist Virtual Pairing & Redundancy Explorer
        ======================================================================== -->
-  <div id="wishPairModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="wishPairTitle">
-    <div class="modal-sheet">
+  <div id="wishPairModal" class="modal-backdrop top-sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="wishPairTitle">
+    <div class="modal-sheet top-sheet">
       <div class="modal-header">
         <h3 id="wishPairTitle" class="modal-title">买前搭配可能性预览</h3>
         <button class="close-btn" data-close="wishPairModal" type="button" aria-label="关闭">
@@ -1407,8 +1443,8 @@
   <!-- ========================================================================
        MODAL 14: OOTD Editorial Poster Generator (Privacy Controls)
        ======================================================================== -->
-  <div id="posterModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="posterModalTitle">
-    <div class="modal-sheet">
+  <div id="posterModal" class="modal-backdrop top-sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="posterModalTitle">
+    <div class="modal-sheet top-sheet medium-top-sheet">
       <div class="modal-header">
         <h3 id="posterModalTitle" class="modal-title">今日 OOTD 穿搭海报</h3>
         <button class="close-btn" data-close="posterModal" type="button" aria-label="关闭">
@@ -1462,7 +1498,30 @@
   <script defer src="./js/svg-avatar.js"></script>
   <script defer src="./js/db-sync.js"></script>
   <script defer src="./js/outfit-ai.js"></script>
+
+  <!-- First-Time Friendly Spotlight Bubble Tour -->
+  <div id="onboardingOverlay" class="onboarding-overlay" role="dialog" aria-modal="true" aria-labelledby="onboardingTitle">
+    <div id="onboardingSpotlight" class="onboarding-spotlight" aria-hidden="true"></div>
+    <div id="onboardingBubble" class="onboarding-bubble">
+      <div id="onboardingCaret" class="onboarding-caret" aria-hidden="true"></div>
+      <div class="onboarding-head">
+        <span id="onboardingStepNum" class="onboarding-step-pill tabular">1 / 4</span>
+        <button id="onboardingSkipBtn" class="text-link" type="button" style="font-size:11.5px; color:var(--ink-muted);">跳过引导</button>
+      </div>
+      <h4 id="onboardingTitle" class="onboarding-title"></h4>
+      <p id="onboardingBody" class="onboarding-body"></p>
+      <div class="onboarding-foot">
+        <div id="onboardingDots" class="onboarding-dots"></div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button id="onboardingPrevBtn" class="btn-ghost-sm" style="height:30px; display:none;" type="button">上一步</button>
+          <button id="onboardingNextBtn" class="btn-primary-sm" style="height:30px; padding:0 14px;" type="button">下一步</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script defer src="./js/modals.js"></script>
+  <script defer src="./js/onboarding.js"></script>
   <script defer src="./js/app.js"></script>
 </body>
 </html>

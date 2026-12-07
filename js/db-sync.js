@@ -1,4 +1,4 @@
-/* 衣匣 Wardrobe v17 — 模块 3/5：IndexedDB 本地数据库、示例数据、GitHub 同步、Google 云盘归档与导入导出 */
+/* 衣匣 Wardrobe v3.1 — 模块 3/7：IndexedDB 本地数据库、示例数据、GitHub 同步、Google 云盘归档与导入导出 */
 'use strict';
 
 /* ======================================================================
@@ -99,6 +99,29 @@
             tx.objectStore(storeName).clear();
             tx.oncomplete = () => resolve();
             tx.onerror = () => reject(tx.error);
+          });
+        }
+
+        async replaceAllCollections({ items = [], outfits = [], wishlist = [], settings = null }) {
+          const db = await this.open();
+          return new Promise((resolve, reject) => {
+            const stores = settings ? ['items', 'outfits', 'wishlist', 'settings'] : ['items', 'outfits', 'wishlist'];
+            const tx = db.transaction(stores, 'readwrite');
+            const sItems = tx.objectStore('items');
+            const sOutfits = tx.objectStore('outfits');
+            const sWishlist = tx.objectStore('wishlist');
+            sItems.clear();
+            sOutfits.clear();
+            sWishlist.clear();
+            for (const rec of items) sItems.put(rec);
+            for (const rec of outfits) sOutfits.put(rec);
+            for (const rec of wishlist) sWishlist.put(rec);
+            if (settings) {
+              tx.objectStore('settings').put(settings);
+            }
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error || new Error('原子写入数据库失败'));
+            tx.onabort = () => reject(tx.error || new Error('数据库事务已中止'));
           });
         }
       }
@@ -412,6 +435,8 @@
           weatherAtmosphere: state.config.weatherAtmosphere !== false,
           hideNavLabels: Boolean(state.config.hideNavLabels),
           minimalUi: Boolean(state.config.minimalUi),
+          tempOffset: Math.max(-4, Math.min(4, Number(state.config.tempOffset) || 0)),
+          onboardingDone: Boolean(state.config.onboardingDone),
           tombstones: normalizeTombstones(state.config.tombstones)
         };
         return {
@@ -842,6 +867,8 @@
           customSilhouettes: mergeCustomSilhouettes(state.config.customSilhouettes, rSet.customSilhouettes, mergedTombs.customSilhouettes),
           hideNavLabels: state.syncConfig.dirty ? Boolean(state.config.hideNavLabels) : (rSet.hideNavLabels !== undefined ? Boolean(rSet.hideNavLabels) : Boolean(state.config.hideNavLabels)),
           minimalUi: state.syncConfig.dirty ? Boolean(state.config.minimalUi) : (rSet.minimalUi !== undefined ? Boolean(rSet.minimalUi) : Boolean(state.config.minimalUi)),
+          tempOffset: state.syncConfig.dirty ? (Number(state.config.tempOffset) || 0) : (rSet.tempOffset !== undefined ? (Number(rSet.tempOffset) || 0) : (Number(state.config.tempOffset) || 0)),
+          onboardingDone: Boolean(state.config.onboardingDone || rSet.onboardingDone),
           tombstones: mergedTombs,
           key: 'config',
           initialized: true,
@@ -859,17 +886,12 @@
       }
 
       async function applyMergedStateToDB({ items, outfits, wishlist, settings }) {
-        await db.clear('items');
-        await db.clear('outfits');
-        await db.clear('wishlist');
-        await db.putMany('items', items);
-        await db.putMany('outfits', outfits);
-        await db.putMany('wishlist', wishlist);
-        state.config = { ...state.config, ...settings, key: 'config', initialized: true };
-        state.config.tombstones = normalizeTombstones(state.config.tombstones);
-        state.config.avatar = normalizeAvatarConfig(state.config.avatar);
-        if (!Array.isArray(state.config.customSilhouettes)) state.config.customSilhouettes = [];
-        await db.put('settings', state.config);
+        const nextConfig = { ...state.config, ...settings, key: 'config', initialized: true };
+        nextConfig.tombstones = normalizeTombstones(nextConfig.tombstones);
+        nextConfig.avatar = normalizeAvatarConfig(nextConfig.avatar);
+        if (!Array.isArray(nextConfig.customSilhouettes)) nextConfig.customSilhouettes = [];
+        await db.replaceAllCollections({ items, outfits, wishlist, settings: nextConfig });
+        state.config = nextConfig;
         state.items = items.map(normalizeItemRecord).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         state.outfits = outfits.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         state.wishlist = wishlist.map(normalizeWishRecord).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
@@ -1500,16 +1522,11 @@
                   label: '覆盖恢复（清空当前数据后完全还原）',
                   variant: 'btn-danger-outline',
                   onClick: async () => {
-                    await db.clear('items');
-                    await db.clear('outfits');
-                    await db.clear('wishlist');
-                    await db.putMany('items', inItems);
-                    await db.putMany('outfits', inOutfits);
-                    await db.putMany('wishlist', inWish);
-                    if (inSettings) {
-                      state.config = { ...state.config, ...inSettings, key: 'config', initialized: true };
-                      await db.put('settings', state.config);
-                    }
+                    const nextCfg = inSettings
+                      ? { ...state.config, ...inSettings, key: 'config', initialized: true }
+                      : null;
+                    await db.replaceAllCollections({ items: inItems, outfits: inOutfits, wishlist: inWish, settings: nextCfg });
+                    if (nextCfg) state.config = nextCfg;
                     await reloadAllCollectionsFromDB();
                     markLocalDirty();
                     renderAll();

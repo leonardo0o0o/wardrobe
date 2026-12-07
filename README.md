@@ -1,20 +1,31 @@
-# 衣匣 · Wardrobe V3
+# 衣匣 · Wardrobe V3.1
 
 极简杂志感离线个人衣橱与智能搭配 PWA（零构建，直接部署 GitHub Pages）。
 
 ```text
 .
 ├── .nojekyll
-├── index.html          # 应用骨架与弹窗视图
-├── styles.css          # 杂志配色、天气微光渲染与 Apple 级物理动效
-├── sw.js               # 离线缓存 Service Worker (wardrobe-shell-v3.0)
+├── manifest.webmanifest # 标准离线 PWA 清单
+├── icon.svg             # 矢量应用图标
+├── icon-192.png         # 移动端主屏幕图标 (192x192)
+├── icon-512.png         # 高清应用图标 (512x512)
+├── index.html           # 应用骨架、统一顶部垂落抽屉与新手引导层
+├── styles.css           # 杂志配色、天气微光、单手紧凑抽屉与 GPU 动效
+├── sw.js                # 弱网秒开离线 Service Worker (wardrobe-shell-v3.1)
 └── js/
-    ├── config.js       # 配色系统、季节流转与默认配置
-    ├── svg-avatar.js   # 分层穿搭人偶 SVG 引擎
-    ├── db-sync.js      # IndexedDB 存储、GitHub 私有库同步与 Drive 归档
-    ├── outfit-ai.js    # HSL 色彩搭配推荐、16 天预报与出行胶囊
-    ├── modals.js       # 顶部垂落抽屉手势、边缘取色与表单交互
-    └── app.js          # 主界面渲染、7 站环形滑页与启动入口
+    ├── config.js        # 配色系统、体感校准状态与工具函数
+    ├── svg-avatar.js    # 50 套男装廓形、8 款发型与分层人偶手绘引擎
+    ├── db-sync.js       # 原子事务 IndexedDB、GitHub 私有库同步与 Drive 月度归档
+    ├── outfit-ai.js     # HSL 色彩搭配、16 天天气预报、体感自校准与出行胶囊
+    ├── modals.js        # 统一顶部垂落手势、紧凑单品/冷静期大图抽屉与表单交互
+    ├── onboarding.js    # 首次打开 4 步聚光灯气泡引导
+    └── app.js           # 主界面渲染、GPU 液态动效、7 站环形滑页与启动入口
 ```
+
+## V3.1 核心打磨亮点
+- **统一单手顶部垂落抽屉**：移动端所有抽屉统一为顶部垂落 + 底部上滑关闭；单品详情固定紧凑高度，首屏聚焦大图 + 标签 + 单行三块核心 KPI（购入价 / 累计穿着 / 当前 CPW），次要档案顺滑下拉查看。
+- **冷静期单品大图弹窗**：点击愿望单卡片弹出同等紧凑顶部大图抽屉，重点高亮预估价格、冷静状态、衣橱同款预警与买前自问理由。
+- **首次打开气泡引导**：4 步聚光灯气泡介绍人偶点击直换、天气与体感自校准、CPW 与冷静期、极速录入与清空示例，支持在「我的 → 界面与外观」随时重播。
+- **健壮性与丝滑度升级**：修复天气微光开关报错与撤销回滚遗漏；收拢全局指针监听为单套拖拽管理器；升级原子事务写盘、海报并发渲染锁、透明图片瘦身保护、弱网 Stale-While-Revalidate 缓存，以及纯 GPU `transform` 液态滑块与滚动补偿切页。
 
 将压缩包内全部文件解压覆盖至 GitHub Pages 仓库根目录即可。

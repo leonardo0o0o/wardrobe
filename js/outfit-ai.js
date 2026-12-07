@@ -1,4 +1,4 @@
-/* 衣匣 Wardrobe v17 — 模块 4/5：Open-Meteo 天气、温度智能搭配引擎、每日打卡与愿望单试穿 */
+/* 衣匣 Wardrobe v3.1 — 模块 4/7：Open-Meteo 天气、温度智能搭配引擎、每日打卡与愿望单试穿 */
 'use strict';
 
 /* ======================================================================
@@ -81,6 +81,39 @@
 
       function getEffectiveTemp(dateStr = state.calendar.selectedDate) {
         return getWeatherForDate(dateStr).temp;
+      }
+
+      function getAdjustedTemp(dateStr = state.calendar.selectedDate) {
+        const raw = getEffectiveTemp(dateStr);
+        const offset = Math.max(-4, Math.min(4, Number(state.config.tempOffset) || 0));
+        return raw + offset;
+      }
+
+      async function recordDailyThermalFeedback(level) {
+        const dStr = state.calendar.selectedDate;
+        const meta = state.config.dailyMeta?.[dStr] || {};
+        const prev = meta.comfort || '';
+        const prevDelta = prev === 'cold' ? -1 : (prev === 'hot' ? 1 : 0);
+        const nextLevel = prev === level ? '' : level;
+        const nextDelta = nextLevel === 'cold' ? -1 : (nextLevel === 'hot' ? 1 : 0);
+
+        const curOffset = Number(state.config.tempOffset) || 0;
+        state.config.tempOffset = Math.max(-4, Math.min(4, curOffset - prevDelta + nextDelta));
+        state.config.dailyMeta = {
+          ...(state.config.dailyMeta || {}),
+          [dStr]: { ...meta, comfort: nextLevel }
+        };
+        await db.put('settings', state.config);
+        markLocalDirty();
+        renderCalendar();
+
+        const labels = {
+          cold: `已记录「偏冷」· 后续推荐将自动偏向保暖（校准 ${state.config.tempOffset > 0 ? '+' : ''}${state.config.tempOffset}°C）`,
+          ok: '已记录「体感刚好」· 当前保暖推荐很契合你',
+          hot: `已记录「偏热」· 后续推荐将自动偏向清爽（校准 ${state.config.tempOffset > 0 ? '+' : ''}${state.config.tempOffset}°C）`,
+          '': '已取消今日体感反馈'
+        };
+        showToast(labels[nextLevel] || labels['']);
       }
 
       function getEffectiveWeatherCode(dateStr = state.calendar.selectedDate) {
@@ -565,7 +598,8 @@
       }
 
       function generateWeatherRecommendation(showFeedback = false) {
-        const temp = getEffectiveTemp();
+        const rawTemp = getEffectiveTemp();
+        const temp = getAdjustedTemp();
         const scene = getActiveSceneForDate(state.calendar.selectedDate);
         const rainy = isRainyWeather(getEffectiveWeatherCode(state.calendar.selectedDate));
 
@@ -579,13 +613,15 @@
         state.dailyDraft.itemIds = buildSmartOutfitIds(lockedItems, temp, scene, rainy);
         state.dailyDraft.previewingNew = true;
         renderCalendar();
-        if (showFeedback) showToast(`已按 ${temp}°C「${scene}」刷新搭配（已排除异地与封存）`);
+        const off = Number(state.config.tempOffset) || 0;
+        const calText = off !== 0 ? `（体感校准 ${off > 0 ? '+' : ''}${off}°C）` : '';
+        if (showFeedback) showToast(`已按 ${rawTemp}°C「${scene}」刷新搭配${calText}`);
       }
 
       function rerollSingleDailySlot(itemId) {
         const curItem = state.items.find(i => i.id === itemId);
         if (!curItem) return;
-        const temp = getEffectiveTemp();
+        const temp = getAdjustedTemp();
         const scene = getActiveSceneForDate(state.calendar.selectedDate);
         const rainy = isRainyWeather(getEffectiveWeatherCode(state.calendar.selectedDate));
         const others = state.dailyDraft.itemIds
@@ -678,7 +714,10 @@
           showToast('当前造型没有单品，请点「换一套」或点左侧 + 选衣');
           return;
         }
-        // IMPORTANT: capture previously logged items BEFORE mutating state.items!
+        // IMPORTANT: capture previously logged items & config snapshots BEFORE mutating!
+        const origDailyLooks = deepClone(state.config.dailyLooks || {});
+        const origDailyMeta = deepClone(state.config.dailyMeta || {});
+        const origActiveLookIdx = state.dailyDraft.activeLookIdx || 0;
         const prevScene = (state.config.dailyMeta && state.config.dailyMeta[targetDate]?.scene) || getActiveSceneForDate(targetDate);
         const wearMapBefore = buildDateWearMap();
         const prevLoggedIds = wearMapBefore.get(targetDate)?.items
@@ -757,6 +796,10 @@
             const idx = state.items.findIndex(i => i.id === o.id);
             if (idx !== -1) state.items[idx] = o;
           });
+          state.config.dailyLooks = origDailyLooks;
+          state.config.dailyMeta = origDailyMeta;
+          state.dailyDraft.activeLookIdx = origActiveLookIdx;
+          await db.put('settings', state.config);
           markLocalDirty();
           renderActiveTab();
           showToast('已撤销本次打卡');
@@ -1066,7 +1109,7 @@
 
       function runDustBlindBox() {
         const todayStr = getLocalDateStr();
-        const todayTemp = getEffectiveTemp(todayStr);
+        const todayTemp = getAdjustedTemp(todayStr);
         const dustCandidates = state.items.filter(item =>
           isEligibleForRandomOutfit(item) && getIdleInfo(item, state.config).isIdle
         );
@@ -1119,9 +1162,13 @@
           .sort((a, b) => (DAILY_DISPLAY_ORDER[a.category] ?? 9) - (DAILY_DISPLAY_ORDER[b.category] ?? 9));
       }
 
+      let posterRenderSeq = 0;
+      let posterRenderPromise = Promise.resolve();
+
       function renderOotdPosterCanvas() {
         const canvas = document.getElementById('ootdPosterCanvas');
-        if (!canvas) return;
+        if (!canvas) return Promise.resolve();
+        const mySeq = ++posterRenderSeq;
         const ctx = canvas.getContext('2d');
         const W = canvas.width;
         const H = canvas.height;
@@ -1260,14 +1307,23 @@
         const svgStr = buildMinimalistAvatarSvg(items).trim();
         const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
         const url = URL.createObjectURL(svgBlob);
-        const img = new Image();
-        img.onload = () => {
-          const avAreaH = stageH - (pTag ? 136 : 96);
-          const avH = Math.min(avAreaH, 540);
-          const avW = avH * (180 / 332);
-          ctx.drawImage(img, (W - avW) / 2, stageTop + 26, avW, avH);
-          URL.revokeObjectURL(url);
-        };
-        img.onerror = () => URL.revokeObjectURL(url);
-        img.src = url;
+        posterRenderPromise = new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            if (mySeq === posterRenderSeq) {
+              const avAreaH = stageH - (pTag ? 136 : 96);
+              const avH = Math.min(avAreaH, 540);
+              const avW = avH * (180 / 332);
+              ctx.drawImage(img, (W - avW) / 2, stageTop + 26, avW, avH);
+            }
+            URL.revokeObjectURL(url);
+            resolve();
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            resolve();
+          };
+          img.src = url;
+        });
+        return posterRenderPromise;
       }

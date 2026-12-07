@@ -1,4 +1,4 @@
-/* 衣匣 Wardrobe v3.0 — 模块 6/6：主页面渲染、液态动效、事件绑定、状态保活与启动入口 */
+/* 衣匣 Wardrobe v3.1 — 模块 7/7：主页面渲染、液态动效、事件绑定、状态保活与启动入口 */
 'use strict';
 
 /* ======================================================================
@@ -9,6 +9,7 @@
         const hist = Array.isArray(rec.wearHistory) ? [...rec.wearHistory] : [];
         if (delta > 0) {
           rec.wearCount = (Number(rec.wearCount) || 0) + delta;
+          rec.wearsSinceWash = (Number(rec.wearsSinceWash) || 0) + delta;
           if (!rec.lastWornDate || targetDate >= rec.lastWornDate) {
             rec.lastWornDate = targetDate;
           }
@@ -21,6 +22,7 @@
         } else if (delta < 0) {
           if ((Number(rec.wearCount) || 0) <= 0) return false;
           rec.wearCount = Math.max(0, (Number(rec.wearCount) || 0) + delta);
+          rec.wearsSinceWash = Math.max(0, (Number(rec.wearsSinceWash) || 0) + delta);
           const removeIdx = hist.indexOf(targetDate);
           const removedDate = removeIdx !== -1 ? hist.splice(removeIdx, 1)[0] : (hist.shift() || '');
           rec.wearHistory = hist;
@@ -73,6 +75,8 @@
           return;
         }
 
+        const origDailyLooks = deepClone(state.config.dailyLooks || {});
+        const origActiveLookIdx = state.dailyDraft.activeLookIdx || 0;
         const wearMapBefore = buildDateWearMap();
         const prevLoggedIds = wearMapBefore.get(targetDate)?.items
           ? Array.from(new Set(wearMapBefore.get(targetDate).items.map(i => i.id))).filter(id => state.items.some(x => x.id === id))
@@ -122,6 +126,9 @@
           });
           const idxO = state.outfits.findIndex(o => o.id === outfitId);
           if (idxO !== -1) state.outfits[idxO] = origOutfit;
+          state.config.dailyLooks = origDailyLooks;
+          state.dailyDraft.activeLookIdx = origActiveLookIdx;
+          await db.put('settings', state.config);
           markLocalDirty();
           renderActiveTab();
           showToast('已撤销本次套装穿着');
@@ -172,6 +179,7 @@
         if (idx === -1) return;
         const next = deepClone(state.items[idx]);
         next.inLaundry = !next.inLaundry;
+        if (!next.inLaundry) next.wearsSinceWash = 0;
         next.updatedAt = Date.now();
         await db.put('items', next);
         state.items[idx] = next;
@@ -192,6 +200,7 @@
         const nextHist = hist.filter(d => d !== targetDate);
         if (nextHist.length === hist.length) return;
 
+        const origDailyLooks = deepClone(state.config.dailyLooks || {});
         item.wearHistory = nextHist;
         item.wearDateTombstones = { ...(item.wearDateTombstones || {}), [targetDate]: Date.now() };
         item.lastWornDate = nextHist[0] || '';
@@ -217,6 +226,8 @@
           await db.put('items', original);
           const curIdx = state.items.findIndex(i => i.id === itemId);
           if (curIdx !== -1) state.items[curIdx] = original;
+          state.config.dailyLooks = origDailyLooks;
+          await db.put('settings', state.config);
           markLocalDirty();
           renderAll();
           if (state.detailItemId === itemId) renderDetailModal(itemId);
@@ -815,40 +826,55 @@
         const sceneLbl = document.getElementById('todaySceneLabel');
         if (sceneLbl) sceneLbl.textContent = activeScene;
 
+        const adjTemp = getAdjustedTemp(selectedDate);
+        const tempOffset = Number(state.config.tempOffset) || 0;
         const warmthEl = document.getElementById('todayWarmthText');
         if (warmthEl) {
-          const feel = effTemp < 8 ? '寒冷 · 羽绒/厚大衣叠穿'
-            : (effTemp < 16 ? '偏冷 · 针织/卫衣 + 外套'
-            : (effTemp < 23 ? '舒适 · 长袖或薄外套'
+          const feel = adjTemp < 8 ? '寒冷 · 羽绒/厚大衣叠穿'
+            : (adjTemp < 16 ? '偏冷 · 针织/卫衣 + 外套'
+            : (adjTemp < 23 ? '舒适 · 长袖或薄外套'
             : '偏热 · 短袖轻薄单穿'));
           const rainHint = isRainyWeather(dayWeather.weatherCode) ? ' · 有雨避浅色鞋' : '';
-          warmthEl.textContent = feel + rainHint;
+          const offHint = tempOffset !== 0 ? ` · 体感校准 ${tempOffset > 0 ? '+' : ''}${tempOffset}°C` : '';
+          warmthEl.textContent = feel + rainHint + offHint;
         }
         applyWeatherAtmosphere(dayWeather.weatherCode, effTemp);
 
-        // 2. Compact 7-Day Week Strip (Monday-first containing selectedDate)
+        // 2. Zero-Flicker 7-Day Week Strip (Monday-first containing selectedDate)
         const weekDayNames = ['一', '二', '三', '四', '五', '六', '日'];
         const selDow = (selD.getDay() + 6) % 7;
         const monday = new Date(selD.getFullYear(), selD.getMonth(), selD.getDate() - selDow);
         const weekRow = document.getElementById('weekDaysRow');
         if (weekRow) {
-          const weekBtns = [];
+          const weekDates = [];
+          const wearFlags = [];
           for (let i = 0; i < 7; i++) {
             const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
             const dStr = getLocalDateStr(d);
             const rec = wearMap.get(dStr);
-            const hasWear = Boolean(rec && rec.items.length > 0);
-            weekBtns.push(`
-              <button type="button" class="week-day-btn ${dStr === todayStr ? 'today' : ''} ${dStr === selectedDate ? 'selected' : ''} ${hasWear ? 'has-wear' : ''}" data-cal-date="${dStr}">
+            weekDates.push({ d, dStr });
+            wearFlags.push(Boolean(rec && rec.items.length > 0));
+          }
+          const mondayKey = `${weekDates[0].dStr}|${todayStr}`;
+          if (weekRow.dataset.weekKey === mondayKey && weekRow.querySelectorAll('.week-day-btn').length === 7) {
+            weekRow.querySelectorAll('.week-day-btn').forEach((btn, idx) => {
+              const ds = weekDates[idx].dStr;
+              btn.classList.toggle('selected', ds === selectedDate);
+              btn.classList.toggle('has-wear', wearFlags[idx]);
+              btn.classList.toggle('today', ds === todayStr);
+            });
+          } else {
+            const existingRing = weekRow.querySelector(':scope > .week-flow-ring');
+            weekRow.innerHTML = weekDates.map(({ d, dStr }, i) => `
+              <button type="button" class="week-day-btn ${dStr === todayStr ? 'today' : ''} ${dStr === selectedDate ? 'selected' : ''} ${wearFlags[i] ? 'has-wear' : ''}" data-cal-date="${dStr}">
                 <span class="week-day-lbl">${weekDayNames[i]}</span>
                 <span class="week-day-num tabular">${d.getDate()}</span>
                 <span class="week-day-dot"></span>
               </button>
-            `);
+            `).join('');
+            if (existingRing) weekRow.insertBefore(existingRing, weekRow.firstChild);
+            weekRow.dataset.weekKey = mondayKey;
           }
-          const existingRing = weekRow.querySelector(':scope > .week-flow-ring');
-          weekRow.innerHTML = weekBtns.join('');
-          if (existingRing) weekRow.insertBefore(existingRing, weekRow.firstChild);
           requestAnimationFrame(() => syncWeekFlowRing(true));
         }
 
@@ -944,7 +970,7 @@
             state.dailyDraft.date = selectedDate;
             state.dailyDraft.initializedDate = selectedDate;
             state.dailyDraft.lockedIds.clear();
-            state.dailyDraft.itemIds = buildSmartOutfitIds([], effTemp, activeScene, isRainyWeather(dayWeather.weatherCode));
+            state.dailyDraft.itemIds = buildSmartOutfitIds([], adjTemp, activeScene, isRainyWeather(dayWeather.weatherCode));
           }
           activeItems = state.dailyDraft.itemIds.map(id => state.items.find(i => i.id === id)).filter(Boolean)
             .sort((a, b) => (DAILY_DISPLAY_ORDER[a.category] ?? 9) - (DAILY_DISPLAY_ORDER[b.category] ?? 9));
@@ -959,6 +985,19 @@
         if (studioSplit) studioSplit.classList.toggle('avatar-focus', Boolean(state.avatarFocusMode));
         const focusTxt = document.getElementById('avatarFocusToggleText');
         if (focusTxt) focusTxt.textContent = state.avatarFocusMode ? '清单' : '收起看大图';
+
+        const comfortRow = document.getElementById('todayComfortRow');
+        if (comfortRow) {
+          if (isShowingLogged) {
+            const curComfort = state.config.dailyMeta?.[selectedDate]?.comfort || '';
+            comfortRow.style.display = 'flex';
+            comfortRow.querySelectorAll('[data-comfort]').forEach(b => {
+              b.classList.toggle('active', b.dataset.comfort === curComfort);
+            });
+          } else {
+            comfortRow.style.display = 'none';
+          }
+        }
 
         const rerollBtn = document.getElementById('rerollOutfitBtn');
         if (isShowingLogged) {
@@ -1169,13 +1208,16 @@
             statusBadge = `<span class="pill-ready">已入橱</span>`;
           }
 
+          const wishVis = getItemVisualSrc({ ...wish, fit: '', iconType: 'auto' });
           return `
-            <article class="wish-card">
+            <article class="wish-card" data-open-wish-detail="${escapeHtml(wish.id)}" style="cursor:pointer;">
               <div class="wish-top">
                 <div class="wish-thumb-box">
                   ${wish.image
                     ? `<img src="${wish.image}" alt="${escapeHtml(wish.name)}" loading="lazy" decoding="async" />`
-                    : `<span class="${wDot.cls}" style="width:24px;height:24px;${wDot.style}margin-bottom:4px;"></span><span style="font-size:10px;color:var(--ink-secondary);padding:0 4px;">${escapeHtml(wish.subColor || wish.color)}</span>`
+                    : (wishVis.src
+                      ? `<img src="${wishVis.src}" alt="${escapeHtml(wish.name)}" style="object-fit:contain; padding:4px;" />`
+                      : `<span class="${wDot.cls}" style="width:24px;height:24px;${wDot.style}margin-bottom:4px;"></span><span style="font-size:10px;color:var(--ink-secondary);padding:0 4px;">${escapeHtml(wish.subColor || wish.color)}</span>`)
                   }
                 </div>
                 <div class="wish-info">
@@ -1823,6 +1865,15 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
             canvas.width = width;
             canvas.height = height;
             const ctx = canvas.getContext('2d');
+            const keepAlpha = /^data:image\/(png|webp)/i.test(String(dataUrl || ''));
+            if (keepAlpha) {
+              ctx.drawImage(img, 0, 0, width, height);
+              const webpOut = canvas.toDataURL('image/webp', Math.min(0.82, quality + 0.06));
+              if (webpOut.startsWith('data:image/webp')) {
+                resolve(webpOut);
+                return;
+              }
+            }
             ctx.fillStyle = '#F0EDE7';
             ctx.fillRect(0, 0, width, height);
             ctx.drawImage(img, 0, 0, width, height);
@@ -2014,7 +2065,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         const isInsideHorizontalScroller = (node) => {
           let cur = node;
           while (cur && cur !== mainEl && cur !== document.body) {
-            if (cur.matches && cur.matches('input, textarea, select, canvas, .filter-scroll, .quick-bar-scroll, .week-days-row, .color-dna-grid, .temp-timeline, .modal-backdrop')) {
+            if (cur.matches && cur.matches('input, textarea, select, canvas, .filter-scroll, .quick-bar-scroll, .week-days-row, .dna-wall, .temp-timeline, .modal-backdrop')) {
               return true;
             }
             if (cur.scrollWidth > cur.clientWidth + 6) {
@@ -2242,7 +2293,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
             applyTheme();
             if (state.config.weatherAtmosphere) {
               const dw = getWeatherForDate(state.calendar.selectedDate);
-              applyWeatherAtmosphere(dw.weatherCode, getEffectiveTempForDate(state.calendar.selectedDate));
+              applyWeatherAtmosphere(dw.weatherCode, getEffectiveTemp(state.calendar.selectedDate));
             } else {
               document.documentElement.removeAttribute('data-atmosphere');
             }
@@ -2263,6 +2314,21 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           markLocalDirty();
           applyTheme();
           showToast(state.config.minimalUi ? '已开启极简无提示模式' : '已恢复界面说明提示');
+        });
+        document.getElementById('replayOnboardingBtn')?.addEventListener('click', () => {
+          if (typeof startOnboardingTour === 'function') startOnboardingTour(true);
+        });
+        document.getElementById('cpwHelpBtn')?.addEventListener('click', () => {
+          showDialog({
+            title: '什么是 CPW？',
+            message: 'CPW（Cost Per Wear）= 单次穿着成本，计算公式为「购入价 ÷ 穿着次数」。一件衣服穿得越频繁，CPW 越低，帮你分辨真正高频耐穿的长期主义好衣，而不是只看买时的低价。',
+            buttons: [{ label: '明白了', variant: 'btn-olive' }]
+          });
+        });
+        document.getElementById('todayComfortRow')?.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-comfort]');
+          if (!btn) return;
+          recordDailyThermalFeedback(btn.dataset.comfort);
         });
 
         document.getElementById('fabBtn').addEventListener('click', () => {
@@ -2801,9 +2867,10 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         ['posterShowCityChk', 'posterShowTempChk', 'posterShowItemsChk'].forEach(id => {
           document.getElementById(id)?.addEventListener('change', renderOotdPosterCanvas);
         });
-        document.getElementById('downloadPosterBtn').addEventListener('click', () => {
+        document.getElementById('downloadPosterBtn').addEventListener('click', async () => {
           const canvas = document.getElementById('ootdPosterCanvas');
           if (!canvas) return;
+          if (typeof posterRenderPromise !== 'undefined') await posterRenderPromise;
           try {
             const link = document.createElement('a');
             link.download = `衣匣-OOTD-${state.calendar.selectedDate || getLocalDateStr()}.png`;
@@ -3243,6 +3310,11 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
             markLocalDirty();
             renderActiveTab();
             showToast('已放回冷静期');
+            return;
+          }
+          const card = e.target.closest('[data-open-wish-detail]');
+          if (card) {
+            renderWishDetailModal(card.dataset.openWishDetail, card);
           }
         });
 
@@ -3888,54 +3960,47 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
       const flowStateMap = new WeakMap();
       const TAB_ORDER_MAP = { wardrobe: 0, wishlist: 1, outfits: 2, insights: 3, backup: 4 };
 
-      function animateLiquidIndicator(indicatorEl, targetLeft, targetWidth, animate = true) {
+      function animateLiquidIndicator(indicatorEl, targetLeft, targetWidth, animate = true, isCircle = false) {
         if (!indicatorEl || !isFinite(targetLeft) || !isFinite(targetWidth) || targetWidth <= 0) return;
         const prev = flowStateMap.get(indicatorEl);
 
-        // Cancel any in-flight Web Animation while capturing its real live position!
+        // Read live GPU transform X without forcing layout if an animation is in flight
         let startLeft = prev ? prev.left : targetLeft;
-        let startWidth = prev ? prev.width : targetWidth;
         if (prev && prev.anim && prev.anim.playState === 'running') {
-          const parentRect = indicatorEl.offsetParent?.getBoundingClientRect();
-          const curRect = indicatorEl.getBoundingClientRect();
-          if (parentRect && curRect.width > 0) {
-            startLeft = curRect.left - parentRect.left;
-            startWidth = curRect.width;
-          }
+          try {
+            const mat = new DOMMatrixReadOnly(window.getComputedStyle(indicatorEl).transform);
+            if (isFinite(mat.m41)) startLeft = mat.m41;
+          } catch {}
           prev.anim.cancel();
         }
 
-        const moved = Math.abs(targetLeft - startLeft) > 1.5 || Math.abs(targetWidth - startWidth) > 1.5;
+        indicatorEl.style.left = '0px';
+        indicatorEl.style.width = `${targetWidth}px`;
+        const moved = Math.abs(targetLeft - startLeft) > 1.5;
 
         if (!animate || !prev || !moved || typeof indicatorEl.animate !== 'function') {
-          indicatorEl.style.left = `${targetLeft}px`;
-          indicatorEl.style.width = `${targetWidth}px`;
+          indicatorEl.style.transform = `translate3d(${targetLeft.toFixed(1)}px, 0, 0) scale(1, 1)`;
           flowStateMap.set(indicatorEl, { left: targetLeft, width: targetWidth, anim: null });
           return;
         }
 
         const goingRight = targetLeft >= startLeft;
-        const spanLeft = Math.min(startLeft, targetLeft);
-        const spanRight = Math.max(startLeft + startWidth, targetLeft + targetWidth);
-        const totalSpan = spanRight - spanLeft;
         const dist = Math.abs(targetLeft - startLeft);
-
-        // Liquid stretch bridge proportional to jump distance (works smoothly for both adjacent & far jumps!)
-        const bridgeWidth = Math.min(totalSpan, Math.max(targetWidth, startWidth) + Math.min(dist * 0.62, 118));
-        const midLeft = goingRight
-          ? startLeft + Math.max(0, (targetLeft + targetWidth) - (startLeft + bridgeWidth)) * 0.55
-          : Math.max(targetLeft, (startLeft + startWidth) - bridgeWidth - (dist * 0.12));
-
-        // Gentle spring overshoot at landing
-        const overshoot = goingRight ? Math.min(4, dist * 0.04) : -Math.min(4, dist * 0.04);
-        const settleLeft = Math.max(0, targetLeft + overshoot);
-        const duration = Math.min(440, Math.max(270, 240 + dist * 0.45));
+        // Pure GPU liquid stretch-and-settle (zero Layout/Paint reflows!)
+        const stretchX = isCircle
+          ? Math.min(1.36, 1 + dist * 0.0024)
+          : Math.min(1.72, 1 + Math.min(dist / Math.max(24, targetWidth), 1.8) * 0.38);
+        const squashY = isCircle ? 0.90 : 1;
+        const midX = startLeft + (targetLeft - startLeft) * 0.44;
+        const overshoot = goingRight ? Math.min(3.5, dist * 0.032) : -Math.min(3.5, dist * 0.032);
+        const settleX = Math.max(0, targetLeft + overshoot);
+        const duration = Math.min(400, Math.max(250, 220 + dist * 0.40));
 
         const anim = indicatorEl.animate([
-          { left: `${startLeft}px`, width: `${startWidth}px`, offset: 0 },
-          { left: `${midLeft}px`, width: `${bridgeWidth}px`, offset: 0.36, easing: 'cubic-bezier(0.32, 0, 0.2, 1)' },
-          { left: `${settleLeft}px`, width: `${Math.max(12, targetWidth * 0.94)}px`, offset: 0.78, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
-          { left: `${targetLeft}px`, width: `${targetWidth}px`, offset: 1 }
+          { transform: `translate3d(${startLeft.toFixed(1)}px, 0, 0) scale(1, 1)`, offset: 0 },
+          { transform: `translate3d(${midX.toFixed(1)}px, 0, 0) scale(${stretchX.toFixed(3)}, ${squashY})`, offset: 0.36, easing: 'cubic-bezier(0.32, 0, 0.2, 1)' },
+          { transform: `translate3d(${settleX.toFixed(1)}px, 0, 0) scale(0.96, ${isCircle ? 1.03 : 1})`, offset: 0.78, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+          { transform: `translate3d(${targetLeft.toFixed(1)}px, 0, 0) scale(1, 1)`, offset: 1 }
         ], {
           duration,
           easing: 'ease-out',
@@ -3943,8 +4008,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         });
 
         anim.onfinish = () => {
-          indicatorEl.style.left = `${targetLeft}px`;
-          indicatorEl.style.width = `${targetWidth}px`;
+          indicatorEl.style.transform = `translate3d(${targetLeft.toFixed(1)}px, 0, 0) scale(1, 1)`;
           anim.cancel();
         };
 
@@ -3957,7 +4021,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         if (!bar || !activeBtn || activeBtn.offsetWidth <= 0) return;
         const barW = 24;
         const targetLeft = activeBtn.offsetLeft + (activeBtn.offsetWidth - barW) / 2;
-        animateLiquidIndicator(bar, targetLeft, barW, animate);
+        animateLiquidIndicator(bar, targetLeft, barW, animate, false);
       }
 
       function syncSegmentedControl(segEl, animate = true) {
@@ -3972,7 +4036,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           thumb.setAttribute('aria-hidden', 'true');
           segEl.insertBefore(thumb, segEl.firstChild);
         }
-        animateLiquidIndicator(thumb, activeBtn.offsetLeft, activeBtn.offsetWidth, animate && !isFirstCreate);
+        animateLiquidIndicator(thumb, activeBtn.offsetLeft, activeBtn.offsetWidth, animate && !isFirstCreate, false);
       }
 
       function syncAllSegmentedControls(animate = true) {
@@ -4000,7 +4064,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         const ringW = numEl ? numEl.offsetWidth : 26;
         const targetLeft = activeBtn.offsetLeft + (activeBtn.offsetWidth - ringW) / 2;
         if (numEl) ring.style.top = `${activeBtn.offsetTop + numEl.offsetTop}px`;
-        animateLiquidIndicator(ring, targetLeft, ringW, animate && !isFirstCreate);
+        animateLiquidIndicator(ring, targetLeft, ringW, animate && !isFirstCreate, true);
       }
 
       /* ======================================================================
@@ -4044,10 +4108,12 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         state.activeTab = target;
 
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === target));
+        const prevScrollY = window.scrollY || 0;
         const prevPanel = changed ? document.getElementById(`tab-${prevTab}`) : null;
         document.querySelectorAll('.tab-panel').forEach(p => {
           const isTarget = p.id === `tab-${target}`;
           p.classList.remove('slide-from-right', 'slide-from-left', 'exiting-left', 'exiting-right');
+          p.style.top = '';
           if (p._exitTimer) { clearTimeout(p._exitTimer); p._exitTimer = null; }
           p.classList.toggle('active', isTarget);
           if (isTarget && changed && animateFlow) {
@@ -4057,9 +4123,11 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         });
         if (prevPanel && changed && animateFlow) {
           const exitCls = goingForward ? 'exiting-left' : 'exiting-right';
+          prevPanel.style.top = scrollTop ? `${14 - prevScrollY}px` : '14px';
           prevPanel.classList.add(exitCls);
           prevPanel._exitTimer = setTimeout(() => {
             prevPanel.classList.remove('exiting-left', 'exiting-right');
+            prevPanel.style.top = '';
             prevPanel._exitTimer = null;
           }, 270);
         }
@@ -4380,30 +4448,6 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
          ====================================================================== */
       function setupOfflinePwa() {
         try {
-          const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#1E1E1C"/><text x="96" y="120" font-size="84" text-anchor="middle" fill="#F7F6F2" font-family="sans-serif">衣</text></svg>`;
-          const manifest = {
-            name: '衣匣 · 极简离线衣橱',
-            short_name: '衣匣',
-            start_url: './',
-            display: 'standalone',
-            background_color: '#F7F6F2',
-            theme_color: '#F7F6F2',
-            icons: [{
-              src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg),
-              sizes: '192x192',
-              type: 'image/svg+xml'
-            }]
-          };
-          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-          const link = document.createElement('link');
-          link.rel = 'manifest';
-          link.href = URL.createObjectURL(blob);
-          document.head.appendChild(link);
-        } catch {
-          // Ignore silently in restricted preview environments
-        }
-
-        try {
           const isTopWindow = window.self === window.top;
           const isSecureOrigin = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
           if (isTopWindow && isSecureOrigin && 'serviceWorker' in navigator) {
@@ -4422,6 +4466,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         initModalSwipeGestures();
         initTabSwipeNavigation();
         bindEvents();
+        if (typeof bindOnboardingEvents === 'function') bindOnboardingEvents();
         bindKeepAliveLifecycle();
         setupOfflinePwa();
         await loadAllData();
@@ -4436,6 +4481,9 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         }
         await tryRestoreFormDraft();
         setTimeout(() => maybeRunAutoGithubSync('boot'), 350);
+        setTimeout(() => {
+          if (typeof startOnboardingTour === 'function') startOnboardingTour(false);
+        }, 560);
       }
 
       boot();
