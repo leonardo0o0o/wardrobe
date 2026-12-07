@@ -228,7 +228,7 @@
       }
 
       /* ---------- Warmth Estimation & Smart Weather Recommendation ---------- */
-      function estimateItemWarmth(item) {
+      function estimateAutoWarmth(item) {
         const hay = `${item.name || ''} ${item.material || ''} ${item.notes || ''}`;
         const sil = inferSilhouetteType(item);
         const seasons = Array.isArray(item.seasons) ? item.seasons : [];
@@ -244,8 +244,145 @@
         return 2;
       }
 
-      function isNeutralColor(colorName) {
-        return colorName === '黑色' || colorName === '白色' || colorName === '灰色' || colorName === '米/卡其' || colorName === '棕/咖' || colorName === '蓝色';
+      function estimateItemWarmth(item) {
+        const manual = Number(item && item.warmth);
+        if (Number.isInteger(manual) && manual >= 1 && manual <= 5) return manual;
+        return estimateAutoWarmth(item);
+      }
+
+      function isAchromaticHsl(hsl) {
+        return hsl.s < 0.14 || hsl.l < 0.15 || hsl.l > 0.90;
+      }
+
+      function hueAngleDiff(h1, h2) {
+        const d = Math.abs(h1 - h2) % 360;
+        return d > 180 ? 360 - d : d;
+      }
+
+      function scoreColorWheelHarmony(candidate, chosenItems) {
+        if (!chosenItems || chosenItems.length === 0) return 0;
+        const cHsl = hexToHsl(resolveVisualHex(candidate));
+        const cAchrom = isAchromaticHsl(cHsl);
+        let delta = 0;
+
+        // 1. Pairwise HSL color-wheel geometry against already chosen garments
+        let chromaticCount = cAchrom ? 0 : 1;
+        let highSatDistinct = (!cAchrom && cHsl.s > 0.42) ? [cHsl.h] : [];
+        let lumaSum = 0;
+
+        for (const other of chosenItems) {
+          const oHsl = hexToHsl(resolveVisualHex(other));
+          const oAchrom = isAchromaticHsl(oHsl);
+          lumaSum += oHsl.l;
+          if (!oAchrom) {
+            chromaticCount++;
+            if (oHsl.s > 0.42 && !highSatDistinct.some(h => hueAngleDiff(h, oHsl.h) < 35)) {
+              highSatDistinct.push(oHsl.h);
+            }
+          }
+
+          const lDiff = Math.abs(cHsl.l - oHsl.l);
+
+          if (!cAchrom && !oAchrom) {
+            const dh = hueAngleDiff(cHsl.h, oHsl.h);
+            if (dh <= 25) {
+              // Tonal / monochromatic layering: reward clear light-dark separation
+              delta += lDiff >= 0.14 ? 4.5 : (lDiff < 0.06 ? -2.0 : 1.0);
+            } else if (dh <= 65) {
+              // Analogous (~30-60 deg): smooth natural transition
+              delta += 4.0;
+            } else if (dh >= 75 && dh <= 110) {
+              // 90 deg triadic/accent contrast: stylish when saturation is controlled
+              delta += (cHsl.s < 0.55 || oHsl.s < 0.55) ? 3.0 : 0.5;
+            } else if (dh >= 155) {
+              // ~180 deg complementary tension (e.g. indigo + camel/rust, olive + dusty pink/burgundy)
+              delta += (cHsl.s < 0.58 || oHsl.s < 0.58 || lDiff >= 0.18) ? 4.8 : -3.0;
+            } else {
+              // Awkward mid-angle (~115-150 deg) with two high-sat colors
+              if (cHsl.s > 0.45 && oHsl.s > 0.45) delta -= 2.5;
+            }
+          } else if (cAchrom !== oAchrom) {
+            // Achromatic (black/white/grey) paired with chromatic color
+            const chrom = cAchrom ? oHsl : cHsl;
+            const neut = cAchrom ? cHsl : oHsl;
+            const isPink = (chrom.h >= 315 || chrom.h <= 10) && chrom.l >= 0.46;
+            const isRed = (chrom.h <= 18 || chrom.h >= 340) && chrom.l < 0.46;
+            const isGrey = neut.l >= 0.24 && neut.l <= 0.78;
+            const isBlack = neut.l < 0.24;
+
+            if (isPink && isGrey) delta += 5.0;       // 粉 + 灰：高级低饱和松弛感
+            else if (isRed && isBlack) delta += 5.0;  // 红 + 黑：高对比酷感经典
+            else delta += lDiff >= 0.18 ? 2.5 : 1.0;  // 任意无彩色衬托彩色
+          } else {
+            // Both achromatic (black / white / grey): reward light-dark contrast
+            delta += lDiff >= 0.22 ? 2.5 : (lDiff < 0.08 && cHsl.l < 0.22 ? -1.5 : 0.5);
+          }
+        }
+
+        // Normalize pairwise contribution so 4-piece outfits don't overpower warmth/season
+        delta = delta / Math.max(1, chosenItems.length);
+
+        // 2. Brightness breathing room: if outfit is very dark so far, reward a lighter top/inner/shoe
+        const avgL = lumaSum / chosenItems.length;
+        if (avgL < 0.26 && cHsl.l >= 0.55 && ['上装', '打底', '鞋履', '配饰'].includes(candidate.category)) {
+          delta += 3.5;
+        }
+
+        // 3. Shoe / Bag / Accessory echo with torso pieces
+        if (['鞋履', '包袋', '配饰'].includes(candidate.category)) {
+          const torso = chosenItems.filter(i => ['外套', '上装', '打底'].includes(i.category));
+          const echoes = torso.some(t => {
+            const tHsl = hexToHsl(resolveVisualHex(t));
+            const bothA = isAchromaticHsl(tHsl) && cAchrom;
+            const closeL = Math.abs(tHsl.l - cHsl.l) <= 0.18;
+            return (bothA && closeL) || (!cAchrom && !isAchromaticHsl(tHsl) && hueAngleDiff(tHsl.h, cHsl.h) <= 22 && closeL);
+          });
+          if (echoes) delta += 3.2;
+        }
+
+        // 4. Gentle anti-clutter cap: only penalize when >= 3 distinct high-saturation hues stack up
+        if (highSatDistinct.length >= 3) {
+          delta -= 5.5;
+        }
+
+        return delta;
+      }
+
+      function getOutfitPaletteTag(items) {
+        const core = (items || []).filter(i => !['配饰'].includes(i.category));
+        if (core.length < 2) return '';
+        const hsls = core.map(i => hexToHsl(resolveVisualHex(i)));
+        const chroms = hsls.filter(x => !isAchromaticHsl(x));
+        const achroms = hsls.filter(isAchromaticHsl);
+
+        // Check special signature pairings first
+        const hasPink = chroms.some(c => (c.h >= 315 || c.h <= 10) && c.l >= 0.46);
+        const hasRed = chroms.some(c => (c.h <= 18 || c.h >= 340) && c.l < 0.46);
+        const hasGrey = achroms.some(a => a.l >= 0.24 && a.l <= 0.78);
+        const hasBlack = achroms.some(a => a.l < 0.24);
+        const hasWhite = achroms.some(a => a.l > 0.78);
+
+        if (hasPink && hasGrey) return '粉灰松弛';
+        if (hasRed && hasBlack) return '红黑经典';
+
+        if (chroms.length >= 2) {
+          let maxDh = 0;
+          for (let i = 0; i < chroms.length; i++) {
+            for (let j = i + 1; j < chroms.length; j++) {
+              maxDh = Math.max(maxDh, hueAngleDiff(chroms[i].h, chroms[j].h));
+            }
+          }
+          if (maxDh <= 28) return '同色顺色';
+          if (maxDh <= 68) return '邻近过渡';
+          if (maxDh >= 150) return '互补撞色';
+          if (maxDh >= 75 && maxDh <= 115) return '鲜明对比';
+        }
+        if (chroms.length === 1 && achroms.length >= 1) {
+          return hasWhite ? '清爽提亮' : '单色点缀';
+        }
+        const lumas = hsls.map(x => x.l);
+        if (Math.max(...lumas) - Math.min(...lumas) >= 0.35) return '深浅层次';
+        return '极简无彩';
       }
 
       function getTargetSeasonByTemp(temp) {
@@ -303,9 +440,8 @@
           if (sil === 'hiking_shoe' || sil === 'boot' || /登山|靴|黑/.test(hay)) score += 4;
         }
 
-        // Color harmony: limit bright accent colors to max 1-2
-        const accentCount = chosenItems.filter(c => !isNeutralColor(c.color)).length;
-        if (!isNeutralColor(item.color) && accentCount >= 1) score -= 7;
+        // HSL Color-Wheel Harmony (tonal, analogous 60°, 90°, complementary 180°, pink+grey, red+black, luma contrast & echo)
+        score += scoreColorWheelHarmony(item, chosenItems);
 
         // Wear recency rotation: deprioritize very recently worn tops/outerwear, surface neglected seasonal items
         const refDate = state.calendar.selectedDate || getLocalDateStr();
@@ -377,6 +513,16 @@
           if (picked) chosen.push(picked);
         }
 
+        // 4B. Bag (包袋) for school / commute / daily outing scenes
+        if (!hasCat(['包袋'])) {
+          const bagPool = localPool.filter(i => i.category === '包袋');
+          const needsBag = /上课|通勤|外出|办公|出差|旅行|学习/.test(scene) || (!/运动|健身|跑/.test(scene) && Math.random() < 0.65);
+          if (bagPool.length > 0 && needsBag) {
+            const picked = pickBestFromPool(bagPool, temp, scene, chosen, rainy);
+            if (picked) chosen.push(picked);
+          }
+        }
+
         // 5. Optional Hat / Scarf when cold (< 10°C) or sunny hot (> 27°C)
         if (!hasCat(['配饰'])) {
           if (temp < 10) {
@@ -390,7 +536,7 @@
           }
         }
 
-        chosen.sort((a, b) => (CATEGORY_ORDER[a.category] ?? 9) - (CATEGORY_ORDER[b.category] ?? 9));
+        chosen.sort((a, b) => (DAILY_DISPLAY_ORDER[a.category] ?? 9) - (DAILY_DISPLAY_ORDER[b.category] ?? 9));
         return chosen.map(i => i.id);
       }
 
@@ -665,29 +811,107 @@
       }
 
       /* ---------- Travel / Trip Capsule Packing Engine ---------- */
+      async function searchTripCities(query) {
+        const box = document.getElementById('tripCityResults');
+        const q = String(query || '').trim();
+        if (!q) { showToast('请输入目的地城市名'); return; }
+        box.style.display = 'block';
+        box.innerHTML = `<div style="font-size:12px; color:var(--ink-muted); padding:4px 0;">正在查询「${escapeHtml(q)}」...</div>`;
+        try {
+          const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=4&language=zh&format=json`;
+          const resp = await fetchWithTimeout(url);
+          if (!resp.ok) throw new Error('请求失败');
+          const json = await resp.json();
+          const list = Array.isArray(json.results) ? json.results : [];
+          if (list.length === 0) {
+            box.innerHTML = `<div style="font-size:12px; color:var(--danger); padding:4px 0;">未找到该城市，可尝试简短城市名或使用下方手动温度</div>`;
+            return;
+          }
+          box.innerHTML = `<div class="rank-list">` + list.map((c, idx) => `
+            <button type="button" class="rank-row" data-pick-trip-city="${idx}" style="text-align:left; width:100%; padding:7px 9px;">
+              <div class="rank-info">
+                <div class="rank-name">${escapeHtml(c.name)}</div>
+                <div class="rank-meta">${escapeHtml([c.admin1, c.country].filter(Boolean).join(' · '))}</div>
+              </div>
+              <span class="mini-tag olive">设为目的地</span>
+            </button>
+          `).join('') + `</div>`;
+          box._tripCities = list;
+        } catch {
+          box.innerHTML = `<div style="font-size:12px; color:var(--danger); padding:4px 0;">网络受限，可直接在下方手动选择目的地体感温度</div>`;
+        }
+      }
+
+      async function fetchTripDestWeather(city) {
+        if (!city) return;
+        state.tripPack.destCity = city;
+        state.tripPack.loading = true;
+        const sumEl = document.getElementById('tripPackSummary');
+        if (sumEl) sumEl.innerHTML = `<strong>正在拉取「${escapeHtml(city.name)}」未来 16 日天气预报...</strong>`;
+        try {
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(city.lat)}&longitude=${encodeURIComponent(city.lon)}&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto&forecast_days=16`;
+          const resp = await fetchWithTimeout(url, { cache: 'no-store' });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const json = await resp.json();
+          const dTimes = Array.isArray(json.daily?.time) ? json.daily.time : [];
+          const dMins = Array.isArray(json.daily?.temperature_2m_min) ? json.daily.temperature_2m_min : [];
+          const dMaxs = Array.isArray(json.daily?.temperature_2m_max) ? json.daily.temperature_2m_max : [];
+          const dCodes = Array.isArray(json.daily?.weather_code) ? json.daily.weather_code : [];
+          const map = {};
+          for (let i = 0; i < dTimes.length; i++) {
+            const mn = typeof dMins[i] === 'number' ? Math.round(dMins[i]) : null;
+            const mx = typeof dMaxs[i] === 'number' ? Math.round(dMaxs[i]) : null;
+            map[dTimes[i]] = {
+              minTemp: mn,
+              maxTemp: mx,
+              avgTemp: mn !== null && mx !== null ? Math.round((mn + mx) / 2) : 17,
+              weatherCode: typeof dCodes[i] === 'number' ? dCodes[i] : null
+            };
+          }
+          state.tripPack.destDailyMap = map;
+          state.tripPack.loading = false;
+          const tempSel = document.getElementById('tripTempSelect');
+          if (tempSel) tempSel.value = 'auto';
+          generateTripCapsule(false);
+          showToast(`已获取「${city.name}」未来预报并刷新行李清单`);
+        } catch {
+          state.tripPack.loading = false;
+          generateTripCapsule(false);
+          showToast('目的地天气获取失败，已按季节估算');
+        }
+      }
+
       function computeTripTempInfo(startDateStr, days, overrideVal) {
+        const destName = state.tripPack.destCity?.name || '';
         if (overrideVal && overrideVal !== 'auto') {
           const t = Number(overrideVal);
-          return { avgTemp: t, minTemp: t - 3, maxTemp: t + 3, rainy: false, label: `手动指定 · 约 ${t}°C` };
+          return { avgTemp: t, minTemp: t - 3, maxTemp: t + 3, rainy: false, label: `${destName ? destName + ' · ' : ''}手动约 ${t}°C` };
         }
         const startD = parseLocalDate(startDateStr) || new Date();
         const temps = [];
         let rainy = false;
         let forecastHits = 0;
+        const useDestMap = Boolean(state.tripPack.destCity && Object.keys(state.tripPack.destDailyMap || {}).length > 0);
         for (let i = 0; i < days; i++) {
           const d = new Date(startD.getFullYear(), startD.getMonth(), startD.getDate() + i);
           const ds = getLocalDateStr(d);
-          const w = getWeatherForDate(ds);
-          temps.push(w.temp);
-          if (w.source === 'forecast' || w.source === 'live') forecastHits++;
-          if (isRainyWeather(w.weatherCode)) rainy = true;
+          if (useDestMap && state.tripPack.destDailyMap[ds]) {
+            const fc = state.tripPack.destDailyMap[ds];
+            temps.push(fc.avgTemp);
+            forecastHits++;
+            if (isRainyWeather(fc.weatherCode)) rainy = true;
+          } else {
+            const s = getCurrentSeason(d);
+            temps.push(s === '冬' ? 7 : (s === '夏' ? 28 : 17));
+          }
         }
         const minT = Math.min(...temps);
         const maxT = Math.max(...temps);
         const avgT = Math.round(temps.reduce((a, b) => a + b, 0) / Math.max(1, temps.length));
-        const city = state.config.weatherCity?.name || '当前';
-        const srcText = forecastHits > 0 ? `${city}未来预报 ${minT}~${maxT}°C` : `季节估算约 ${avgT}°C`;
-        return { avgTemp: avgT, minTemp: minT, maxTemp: maxT, rainy, label: srcText + (rainy ? '（期间有雨）' : '') };
+        const srcText = forecastHits > 0
+          ? `${destName} 预报 ${minT}~${maxT}°C`
+          : (destName ? `${destName} 超出16日 · 估约 ${avgT}°C` : `请搜目的地城市（当前季节估约 ${avgT}°C）`);
+        return { avgTemp: avgT, minTemp: minT, maxTemp: maxT, rainy, label: srcText + (rainy ? '（有雨）' : '') };
       }
 
       function generateTripCapsule(reroll = false) {

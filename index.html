@@ -149,7 +149,7 @@
               </div>
             </div>
 
-            <div id="todayAdvisoryRow" class="today-advisory-row">
+            <div id="todayAdvisoryRow" class="today-advisory-row ui-verbose-hint">
               <span id="todayWarmthText">体感舒适 · 智能匹配衣橱</span>
             </div>
 
@@ -204,7 +204,10 @@
                 <div id="todayAvatarWrap" style="width:100%; display:flex; justify-content:center;"></div>
                 <div class="avatar-stage-footer">
                   <div id="todayPaletteBar" class="avatar-palette-bar" style="display:none; margin-top:0;" aria-label="整身配色卡"></div>
-                  <span id="avatarModeTag" class="avatar-mode-tag">预览</span>
+                  <div class="avatar-meta-row">
+                    <span id="avatarPaletteTag" class="avatar-palette-tag" style="display:none;"></span>
+                    <span id="avatarModeTag" class="avatar-mode-tag">预览</span>
+                  </div>
                 </div>
                 <div class="avatar-tap-hint ui-verbose-hint">轻点人偶头/上身/裤/鞋可直换</div>
               </div>
@@ -660,9 +663,10 @@
         <strong id="batchCountText" class="tabular" style="font-size:13px; color:var(--ink);">已选 0 件</strong>
         <button id="batchClearBtn" class="text-link" type="button">清空</button>
       </div>
-      <div style="display:flex; align-items:center; gap:8px;">
-        <button id="batchCancelBtn" class="btn-ghost-sm" type="button">退出</button>
-        <button id="batchSubmitBtn" class="btn-primary-sm" type="button">写入今日穿搭 (+1)</button>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <button id="batchMoveLocBtn" class="btn-ghost-sm" type="button" title="批量切换手边可穿与异地存放">切异地/手边</button>
+        <button id="batchSubmitBtn" class="btn-primary-sm" type="button">记今日 (+1)</button>
+        <button id="batchCancelBtn" class="btn-ghost-sm" style="padding:0 8px;" type="button">退出</button>
       </div>
     </div>
 
@@ -821,27 +825,40 @@
           </div>
         </div>
 
-        <div class="form-row-2">
-          <div class="form-group">
-            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
-              <label class="form-label" for="itemDateInput" style="margin:0;">购入日期<span class="form-hint">（可留空）</span></label>
-              <button id="setTodayDateBtn" class="text-link" type="button" style="font-size:11px;">设为今天</button>
+        <details id="itemFormMoreDetails" class="form-more-details">
+          <summary>
+            <span>更多细节（保暖档位 / 购入日期 / 封存 / 备注）</span>
+            <span class="sync-details-chevron">▾</span>
+          </summary>
+          <div class="form-more-body">
+            <div id="formWarmthGroup" class="form-group">
+              <label class="form-label">保暖档位<span id="formWarmthAutoHint" class="form-hint">（默认自动估算，可手动微调）</span></label>
+              <div id="formWarmthPicker" class="pill-picker-grid"></div>
             </div>
-            <input id="itemDateInput" class="form-input tabular" type="date" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">预警与封存<span class="form-hint">（封存不进随机搭）</span></label>
-            <div id="formMutePicker" class="pill-picker-grid">
-              <button type="button" class="season-option selected" data-pick-mute="false">正常使用</button>
-              <button type="button" class="season-option" data-pick-mute="true">免预警 / 封存</button>
-            </div>
-          </div>
-        </div>
 
-        <div class="form-group" style="margin-bottom:4px;">
-          <label class="form-label" for="itemNotesInput">备注（版型 / 护理 / 购入渠道）</label>
-          <textarea id="itemNotesInput" class="form-textarea" placeholder="如：直筒裤脚25cm、可机洗冷水、冬季通勤主力"></textarea>
-        </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                  <label class="form-label" for="itemDateInput" style="margin:0;">购入日期<span class="form-hint">（可留空）</span></label>
+                  <button id="setTodayDateBtn" class="text-link" type="button" style="font-size:11px;">设为今天</button>
+                </div>
+                <input id="itemDateInput" class="form-input tabular" type="date" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">预警与封存<span class="form-hint">（封存不进随机搭）</span></label>
+                <div id="formMutePicker" class="pill-picker-grid">
+                  <button type="button" class="season-option selected" data-pick-mute="false">正常使用</button>
+                  <button type="button" class="season-option" data-pick-mute="true">免预警 / 封存</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom:2px;">
+              <label class="form-label" for="itemNotesInput">备注（版型 / 护理 / 购入渠道）</label>
+              <textarea id="itemNotesInput" class="form-textarea" placeholder="如：直筒裤脚25cm、可机洗冷水、冬季通勤主力"></textarea>
+            </div>
+          </div>
+        </details>
       </form>
       <div class="modal-footer">
         <button class="btn-outline btn-block" data-close="itemFormModal" type="button" style="flex:1;">取消</button>
@@ -1277,6 +1294,14 @@
         </button>
       </div>
       <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="tripCityInput">目的地城市<span class="form-hint">（独立拉取目的地未来 16 日预报，不影响常驻城市）</span></label>
+          <div class="input-with-btn">
+            <input id="tripCityInput" class="form-input" style="padding:8px 10px; font-size:13px;" type="text" placeholder="输入目的地，如：成都、三亚、哈尔滨..." autocomplete="off" />
+            <button id="tripCitySearchBtn" class="btn-olive" style="padding:0 13px; border-radius:var(--radius-sm); font-size:12px; font-weight:600; flex-shrink:0;" type="button">查预报</button>
+          </div>
+          <div id="tripCityResults" style="display:none; margin-top:8px;"></div>
+        </div>
         <div class="form-row-2">
           <div class="form-group">
             <label class="form-label" for="tripStartInput">出发日期</label>
@@ -1297,7 +1322,7 @@
         <div class="form-group">
           <label class="form-label" for="tripTempSelect">目的地体感温度<span class="form-hint">（默认自动读取预报）</span></label>
           <select id="tripTempSelect" class="form-select" style="padding:8px 28px 8px 10px; font-size:13px;">
-            <option value="auto">自动按已设城市未来预报气温</option>
+            <option value="auto">自动按目的地预报气温</option>
             <option value="3">寒冬（0~7°C）</option>
             <option value="12">偏冷（8~15°C）</option>
             <option value="18">凉爽（16~22°C）</option>

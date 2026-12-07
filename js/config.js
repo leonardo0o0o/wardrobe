@@ -13,6 +13,7 @@
 
       const CATEGORIES = ['外套', '上装', '打底', '裤装', '鞋履', '包袋', '配饰'];
       const CATEGORY_ORDER = Object.fromEntries(CATEGORIES.map((c, idx) => [c, idx]));
+      const DAILY_DISPLAY_ORDER = { '包袋': 0, '外套': 1, '上装': 2, '打底': 3, '裤装': 4, '鞋履': 5, '配饰': 6 };
       const FIT_CATEGORIES = new Set(['外套', '上装', '打底', '裤装']);
       const FITS = ['紧身', '修身', '合身', '宽松'];
       const SEASONS = ['春', '夏', '秋', '冬'];
@@ -142,6 +143,36 @@
       function sanitizeSvgPathD(d) {
         return String(d || '').replace(/[^0-9MLQHVCSAZmlqhvcsaz.,\s-]/g, '');
       }
+
+      function rgbToHsl(r, g, b) {
+        r /= 255; g /= 255; b /= 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        const l = (max + min) / 2;
+        const d = max - min;
+        let h = 0, s = 0;
+        if (d !== 0) {
+          s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+          if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+          else if (max === g) h = ((b - r) / d + 2) * 60;
+          else h = ((r - g) / d + 4) * 60;
+        }
+        return { h, s, l, chroma: d * 255 };
+      }
+
+      function hexToHsl(hex) {
+        const clean = sanitizeHexColor(hex, '#94938E').slice(1);
+        const n = parseInt(clean, 16);
+        return rgbToHsl((n >> 16) & 255, (n >> 8) & 255, n & 255);
+      }
+
+      const WARMTH_LABELS = [
+        { val: 0, label: '自动' },
+        { val: 1, label: '1 轻薄' },
+        { val: 2, label: '2 适中' },
+        { val: 3, label: '3 偏厚' },
+        { val: 4, label: '4 保暖' },
+        { val: 5, label: '5 抗寒' }
+      ];
 
       function sanitizeHexColor(hex, fallback = '#94938E') {
         const s = String(hex || '').trim();
@@ -453,6 +484,9 @@
           recapMonth: getLocalDateStr(todayDate).slice(0, 7)
         },
         tripPack: {
+          destCity: null, // { name, admin, lat, lon }
+          destDailyMap: {},
+          loading: false,
           itemIds: [],
           checkedIds: new Set(),
           tempLabel: ''
@@ -462,6 +496,7 @@
           color: '黑色',
           visualHex: '#232322',
           fit: '',
+          warmth: 0,
           seasons: ['春', '秋'],
           location: 'local',
           muteAlerts: false,
@@ -512,6 +547,7 @@
         const minUiChk = document.getElementById('settingMinimalUi');
         if (minUiChk) minUiChk.checked = Boolean(state.config.minimalUi);
         const dark = isEffectiveDark();
+        document.documentElement.classList.toggle('is-dark', dark);
         const meta = document.getElementById('themeColorMeta');
         if (meta) meta.setAttribute('content', dark ? '#181816' : '#F7F6F2');
 

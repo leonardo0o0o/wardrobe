@@ -1024,12 +1024,8 @@
 
         const hairLayers = buildHairLayers(av.hairStyle, av.hairColor, Boolean(byCat.hat), av.customHair);
 
-        // 0. Optional Backpack behind body
+        // 0. Back layer (reserved for future back props; backpack now stands clearly beside the feet)
         let backLayer = '';
-        if (byCat.bag && inferSilhouetteType(byCat.bag) === 'backpack') {
-          const bf = getFill(byCat.bag);
-          backLayer = `<rect x="52" y="106" width="76" height="86" rx="18" fill="${bf}" stroke="${getSt(bf)}" stroke-width="2.4"/>`;
-        }
 
         // 1. Base Body ("正身微侧足")
         const baseBody = buildAvatarUnderlayPaths(true);
@@ -1284,7 +1280,7 @@
           }
         }
 
-        // 7. Bag Straps / Tote / Crossbody Overlay
+        // 7. Compact Bag Straps Overlay (keeps 180px viewBox so mobile avatar stays full-size; bag pins to top of left rail)
         let bagFrontLayer = '';
         if (byCat.bag) {
           const customBag = renderCustomIfAny(byCat.bag);
@@ -1296,17 +1292,17 @@
             const bSil = inferSilhouetteType(byCat.bag);
             if (bSil === 'backpack') {
               bagFrontLayer = `
-                <path d="M68 106 Q64 134 68 158 M112 106 Q116 134 112 158" fill="none" stroke="${bs}" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M68 106 Q64 134 68 158 M112 106 Q116 134 112 158" fill="none" stroke="${bs}" stroke-width="3" stroke-linecap="round"/>
               `;
             } else if (bSil === 'crossbody') {
               bagFrontLayer = `
-                <line x1="68" y1="106" x2="122" y2="188" stroke="${bs}" stroke-width="3.2" stroke-linecap="round"/>
-                <rect x="108" y="180" width="32" height="26" rx="6" fill="${bf}" stroke="${bs}" stroke-width="2.1"/>
+                <line x1="70" y1="106" x2="122" y2="186" stroke="${bs}" stroke-width="3" stroke-linecap="round"/>
+                <rect x="110" y="178" width="32" height="26" rx="6" fill="${bf}" stroke="${bs}" stroke-width="2.1"/>
               `;
             } else {
               bagFrontLayer = `
-                <path d="M122 114 Q138 148 134 188" fill="none" stroke="${bs}" stroke-width="2.4"/>
-                <path d="M122 184 H156 L152 228 H126 Z" fill="${bf}" stroke="${bs}" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M126 116 Q142 150 138 190" fill="none" stroke="${bs}" stroke-width="2.2"/>
+                <path d="M126 186 H158 L154 228 H130 Z" fill="${bf}" stroke="${bs}" stroke-width="2.1" stroke-linejoin="round"/>
               `;
             }
           }

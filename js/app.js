@@ -312,6 +312,43 @@
         });
       }
 
+      async function batchMoveSelectedLocation() {
+        const ids = Array.from(state.batchSelectedIds);
+        if (ids.length === 0) {
+          showToast('请先点选需要批量搬家的单品');
+          return;
+        }
+        const targetLoc = state.filters.location === 'remote' ? 'local' : 'remote';
+        const targetLabel = targetLoc === 'remote' ? '异地存放' : '手边可穿';
+        const updated = [];
+        const origs = [];
+        for (const id of ids) {
+          const idx = state.items.findIndex(i => i.id === id);
+          if (idx !== -1) {
+            const orig = deepClone(state.items[idx]);
+            origs.push(orig);
+            const next = { ...orig, location: targetLoc, updatedAt: Date.now() };
+            state.items[idx] = next;
+            updated.push(next);
+          }
+        }
+        await db.putMany('items', updated);
+        state.batchMode = false;
+        state.batchSelectedIds.clear();
+        markLocalDirty();
+        renderActiveTab();
+        showToast(`已将 ${updated.length} 件单品批量切换为「${targetLabel}」`, async () => {
+          await db.putMany('items', origs);
+          origs.forEach(o => {
+            const idx = state.items.findIndex(i => i.id === o.id);
+            if (idx !== -1) state.items[idx] = o;
+          });
+          markLocalDirty();
+          renderActiveTab();
+          showToast('已撤销批量位置切换');
+        });
+      }
+
       function renderFilterChips() {
         const localCount = state.items.filter(i => getItemLocation(i) === 'local').length;
         const remoteCount = state.items.length - localCount;
@@ -846,7 +883,7 @@
         let activeItems = [];
         if (isShowingLogged) {
           activeItems = loggedUniqueIds.map(id => state.items.find(i => i.id === id)).filter(Boolean)
-            .sort((a, b) => (CATEGORY_ORDER[a.category] ?? 9) - (CATEGORY_ORDER[b.category] ?? 9));
+            .sort((a, b) => (DAILY_DISPLAY_ORDER[a.category] ?? 9) - (DAILY_DISPLAY_ORDER[b.category] ?? 9));
         } else {
           if (state.dailyDraft.initializedDate !== selectedDate) {
             state.dailyDraft.date = selectedDate;
@@ -854,7 +891,8 @@
             state.dailyDraft.lockedIds.clear();
             state.dailyDraft.itemIds = buildSmartOutfitIds([], effTemp, activeScene, isRainyWeather(dayWeather.weatherCode));
           }
-          activeItems = state.dailyDraft.itemIds.map(id => state.items.find(i => i.id === id)).filter(Boolean);
+          activeItems = state.dailyDraft.itemIds.map(id => state.items.find(i => i.id === id)).filter(Boolean)
+            .sort((a, b) => (DAILY_DISPLAY_ORDER[a.category] ?? 9) - (DAILY_DISPLAY_ORDER[b.category] ?? 9));
         }
 
         // Labels & Badges (clean single source of truth — zero duplicate date/mode clutter)
@@ -959,14 +997,21 @@
             const hx = resolveVisualHex(it).toLowerCase();
             if (!uniqueHexes.includes(hx)) uniqueHexes.push(hx);
           }
+          const pTagEl = document.getElementById('avatarPaletteTag');
           if (uniqueHexes.length > 0) {
+            const pTag = getOutfitPaletteTag(activeItems);
             paletteBar.style.display = 'flex';
             paletteBar.innerHTML = uniqueHexes.slice(0, 6).map(hx =>
               `<span class="avatar-palette-dot" style="background:${hx};"></span>`
             ).join('');
+            if (pTagEl) {
+              pTagEl.style.display = pTag ? 'inline-block' : 'none';
+              pTagEl.textContent = pTag || '';
+            }
           } else {
             paletteBar.style.display = 'none';
             paletteBar.innerHTML = '';
+            if (pTagEl) { pTagEl.style.display = 'none'; pTagEl.textContent = ''; }
           }
         }
       }
@@ -1871,6 +1916,28 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         });
       }
 
+      function renderFormWarmthPicker() {
+        const picker = document.getElementById('formWarmthPicker');
+        const hintEl = document.getElementById('formWarmthAutoHint');
+        if (!picker) return;
+        const preview = {
+          name: document.getElementById('itemNameInput')?.value.trim() || '',
+          category: document.getElementById('itemCategoryInput')?.value || '',
+          material: document.getElementById('itemMaterialInput')?.value.trim() || '',
+          notes: document.getElementById('itemNotesInput')?.value.trim() || '',
+          seasons: state.formDraft.seasons,
+          iconType: state.formDraft.iconType
+        };
+        const autoW = estimateAutoWarmth(preview);
+        const cur = Number(state.formDraft.warmth) || 0;
+        if (hintEl) {
+          hintEl.textContent = cur > 0 ? `（已手动设为 ${cur} 档，自动估算为 ${autoW} 档）` : `（当前自动估为 ${autoW} 档，可手动微调）`;
+        }
+        picker.innerHTML = WARMTH_LABELS.map(w => `
+          <button type="button" class="season-option ${cur === w.val ? 'selected' : ''}" data-pick-warmth="${w.val}">${w.label}</button>
+        `).join('');
+      }
+
       function renderFormMutePicker() {
         const val = state.formDraft.muteAlerts ? 'true' : 'false';
         document.querySelectorAll('#formMutePicker [data-pick-mute]').forEach(btn => {
@@ -1939,6 +2006,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         state.formDraft.color = resolvedColor;
         state.formDraft.visualHex = src ? resolveVisualHex(src) : (COLOR_MAP[resolvedColor] || '#232322');
         state.formDraft.fit = src ? inferFitFromItem(src) : '';
+        state.formDraft.warmth = src && Number.isInteger(Number(src.warmth)) && Number(src.warmth) >= 1 && Number(src.warmth) <= 5 ? Number(src.warmth) : 0;
         state.formDraft.seasons = src && Array.isArray(src.seasons) ? [...src.seasons] : ['春', '秋'];
         state.formDraft.location = src ? getItemLocation(src) : (state.filters.location === 'remote' ? 'remote' : 'local');
         state.formDraft.muteAlerts = Boolean(item && item.muteAlerts);
@@ -1964,8 +2032,11 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         renderFormColorPicker();
         renderFormSeasonPicker('formSeasonPicker', state.formDraft.seasons);
         renderFormLocationPicker();
+        renderFormWarmthPicker();
         renderFormMutePicker();
         updateFormPhotoPreview(state.formDraft.image);
+        const moreDetails = document.getElementById('itemFormMoreDetails');
+        if (moreDetails) moreDetails.open = Boolean(item);
         const formEl = document.getElementById('itemForm');
         if (formEl) formEl.scrollTop = 0;
         openModal('itemFormModal');
@@ -2007,6 +2078,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           visualHex: state.formDraft.visualHex || COLOR_MAP[state.formDraft.color] || '#94938E',
           subColor: document.getElementById('itemSubColorInput').value.trim(),
           fit: FIT_CATEGORIES.has(pickedCategory) ? (state.formDraft.fit || '') : '',
+          warmth: Number(state.formDraft.warmth) >= 1 && Number(state.formDraft.warmth) <= 5 ? Number(state.formDraft.warmth) : null,
           material: document.getElementById('itemMaterialInput').value.trim(),
           seasons: [...state.formDraft.seasons],
           location: state.formDraft.location,
@@ -2061,21 +2133,6 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
       }
 
       /* ---------- Auto Color Extraction & 13-Family Classification ---------- */
-      function rgbToHsl(r, g, b) {
-        r /= 255; g /= 255; b /= 255;
-        const max = Math.max(r, g, b), min = Math.min(r, g, b);
-        const l = (max + min) / 2;
-        const d = max - min;
-        let h = 0, s = 0;
-        if (d !== 0) {
-          s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-          if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
-          else if (max === g) h = ((b - r) / d + 2) * 60;
-          else h = ((r - g) / d + 4) * 60;
-        }
-        return { h, s, l, chroma: d * 255 };
-      }
-
       function classifyRgbToColorFamily(r, g, b) {
         const { h, s, l, chroma } = rgbToHsl(r, g, b);
         // Dark tones
@@ -2362,6 +2419,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
               </span>
               ${item.size ? `<span class="mini-tag">尺码 ${escapeHtml(item.size)}</span>` : ''}
               ${fitStr ? `<span class="mini-tag">版型 ${escapeHtml(fitStr)}</span>` : ''}
+              ${item.warmth ? `<span class="mini-tag">保暖 ${item.warmth}档</span>` : ''}
               ${seasonStr ? `<span class="mini-tag olive">${escapeHtml(seasonStr)}</span>` : ''}
               ${isRemote ? `<span class="mini-tag earth">异地存放</span>` : ''}
               ${item.wishOrigin ? `<span class="mini-tag earth">经冷静期购入</span>` : ''}
@@ -2973,6 +3031,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           updateHeaderControls();
           renderWardrobe();
         });
+        document.getElementById('batchMoveLocBtn').addEventListener('click', batchMoveSelectedLocation);
         document.getElementById('batchSubmitBtn').addEventListener('click', submitBatchWear);
 
         document.getElementById('fitToggleBtn').addEventListener('click', async () => {
@@ -3450,8 +3509,30 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
             tmr.setDate(tmr.getDate() + 1);
             startInp.value = getLocalDateStr(tmr);
           }
+          const cityInp = document.getElementById('tripCityInput');
+          if (cityInp) cityInp.value = state.tripPack.destCity?.name || '';
+          const resBox = document.getElementById('tripCityResults');
+          if (resBox) { resBox.style.display = 'none'; resBox.innerHTML = ''; }
           generateTripCapsule(false);
           openModal('tripPackModal');
+        });
+        document.getElementById('tripCitySearchBtn').addEventListener('click', () => {
+          searchTripCities(document.getElementById('tripCityInput').value);
+        });
+        document.getElementById('tripCityInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); searchTripCities(e.target.value); }
+        });
+        document.getElementById('tripCityResults').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-pick-trip-city]');
+          if (!btn) return;
+          const box = document.getElementById('tripCityResults');
+          const picked = (box._tripCities || [])[Number(btn.dataset.pickTripCity)];
+          if (!picked) return;
+          box.style.display = 'none';
+          box.innerHTML = '';
+          const inp = document.getElementById('tripCityInput');
+          if (inp) inp.value = picked.name;
+          fetchTripDestWeather({ name: picked.name, admin: picked.admin1 || '', lat: picked.latitude, lon: picked.longitude });
         });
         ['tripStartInput', 'tripDaysInput', 'tripTempSelect'].forEach(id => {
           document.getElementById(id)?.addEventListener('change', () => generateTripCapsule(false));
@@ -3508,6 +3589,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           if (!svg) return;
           const rect = svg.getBoundingClientRect();
           if (!rect.height) return;
+          const relX = (e.clientX - rect.left) / rect.width;
           const relY = (e.clientY - rect.top) / rect.height;
 
           // Subtle tactile bounce
@@ -3533,7 +3615,10 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           const activeItems = state.dailyDraft.itemIds.map(id => state.items.find(i => i.id === id)).filter(Boolean);
           let targetCats = ['上装', '外套', '打底'];
           let zoneLabel = '上身';
-          if (relY >= 0.85) {
+          if (relX >= 0.68 && relY >= 0.50) {
+            targetCats = ['包袋'];
+            zoneLabel = '包袋';
+          } else if (relY >= 0.85) {
             targetCats = ['鞋履'];
             zoneLabel = '鞋履';
           } else if (relY >= 0.58) {
@@ -3569,7 +3654,33 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
             }
           }
         });
-        document.getElementById('calDayRecords').addEventListener('click', (e) => {
+        // Long-press on compact thumbnail tile in Big Avatar Mode toggles lock directly
+        let thumbHoldTimer = null;
+        let thumbLongPressed = false;
+        const calDayEl = document.getElementById('calDayRecords');
+        calDayEl.addEventListener('pointerdown', (e) => {
+          const tile = e.target.closest('.focus-thumb-tile[data-open-detail]');
+          if (!tile) return;
+          thumbLongPressed = false;
+          const id = tile.dataset.openDetail;
+          thumbHoldTimer = setTimeout(() => {
+            const wearBtn = document.getElementById('wearPreviewBtn');
+            if (wearBtn && wearBtn.classList.contains('logged')) return;
+            thumbLongPressed = true;
+            const locked = state.dailyDraft.lockedIds.has(id);
+            locked ? state.dailyDraft.lockedIds.delete(id) : state.dailyDraft.lockedIds.add(id);
+            renderCalendar();
+            showToast(locked ? '已解锁该单品' : '已锁定该单品，点「换一套」将保留它');
+          }, 420);
+        });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(evt => {
+          calDayEl.addEventListener(evt, () => {
+            if (thumbHoldTimer) { clearTimeout(thumbHoldTimer); thumbHoldTimer = null; }
+          });
+        });
+
+        calDayEl.addEventListener('click', (e) => {
+          if (thumbLongPressed) { thumbLongPressed = false; e.preventDefault(); e.stopPropagation(); return; }
           const addBtn = e.target.closest('[data-daily-add-item]');
           if (addBtn) {
             e.stopPropagation();
@@ -3999,6 +4110,13 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           state.formDraft.location = btn.dataset.pickLoc;
           renderFormLocationPicker();
         });
+        document.getElementById('formWarmthPicker').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-pick-warmth]');
+          if (!btn) return;
+          state.formDraft.warmth = Number(btn.dataset.pickWarmth) || 0;
+          renderFormWarmthPicker();
+        });
+        document.getElementById('itemMaterialInput').addEventListener('input', renderFormWarmthPicker);
         document.getElementById('formMutePicker').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-pick-mute]');
           if (!btn) return;
@@ -4782,6 +4900,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
               color: state.formDraft.color,
               visualHex: state.formDraft.visualHex,
               fit: state.formDraft.fit,
+              warmth: Number(state.formDraft.warmth) || 0,
               seasons: [...state.formDraft.seasons],
               location: state.formDraft.location,
               muteAlerts: Boolean(state.formDraft.muteAlerts),
@@ -4890,6 +5009,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
             state.formDraft.color = d.color || '黑色';
             state.formDraft.visualHex = d.visualHex || COLOR_MAP[state.formDraft.color] || '#232322';
             state.formDraft.fit = d.fit || '';
+            state.formDraft.warmth = Number(d.warmth) || 0;
             state.formDraft.seasons = Array.isArray(d.seasons) ? [...d.seasons] : ['春', '秋'];
             state.formDraft.location = d.location || 'local';
             state.formDraft.muteAlerts = Boolean(d.muteAlerts);
@@ -4900,6 +5020,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
             renderFormColorPicker();
             renderFormSeasonPicker('formSeasonPicker', state.formDraft.seasons);
             renderFormLocationPicker();
+            renderFormWarmthPicker();
             renderFormMutePicker();
             updateFormPhotoPreview(state.formDraft.image, state.formDraft.image ? '已自动恢复上次暂存图片' : '');
             showToast('已自动恢复上次未保存的单品草稿');

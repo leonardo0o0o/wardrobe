@@ -52,53 +52,7 @@
       --safe-top: env(safe-area-inset-top, 0px);
     }
 
-    @media (prefers-color-scheme: dark) {
-      html[data-theme="system"] {
-      color-scheme: dark;
-      --bg-outer: #111110;
-      --bg-page: #181816;
-      --bg-card: #22221F;
-      --bg-subtle: #2B2B27;
-      --bg-muted: #35342F;
-      --bg-header: rgba(24, 24, 22, 0.88);
-      --bg-nav: rgba(28, 28, 25, 0.92);
-      --border: #32312C;
-      --border-strong: #46443D;
-      --ink: #F1EFE9;
-      --ink-secondary: #ABA69D;
-      --ink-muted: #7C7870;
-      --btn-primary-bg: #EAE6DC;
-      --btn-primary-ink: #181816;
-      --accent-olive: #95A884;
-      --accent-olive-soft: rgba(149, 168, 132, 0.16);
-      --accent-olive-border: rgba(149, 168, 132, 0.34);
-      --accent-earth: #CFA882;
-      --accent-earth-soft: rgba(207, 168, 130, 0.15);
-      --accent-earth-border: rgba(207, 168, 130, 0.32);
-      --danger: #E27D6B;
-      --danger-soft: rgba(226, 125, 107, 0.16);
-      --danger-border: rgba(226, 125, 107, 0.38);
-      --glass-badge-bg: rgba(24, 24, 22, 0.80);
-      --glass-badge-ink: #F1EFE9;
-      --glass-badge-border: rgba(255, 255, 255, 0.14);
-      --wear-badge-bg: rgba(17, 17, 16, 0.82);
-      --wear-badge-ink: #F1EFE9;
-      --dot-border: rgba(255, 255, 255, 0.28);
-      --backdrop-scrim: rgba(0, 0, 0, 0.64);
-      --toast-bg: rgba(241, 239, 233, 0.96);
-      --toast-ink: #181816;
-      --toast-undo: #7C5839;
-      --avatar-stage-bg: radial-gradient(circle at 50% 42%, #33322D 0%, #242420 100%);
-      --sketch-bg: #292925;
-      --nav-icon-fill: rgba(149, 168, 132, 0.24);
-      --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23ABA69D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-      --shadow-frame: 0 16px 48px rgba(0, 0, 0, 0.45);
-      --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.22);
-      --shadow-float: 0 8px 28px rgba(0, 0, 0, 0.45);
-      }
-    }
-
-    html[data-theme="dark"] {
+    html.is-dark {
       color-scheme: dark;
       --bg-outer: #111110;
       --bg-page: #181816;
@@ -234,12 +188,6 @@
       white-space: nowrap;
     }
 
-    .brand-sub {
-      font-size: 11px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--ink-muted);
-    }
 
     .header-actions {
       display: flex;
@@ -2253,21 +2201,7 @@
       white-space: nowrap;
     }
 
-    /* Location & Incomplete Filter Toolbar */
-    .quick-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-      flex-wrap: wrap;
-    }
 
-    .loc-pills {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
 
     .chip.earth-active {
       background: var(--accent-earth-soft);
@@ -3701,12 +3635,12 @@
     }
 
     .today-studio-split.avatar-focus .today-avatar-stage {
-      min-height: 344px;
-      padding: 46px 10px 12px;
+      min-height: 312px;
+      padding: 42px 10px 10px;
     }
 
     .today-studio-split.avatar-focus .today-avatar-stage svg {
-      max-width: 206px;
+      max-width: 192px;
     }
 
     @media (min-width: 768px) {
@@ -3716,7 +3650,7 @@
       }
 
       .today-studio-split.avatar-focus .today-avatar-stage svg {
-        max-width: 248px;
+        max-width: 214px;
       }
     }
 
@@ -3829,11 +3763,21 @@
 
     .avatar-stage-footer {
       display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 6px;
+      max-width: 100%;
+    }
+
+    .avatar-meta-row {
+      display: flex;
       align-items: center;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 6px;
+      gap: 5px;
+      max-width: 100%;
     }
 
     .today-avatar-stage .avatar-mode-tag {
@@ -4137,4 +4081,44 @@
       line-height: 1.5;
       padding-left: 8px;
       border-left: 2px solid var(--accent-earth);
+    }
+
+    /* v19: Palette Harmony Tag & Collapsible Form More Details */
+    .avatar-palette-tag {
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-olive-soft);
+      border: 1px solid var(--accent-olive-border);
+      color: var(--accent-olive);
+      font-size: 10.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .form-more-details {
+      margin: 12px 0 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-page);
+      padding: 8px 10px;
+    }
+
+    .form-more-details > summary {
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    .form-more-details > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .form-more-body {
+      margin-top: 12px;
     }
