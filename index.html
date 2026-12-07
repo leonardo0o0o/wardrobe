@@ -574,6 +574,18 @@
             <button id="themeOptLight" class="seg-btn" data-set-theme="light" type="button">浅色纸感</button>
             <button id="themeOptDark" class="seg-btn" data-set-theme="dark" type="button">深色暖炭</button>
           </div>
+          <div style="font-size:12px; font-weight:600; color:var(--ink-secondary); margin-top:4px;">杂志配色方案</div>
+          <div id="palettePickerGrid" class="palette-grid"></div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-info-title">天气微光氛围渲染</div>
+              <div class="setting-info-desc">根据晴/雨/寒冬给天气卡片与人偶舞台叠加极淡环境光</div>
+            </div>
+            <label class="ui-switch">
+              <input id="settingWeatherAtmosphere" type="checkbox" checked />
+              <span class="ui-switch-track"></span>
+            </label>
+          </div>
           <div class="setting-row">
             <div>
               <div class="setting-info-title">底部导航仅显示图标</div>
@@ -1412,6 +1424,7 @@
   <script defer src="./js/svg-avatar.js"></script>
   <script defer src="./js/db-sync.js"></script>
   <script defer src="./js/outfit-ai.js"></script>
+  <script defer src="./js/modals.js"></script>
   <script defer src="./js/app.js"></script>
 </body>
 </html>

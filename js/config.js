@@ -16,6 +16,45 @@
       const DAILY_DISPLAY_ORDER = { '包袋': 0, '外套': 1, '上装': 2, '打底': 3, '裤装': 4, '鞋履': 5, '配饰': 6 };
       const FIT_CATEGORIES = new Set(['外套', '上装', '打底', '裤装']);
       const FITS = ['紧身', '修身', '合身', '宽松'];
+      const PALETTES = [
+        { key: 'olive', label: '原纸橄榄', light: '#F7F6F2', dark: '#181816', accent: '#54604B' },
+        { key: 'celadon', label: '雾蓝青瓷', light: '#F3F6F8', dark: '#151A1F', accent: '#4A667A' },
+        { key: 'terracotta', label: '红茶陶土', light: '#F9F5F0', dark: '#1C1714', accent: '#8C5840' },
+        { key: 'ink', label: '松烟墨韵', light: '#F6F6F6', dark: '#151515', accent: '#2D2D2D' },
+        { key: 'moss', label: '苔藓森林', light: '#F2F5F0', dark: '#151B16', accent: '#3F5E48' },
+        { key: 'season', label: '随季节流转', light: '#F3F6F8', dark: '#181816', accent: '#8C5840' }
+      ];
+
+      function resolveEffectivePalette(pref) {
+        const p = pref || 'olive';
+        if (p === 'season') {
+          const s = getCurrentSeason();
+          if (s === '春') return 'celadon';
+          if (s === '夏') return 'ink';
+          if (s === '秋') return 'terracotta';
+          return 'olive';
+        }
+        return PALETTES.some(x => x.key === p && x.key !== 'season') ? p : 'olive';
+      }
+
+      function applyWeatherAtmosphere(weatherCode, temp) {
+        if (state.config.weatherAtmosphere === false) {
+          document.documentElement.removeAttribute('data-atmosphere');
+          return;
+        }
+        let atm = '';
+        if (weatherCode !== null && weatherCode !== undefined) {
+          if ((weatherCode >= 51 && weatherCode <= 67) || (weatherCode >= 80 && weatherCode <= 99)) atm = 'rainy';
+          else if ((weatherCode >= 71 && weatherCode <= 77) || temp <= 5) atm = 'cold';
+          else if (weatherCode <= 1) atm = 'sunny';
+        } else if (typeof temp === 'number') {
+          if (temp <= 5) atm = 'cold';
+          else if (temp >= 20) atm = 'sunny';
+        }
+        if (atm) document.documentElement.setAttribute('data-atmosphere', atm);
+        else document.documentElement.removeAttribute('data-atmosphere');
+      }
+
       const SEASONS = ['春', '夏', '秋', '冬'];
       const COLORS = [
         { name: '黑色', hex: '#232322', shades: ['#171716', '#232322', '#343432', '#464643', '#2B2E33', '#363230'] },
@@ -364,6 +403,8 @@
           initialized: true,
           imageFitMode: 'cover',
           theme: 'system', // 'system' | 'light' | 'dark'
+          palette: 'olive', // 'olive' | 'celadon' | 'terracotta' | 'ink' | 'moss' | 'season'
+          weatherAtmosphere: true,
           hideNavLabels: false,
           minimalUi: false
         },
@@ -551,8 +592,24 @@
         if (minUiChk) minUiChk.checked = Boolean(state.config.minimalUi);
         const dark = isEffectiveDark();
         document.documentElement.classList.toggle('is-dark', dark);
+        const palPref = state.config.palette || 'olive';
+        const effPal = resolveEffectivePalette(palPref);
+        if (effPal === 'olive') document.documentElement.removeAttribute('data-palette');
+        else document.documentElement.setAttribute('data-palette', effPal);
+        const palObj = PALETTES.find(x => x.key === effPal) || PALETTES[0];
         const meta = document.getElementById('themeColorMeta');
-        if (meta) meta.setAttribute('content', dark ? '#181816' : '#F7F6F2');
+        if (meta) meta.setAttribute('content', dark ? palObj.dark : palObj.light);
+        const atmChk = document.getElementById('settingWeatherAtmosphere');
+        if (atmChk) atmChk.checked = state.config.weatherAtmosphere !== false;
+        const palGrid = document.getElementById('palettePickerGrid');
+        if (palGrid) {
+          palGrid.innerHTML = PALETTES.map(p => `
+            <button type="button" class="palette-chip ${palPref === p.key ? 'active' : ''}" data-set-palette="${p.key}">
+              <span class="palette-swatch-pair"><span style="background:${p.light};"></span><span style="background:${p.accent};"></span></span>
+              <span>${p.label}</span>
+            </button>
+          `).join('');
+        }
 
         // Update header theme icon & tooltip
         const btn = document.getElementById('themeCycleBtn');

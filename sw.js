@@ -1,5 +1,5 @@
 /* 衣匣 Wardrobe v17 — Offline Service Worker (Network-First for App Shell) */
-const CACHE_NAME = 'wardrobe-shell-v20';
+const CACHE_NAME = 'wardrobe-shell-v21';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const SHELL_ASSETS = [
   './js/svg-avatar.js',
   './js/db-sync.js',
   './js/outfit-ai.js',
+  './js/modals.js',
   './js/app.js'
 ];
 

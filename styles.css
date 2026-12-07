@@ -4288,3 +4288,358 @@
       font-weight: 600;
       white-space: nowrap;
     }
+
+    /* ==========================================================================
+       17. v21 Upgrades: 5 Handcrafted Palettes, Weather Micro-Glow & Apple Motion
+       ========================================================================== */
+    /* Scheme 2: 雾蓝青瓷 (Celadon Mist) */
+    html[data-palette="celadon"] {
+      --bg-outer: #E5EAEF;
+      --bg-page: #F3F6F8;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #EAEFF3;
+      --bg-muted: #DFE6EC;
+      --bg-header: rgba(243, 246, 248, 0.90);
+      --border: #DCE3EA;
+      --border-strong: #C5D0DB;
+      --accent-olive: #4A667A;
+      --accent-olive-soft: #E8F0F5;
+      --accent-olive-border: rgba(74, 102, 122, 0.28);
+      --accent-earth: #6E7F8D;
+      --accent-earth-soft: #EEF2F5;
+      --accent-earth-border: rgba(110, 127, 141, 0.28);
+      --avatar-stage-bg: radial-gradient(circle at 50% 42%, #F8FAFC 0%, #ECF1F5 100%);
+      --nav-icon-fill: rgba(74, 102, 122, 0.18);
+    }
+    html.is-dark[data-palette="celadon"] {
+      --bg-outer: #0E1216;
+      --bg-page: #151A1F;
+      --bg-card: #1D232A;
+      --bg-subtle: #252D35;
+      --bg-muted: #2F3943;
+      --bg-header: rgba(21, 26, 31, 0.88);
+      --bg-nav: rgba(25, 31, 37, 0.92);
+      --border: #2C353F;
+      --border-strong: #3E4A57;
+      --accent-olive: #88AFCB;
+      --accent-olive-soft: rgba(136, 175, 203, 0.16);
+      --accent-olive-border: rgba(136, 175, 203, 0.34);
+      --accent-earth: #A4B6C4;
+      --accent-earth-soft: rgba(164, 182, 196, 0.15);
+      --avatar-stage-bg: radial-gradient(circle at 50% 42%, #29323B 0%, #1C2229 100%);
+      --nav-icon-fill: rgba(136, 175, 203, 0.22);
+    }
+
+    /* Scheme 3: 红茶陶土 (Terracotta Tea) */
+    html[data-palette="terracotta"] {
+      --bg-outer: #EFE6DD;
+      --bg-page: #F9F5F0;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F3EBE2;
+      --bg-muted: #E9DDD0;
+      --bg-header: rgba(249, 245, 240, 0.90);
+      --border: #E8DDD2;
+      --border-strong: #D7C6B6;
+      --accent-olive: #8C5840;
+      --accent-olive-soft: #F6ECE6;
+      --accent-olive-border: rgba(140, 88, 64, 0.28);
+      --accent-earth: #6B4F3B;
+      --accent-earth-soft: #F3ECE5;
+      --accent-earth-border: rgba(107, 79, 59, 0.28);
+      --avatar-stage-bg: radial-gradient(circle at 50% 42%, #FCF9F5 0%, #F4ECE3 100%);
+      --nav-icon-fill: rgba(140, 88, 64, 0.18);
+    }
+    html.is-dark[data-palette="terracotta"] {
+      --bg-outer: #14100E;
+      --bg-page: #1C1714;
+      --bg-card: #26201C;
+      --bg-subtle: #312924;
+      --bg-muted: #3D332D;
+      --bg-header: rgba(28, 23, 20, 0.88);
+      --bg-nav: rgba(32, 26, 23, 0.92);
+      --border: #382F29;
+      --border-strong: #4D4139;
+      --accent-olive: #D1987C;
+      --accent-olive-soft: rgba(209, 152, 124, 0.16);
+      --accent-olive-border: rgba(209, 152, 124, 0.34);
+      --accent-earth: #C9AE94;
+      --accent-earth-soft: rgba(201, 174, 148, 0.15);
+      --avatar-stage-bg: radial-gradient(circle at 50% 42%, #352D28 0%, #241E1A 100%);
+      --nav-icon-fill: rgba(209, 152, 124, 0.22);
+    }
+
+    /* Scheme 4: 松烟墨韵 (Pure Ink Neutral — zero color cast on photos) */
+    html[data-palette="ink"] {
+      --bg-outer: #EAEAEA;
+      --bg-page: #F6F6F6;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #EFEFEF;
+      --bg-muted: #E3E3E3;
+      --bg-header: rgba(246, 246, 246, 0.90);
+      --border: #E4E4E4;
+      --border-strong: #CFCFCF;
+      --accent-olive: #2D2D2D;
+      --accent-olive-soft: #EDEDED;
+      --accent-olive-border: rgba(45, 45, 45, 0.25);
+      --accent-earth: #666666;
+      --accent-earth-soft: #F0F0F0;
+      --accent-earth-border: rgba(102, 102, 102, 0.25);
+      --avatar-stage-bg: radial-gradient(circle at 50% 42%, #FAFAFA 0%, #EFEFEF 100%);
+      --nav-icon-fill: rgba(45, 45, 45, 0.14);
+    }
+    html.is-dark[data-palette="ink"] {
+      --bg-outer: #0D0D0D;
+      --bg-page: #151515;
+      --bg-card: #1F1F1F;
+      --bg-subtle: #292929;
+      --bg-muted: #343434;
+      --bg-header: rgba(21, 21, 21, 0.88);
+      --bg-nav: rgba(25, 25, 25, 0.92);
+      --border: #2E2E2E;
+      --border-strong: #424242;
+      --accent-olive: #D4D4D4;
+      --accent-olive-soft: rgba(212, 212, 212, 0.14);
+      --accent-olive-border: rgba(212, 212, 212, 0.30);
+      --accent-earth: #A8A8A8;
+      --accent-earth-soft: rgba(168, 168, 168, 0.14);
+      --avatar-stage-bg: radial-gradient(circle at 50% 42%, #2B2B2B 0%, #1C1C1C 100%);
+      --nav-icon-fill: rgba(212, 212, 212, 0.20);
+    }
+
+    /* Scheme 5: 苔藓森林 (Moss Forest) */
+    html[data-palette="moss"] {
+      --bg-outer: #E4EAE2;
+      --bg-page: #F2F5F0;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #E9EFE6;
+      --bg-muted: #DCE5D8;
+      --bg-header: rgba(242, 245, 240, 0.90);
+      --border: #DAE3D6;
+      --border-strong: #C2D0BC;
+      --accent-olive: #3F5E48;
+      --accent-olive-soft: #E6F0E8;
+      --accent-olive-border: rgba(63, 94, 72, 0.28);
+      --accent-earth: #8F6D45;
+      --accent-earth-soft: #F4EFE6;
+      --accent-earth-border: rgba(143, 109, 69, 0.28);
+      --avatar-stage-bg: radial-gradient(circle at 50% 42%, #F8FAF7 0%, #EBF0E8 100%);
+      --nav-icon-fill: rgba(63, 94, 72, 0.18);
+    }
+    html.is-dark[data-palette="moss"] {
+      --bg-outer: #0E130F;
+      --bg-page: #151B16;
+      --bg-card: #1E251F;
+      --bg-subtle: #263028;
+      --bg-muted: #303C32;
+      --bg-header: rgba(21, 27, 22, 0.88);
+      --bg-nav: rgba(25, 31, 26, 0.92);
+      --border: #2C372E;
+      --border-strong: #3F4E42;
+      --accent-olive: #87B392;
+      --accent-olive-soft: rgba(135, 179, 146, 0.16);
+      --accent-olive-border: rgba(135, 179, 146, 0.34);
+      --accent-earth: #CFA978;
+      --accent-earth-soft: rgba(207, 169, 120, 0.15);
+      --avatar-stage-bg: radial-gradient(circle at 50% 42%, #29332B 0%, #1C231D 100%);
+      --nav-icon-fill: rgba(135, 179, 146, 0.22);
+    }
+
+    /* Subtle Weather Ambient Micro-Glow (8~14% soft atmospheric light on weather card & avatar stage only) */
+    html[data-atmosphere="sunny"] .today-card {
+      background-image: radial-gradient(circle at 92% 0%, rgba(236, 198, 132, 0.14) 0%, transparent 52%);
+    }
+    html[data-atmosphere="sunny"] .today-avatar-stage {
+      background: radial-gradient(circle at 75% 18%, rgba(238, 204, 144, 0.15) 0%, transparent 58%), var(--avatar-stage-bg);
+    }
+    html[data-atmosphere="rainy"] .today-card {
+      background-image: radial-gradient(circle at 88% 0%, rgba(122, 152, 178, 0.15) 0%, transparent 56%);
+    }
+    html[data-atmosphere="rainy"] .today-avatar-stage {
+      background: radial-gradient(circle at 50% 12%, rgba(126, 156, 182, 0.16) 0%, transparent 62%), var(--avatar-stage-bg);
+    }
+    html[data-atmosphere="cold"] .today-card {
+      background-image: radial-gradient(circle at 88% 0%, rgba(158, 186, 214, 0.14) 0%, transparent 54%);
+    }
+    html[data-atmosphere="cold"] .today-avatar-stage {
+      background: radial-gradient(circle at 50% 15%, rgba(164, 192, 220, 0.14) 0%, transparent 60%), var(--avatar-stage-bg);
+    }
+
+    /* Apple-Grade Spatial Depth & Spring Motion Choreography */
+    .app-shell {
+      transition: background-color 0.28s ease, border-color 0.28s ease, transform 0.36s cubic-bezier(0.32, 0.72, 0, 1), border-radius 0.36s cubic-bezier(0.32, 0.72, 0, 1);
+      transform-origin: center top;
+    }
+
+    .app-shell.modal-depth {
+      transform: scale(0.984);
+      border-radius: 16px;
+    }
+
+    button {
+      transition: transform 0.14s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.14s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    button:active {
+      opacity: 0.88;
+      transform: scale(0.968);
+    }
+
+    /* Smooth Bidirectional Modal Transitions + iOS Sheet Grabber */
+    .modal-backdrop {
+      display: flex;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.26s cubic-bezier(0.32, 0.72, 0, 1), visibility 0.26s;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      animation: none;
+    }
+
+    .modal-sheet {
+      transform: translateY(36px) scale(0.985);
+      opacity: 0.85;
+      transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.26s cubic-bezier(0.32, 0.72, 0, 1);
+      animation: none;
+      will-change: transform, opacity;
+    }
+
+    .modal-backdrop.open .modal-sheet {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .modal-sheet.dragging {
+      transition: none !important;
+    }
+
+    .modal-dialog {
+      transform: scale(0.94) translateY(8px);
+      opacity: 0;
+      transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.22s ease;
+    }
+
+    .modal-backdrop.open .modal-dialog {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+
+    .sheet-grabber {
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      margin: 8px auto -2px;
+      flex-shrink: 0;
+      opacity: 0.8;
+    }
+
+    /* Staggered Wardrobe Card Entrance (fluid rail cascade) */
+    @keyframes cardCascadeIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .item-card.cascade-in {
+      animation: cardCascadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: var(--stagger, 0ms);
+    }
+
+    /* Tab Outgoing Choreography & Avatar Soft Settle */
+    @keyframes tabExitLeft {
+      from { opacity: 1; transform: translateX(0) scale(1); }
+      to { opacity: 0; transform: translateX(-14px) scale(0.99); }
+    }
+
+    @keyframes tabExitRight {
+      from { opacity: 1; transform: translateX(0) scale(1); }
+      to { opacity: 0; transform: translateX(14px) scale(0.99); }
+    }
+
+    .tab-panel.exiting-left {
+      display: block !important;
+      position: absolute;
+      inset: 14px 16px auto;
+      pointer-events: none;
+      animation: tabExitLeft 0.18s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+    }
+
+    .tab-panel.exiting-right {
+      display: block !important;
+      position: absolute;
+      inset: 14px 16px auto;
+      pointer-events: none;
+      animation: tabExitRight 0.18s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+    }
+
+    .main-content {
+      position: relative;
+    }
+
+    @keyframes avatarSettle {
+      from { opacity: 0.55; transform: scale(0.968) translateY(5px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    #todayAvatarWrap.avatar-settle svg {
+      animation: avatarSettle 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .today-studio-split {
+      transition: gap 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    .today-avatar-stage {
+      transition: min-height 0.32s cubic-bezier(0.32, 0.72, 0, 1), padding 0.32s cubic-bezier(0.32, 0.72, 0, 1), background 0.45s ease;
+    }
+
+    .today-avatar-stage svg {
+      transition: max-width 0.34s cubic-bezier(0.32, 0.72, 0, 1), transform 0.24s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    /* Theme Palette Swatch Chips in Settings */
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      margin: 8px 0 10px;
+    }
+
+    .palette-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 8px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--bg-page);
+      color: var(--ink-secondary);
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+
+    .palette-chip.active {
+      border-color: var(--accent-olive);
+      background: var(--accent-olive-soft);
+      color: var(--accent-olive);
+      font-weight: 600;
+    }
+
+    .palette-swatch-pair {
+      display: inline-flex;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 1px solid var(--dot-border);
+      flex-shrink: 0;
+    }
+
+    .palette-swatch-pair span {
+      flex: 1;
+      height: 100%;
+    }

@@ -408,6 +408,8 @@
           customSilhouettes: Array.isArray(state.config.customSilhouettes) ? state.config.customSilhouettes : [],
           imageFitMode: state.config.imageFitMode || 'cover',
           theme: state.config.theme || 'system',
+          palette: state.config.palette || 'olive',
+          weatherAtmosphere: state.config.weatherAtmosphere !== false,
           hideNavLabels: Boolean(state.config.hideNavLabels),
           minimalUi: Boolean(state.config.minimalUi),
           tombstones: normalizeTombstones(state.config.tombstones)
