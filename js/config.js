@@ -354,6 +354,7 @@
           activeScene: '日常上课',
           weatherCity: null, // { name, admin, lat, lon }
           dailyMeta: {}, // 'YYYY-MM-DD' -> { scene, tempText }
+          dailyLooks: {}, // 'YYYY-MM-DD' -> [{ id, label, itemIds }]
           avatar: {
             hairStyle: 'side_part',
             hairColor: '#262523',
@@ -427,7 +428,9 @@
           initializedDate: '',
           itemIds: [],
           lockedIds: new Set(),
-          previewingNew: false
+          previewingNew: false,
+          activeLookIdx: 0,
+          creatingNewLook: false
         },
         batchMode: false,
         batchSelectedIds: new Set(),

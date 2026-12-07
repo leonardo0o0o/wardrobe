@@ -182,12 +182,16 @@
               data
             }));
           } catch {}
-          // If daily draft hasn't been customized yet, refresh recommendation for the newly fetched temperature
-          if (state.dailyDraft.lockedIds.size === 0 && !state.dailyDraft.previewingNew) {
-            generateWeatherRecommendation(false);
-          } else {
-            renderCalendar();
+          // Only refresh initial recommendation if selected date has NO logged outfits yet!
+          const selDate = state.calendar.selectedDate;
+          const hasLoggedForDate = Boolean(
+            (state.config.dailyLooks && Array.isArray(state.config.dailyLooks[selDate]) && state.config.dailyLooks[selDate].length > 0)
+            || (buildDateWearMap().get(selDate)?.items?.length > 0)
+          );
+          if (!hasLoggedForDate && state.dailyDraft.lockedIds.size === 0 && !state.dailyDraft.previewingNew) {
+            state.dailyDraft.initializedDate = '';
           }
+          renderCalendar();
         } catch (err) {
           console.error(err);
           state.weather.loading = false;
@@ -654,6 +658,13 @@
           showToast('当前造型没有单品，请点「换一套」或点左侧 + 选衣');
           return;
         }
+        // IMPORTANT: capture previously logged items BEFORE mutating state.items!
+        const prevScene = (state.config.dailyMeta && state.config.dailyMeta[targetDate]?.scene) || getActiveSceneForDate(targetDate);
+        const wearMapBefore = buildDateWearMap();
+        const prevLoggedIds = wearMapBefore.get(targetDate)?.items
+          ? Array.from(new Set(wearMapBefore.get(targetDate).items.map(i => i.id))).filter(id => state.items.some(x => x.id === id))
+          : [];
+
         const updated = [];
         const origs = [];
         let skippedCount = 0;
@@ -676,15 +687,38 @@
         const scene = getActiveSceneForDate(targetDate);
         state.config.dailyMeta = {
           ...(state.config.dailyMeta || {}),
-          [targetDate]: { scene, temp: getEffectiveTemp() }
+          [targetDate]: { scene, temp: getEffectiveTemp(targetDate) }
         };
+
+        // Persist look cleanly into dailyLooks[targetDate]
+        if (!state.config.dailyLooks || typeof state.config.dailyLooks !== 'object') {
+          state.config.dailyLooks = {};
+        }
+        let looks = Array.isArray(state.config.dailyLooks[targetDate])
+          ? deepClone(state.config.dailyLooks[targetDate])
+          : (prevLoggedIds.length > 0 ? [{ id: genId('look'), label: prevScene, itemIds: prevLoggedIds }] : []);
+
+        if (state.dailyDraft.creatingNewLook || looks.length === 0) {
+          looks.push({ id: genId('look'), label: scene, itemIds: [...ids] });
+          state.dailyDraft.activeLookIdx = looks.length - 1;
+        } else {
+          const idxLook = Math.max(0, Math.min(state.dailyDraft.activeLookIdx || 0, looks.length - 1));
+          looks[idxLook] = { ...looks[idxLook], label: looks[idxLook].label || scene, itemIds: [...ids] };
+          state.dailyDraft.activeLookIdx = idxLook;
+        }
+        state.config.dailyLooks[targetDate] = looks;
+
+        const wasCreatingNew = state.dailyDraft.creatingNewLook;
         await db.put('settings', state.config);
         state.dailyDraft.previewingNew = false;
+        state.dailyDraft.creatingNewLook = false;
 
         if (updated.length === 0) {
           markLocalDirty();
           renderActiveTab();
-          showToast(`${targetDate} 所选单品均已打过卡，未重复记次`);
+          showToast(wasCreatingNew
+            ? `已保存为今日第 ${looks.length} 套「${scene}」（共用单品未重复记次）`
+            : `${targetDate} 造型已更新（当日已记过单品未重复记次）`);
           return;
         }
 
@@ -692,9 +726,11 @@
         markLocalDirty();
         renderActiveTab();
 
-        const msg = skippedCount > 0
-          ? `已补记新增的 ${updated.length} 件单品 +1（已跳过当日记过的 ${skippedCount} 件）`
-          : `已穿上并记录 ${targetDate}（${updated.length} 件单品 +1）`;
+        const msg = wasCreatingNew
+          ? `已保存今日第 ${looks.length} 套「${scene}」（新增 ${updated.length} 件 +1${skippedCount > 0 ? `，共用 ${skippedCount} 件不重复` : ''}）`
+          : (skippedCount > 0
+            ? `已补记新增的 ${updated.length} 件单品 +1（已跳过当日记过的 ${skippedCount} 件）`
+            : `已穿上并记录 ${targetDate}（${updated.length} 件单品 +1）`);
         showToast(msg, async () => {
           await db.putMany('items', origs);
           origs.forEach(o => {

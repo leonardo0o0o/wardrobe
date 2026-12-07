@@ -144,6 +144,10 @@
           return;
         }
 
+        const wearMapBefore = buildDateWearMap();
+        const prevLoggedIds = wearMapBefore.get(targetDate)?.items
+          ? Array.from(new Set(wearMapBefore.get(targetDate).items.map(i => i.id))).filter(id => state.items.some(x => x.id === id))
+          : [];
         const origItemsMap = new Map();
         const updatedItems = [];
 
@@ -151,6 +155,7 @@
           const iIdx = state.items.findIndex(i => i.id === id);
           if (iIdx !== -1) {
             const orig = deepClone(state.items[iIdx]);
+            if (Array.isArray(orig.wearHistory) && orig.wearHistory.includes(targetDate)) continue;
             origItemsMap.set(id, orig);
             const next = deepClone(orig);
             applyWearOnDate(next, targetDate, 1);
@@ -162,8 +167,19 @@
         applyWearOnDate(outfit, targetDate, 1);
         state.outfits[oIdx] = outfit;
 
-        await db.putMany('items', updatedItems);
+        if (!state.config.dailyLooks || typeof state.config.dailyLooks !== 'object') state.config.dailyLooks = {};
+        let looks = Array.isArray(state.config.dailyLooks[targetDate])
+          ? deepClone(state.config.dailyLooks[targetDate])
+          : (prevLoggedIds.length > 0 ? [{ id: genId('look'), label: getActiveSceneForDate(targetDate), itemIds: prevLoggedIds }] : []);
+        looks.push({ id: genId('look'), label: outfit.name || getActiveSceneForDate(targetDate), itemIds: [...validItemIds] });
+        state.config.dailyLooks[targetDate] = looks;
+        state.dailyDraft.activeLookIdx = looks.length - 1;
+        state.dailyDraft.previewingNew = false;
+        state.dailyDraft.creatingNewLook = false;
+
+        if (updatedItems.length > 0) await db.putMany('items', updatedItems);
         await db.put('outfits', outfit);
+        await db.put('settings', state.config);
         markLocalDirty();
         renderActiveTab();
 
@@ -251,6 +267,16 @@
         item.wearDateTombstones = { ...(item.wearDateTombstones || {}), [targetDate]: Date.now() };
         item.lastWornDate = nextHist[0] || '';
         item.updatedAt = Date.now();
+
+        if (state.config.dailyLooks && Array.isArray(state.config.dailyLooks[targetDate])) {
+          const curIdx = Math.max(0, Math.min(state.dailyDraft.activeLookIdx || 0, state.config.dailyLooks[targetDate].length - 1));
+          const looks = state.config.dailyLooks[targetDate]
+            .map((l, i) => i === curIdx ? { ...l, itemIds: (l.itemIds || []).filter(id => id !== itemId) } : l)
+            .filter(l => l.itemIds.length > 0);
+          if (looks.length > 0) state.config.dailyLooks[targetDate] = looks;
+          else delete state.config.dailyLooks[targetDate];
+          await db.put('settings', state.config);
+        }
 
         await db.put('items', item);
         state.items[idx] = item;
@@ -876,16 +902,49 @@
           document.getElementById('calGrid').innerHTML = cells.join('');
         }
 
-        // 4. Determine Active Outfit Items for Selected Date (Logged vs Recommended/DIY Preview)
+        // 4. Determine Saved Looks & Active Outfit Items for Selected Date
         const dayRec = wearMap.get(selectedDate);
         const loggedUniqueIds = dayRec && dayRec.items.length > 0
           ? Array.from(new Set(dayRec.items.map(i => i.id))).filter(id => state.items.some(x => x.id === id))
           : [];
-        const isShowingLogged = loggedUniqueIds.length > 0 && !state.dailyDraft.previewingNew;
+        const storedLooks = (state.config.dailyLooks && Array.isArray(state.config.dailyLooks[selectedDate]))
+          ? state.config.dailyLooks[selectedDate]
+              .map(l => ({ ...l, itemIds: (l.itemIds || []).filter(id => state.items.some(x => x.id === id)) }))
+              .filter(l => l.itemIds.length > 0)
+          : [];
+        const savedLooks = storedLooks.length > 0
+          ? storedLooks
+          : (loggedUniqueIds.length > 0 ? [{ id: 'default', label: activeScene, itemIds: loggedUniqueIds }] : []);
+
+        if (state.dailyDraft.activeLookIdx >= savedLooks.length) {
+          state.dailyDraft.activeLookIdx = Math.max(0, savedLooks.length - 1);
+        }
+        const isShowingLogged = savedLooks.length > 0 && !state.dailyDraft.previewingNew;
+
+        // Render Multi-Look Switcher Bar (hidden when <= 1 look and not creating a new look)
+        const looksBar = document.getElementById('dailyLooksBar');
+        if (looksBar) {
+          const showBar = savedLooks.length >= 2 || (savedLooks.length >= 1 && state.dailyDraft.creatingNewLook);
+          looksBar.classList.toggle('show', showBar);
+          if (showBar) {
+            const numIcons = ['①', '②', '③', '④', '⑤'];
+            const pills = savedLooks.map((lk, idx) => {
+              const isAct = isShowingLogged && state.dailyDraft.activeLookIdx === idx;
+              return `<button type="button" class="chip chip-sm ${isAct ? 'active' : ''}" data-select-look="${idx}">${numIcons[idx] || (idx + 1)} ${escapeHtml(lk.label || `第${idx + 1}套`)}</button>`;
+            }).join('');
+            const creatingPill = state.dailyDraft.creatingNewLook
+              ? `<button type="button" class="chip chip-sm earth-active" data-select-look="new">+ 第${savedLooks.length + 1}套（搭配中）</button>`
+              : `<button type="button" class="chip chip-sm" data-start-new-look="1">+ 记第${savedLooks.length + 1}套</button>`;
+            looksBar.innerHTML = pills + creatingPill;
+          } else {
+            looksBar.innerHTML = '';
+          }
+        }
 
         let activeItems = [];
         if (isShowingLogged) {
-          activeItems = loggedUniqueIds.map(id => state.items.find(i => i.id === id)).filter(Boolean)
+          const curLook = savedLooks[state.dailyDraft.activeLookIdx] || savedLooks[0];
+          activeItems = curLook.itemIds.map(id => state.items.find(i => i.id === id)).filter(Boolean)
             .sort((a, b) => (DAILY_DISPLAY_ORDER[a.category] ?? 9) - (DAILY_DISPLAY_ORDER[b.category] ?? 9));
         } else {
           if (state.dailyDraft.initializedDate !== selectedDate) {
@@ -908,17 +967,29 @@
         const focusTxt = document.getElementById('avatarFocusToggleText');
         if (focusTxt) focusTxt.textContent = state.avatarFocusMode ? '清单' : '收起看大图';
 
+        const rerollBtn = document.getElementById('rerollOutfitBtn');
         if (isShowingLogged) {
-          if (avatarTag) avatarTag.textContent = `实穿 · ${activeItems.length}件`;
+          const lookTagPrefix = savedLooks.length >= 2 ? `第${state.dailyDraft.activeLookIdx + 1}套 · ` : '实穿 · ';
+          if (avatarTag) avatarTag.textContent = `${lookTagPrefix}${activeItems.length}件`;
           if (wearBtn) {
-            wearBtn.textContent = '已打卡 · 点此补记';
+            wearBtn.textContent = '已打卡 · 补记当前套';
             wearBtn.classList.add('logged');
           }
+          if (rerollBtn) {
+            rerollBtn.dataset.mode = 'new-look';
+            rerollBtn.innerHTML = `+ 记第${savedLooks.length + 1}套`;
+          }
         } else {
-          if (avatarTag) avatarTag.textContent = activeItems.length > 0 ? `预览 · ${activeItems.length}件` : '空造型';
+          if (avatarTag) avatarTag.textContent = activeItems.length > 0 ? (state.dailyDraft.creatingNewLook ? `第${savedLooks.length + 1}套预览 · ${activeItems.length}件` : `预览 · ${activeItems.length}件`) : '空造型';
           if (wearBtn) {
-            wearBtn.textContent = selectedDate === todayStr ? '穿上并记录' : `记入 ${dateShort}`;
+            wearBtn.textContent = state.dailyDraft.creatingNewLook
+              ? `存为第 ${savedLooks.length + 1} 套`
+              : (selectedDate === todayStr ? '穿上并记录' : `记入 ${dateShort}`);
             wearBtn.classList.remove('logged');
+          }
+          if (rerollBtn) {
+            rerollBtn.dataset.mode = 'reroll';
+            rerollBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>换一套`;
           }
         }
 
@@ -2806,22 +2877,50 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           return;
         }
         const targetDate = state.calendar.selectedDate;
+        const wearMapBefore = buildDateWearMap();
+        const prevIds = wearMapBefore.get(targetDate)?.items
+          ? Array.from(new Set(wearMapBefore.get(targetDate).items.map(i => i.id))).filter(id => state.items.some(x => x.id === id))
+          : [];
         const updated = [];
         for (const id of ids) {
           const idx = state.items.findIndex(i => i.id === id);
           if (idx !== -1) {
-            const next = deepClone(state.items[idx]);
+            const cur = state.items[idx];
+            if (Array.isArray(cur.wearHistory) && cur.wearHistory.includes(targetDate)) continue;
+            const next = deepClone(cur);
             applyWearOnDate(next, targetDate, 1);
             state.items[idx] = next;
             updated.push(next);
           }
         }
-        await db.putMany('items', updated);
+        // Merge newly logged items cleanly into the currently viewed look (stays same look!)
+        if (!state.config.dailyLooks || typeof state.config.dailyLooks !== 'object') {
+          state.config.dailyLooks = {};
+        }
+        let looks = Array.isArray(state.config.dailyLooks[targetDate])
+          ? deepClone(state.config.dailyLooks[targetDate])
+          : (prevIds.length > 0 ? [{ id: genId('look'), label: getActiveSceneForDate(targetDate), itemIds: prevIds }] : []);
+
+        if (looks.length === 0) {
+          looks.push({ id: genId('look'), label: getActiveSceneForDate(targetDate), itemIds: [...ids] });
+          state.dailyDraft.activeLookIdx = 0;
+        } else {
+          const idxLook = Math.max(0, Math.min(state.dailyDraft.activeLookIdx || 0, looks.length - 1));
+          const mergedIds = Array.from(new Set([...(looks[idxLook].itemIds || []), ...ids]));
+          looks[idxLook] = { ...looks[idxLook], itemIds: mergedIds };
+        }
+        state.config.dailyLooks[targetDate] = looks;
+        await db.put('settings', state.config);
+        if (updated.length > 0) await db.putMany('items', updated);
+
         state.dailyDraft.previewingNew = false;
+        state.dailyDraft.creatingNewLook = false;
         markLocalDirty();
         closeModal('calLogModal');
         renderActiveTab();
-        showToast(`已记录 ${targetDate} 的 ${updated.length} 件单品穿搭`);
+        showToast(updated.length > 0
+          ? `已补记 ${updated.length} 件单品并入当前套`
+          : '已更新当前套单品（当日已记过的未重复加次）');
       }
 
       /* ======================================================================
@@ -3385,7 +3484,17 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           if (!btn) return;
           state.weather.manualTemp = Number(btn.dataset.manualTemp);
           closeModal('weatherModal');
-          generateWeatherRecommendation(true);
+          const selDate = state.calendar.selectedDate;
+          const hasLogged = Boolean(
+            (state.config.dailyLooks && Array.isArray(state.config.dailyLooks[selDate]) && state.config.dailyLooks[selDate].length > 0)
+            || (buildDateWearMap().get(selDate)?.items?.length > 0)
+          );
+          if (hasLogged && !state.dailyDraft.previewingNew) {
+            renderCalendar();
+            showToast(`已切换体感温度为 ${state.weather.manualTemp}°C（已打卡造型保持固定）`);
+          } else {
+            generateWeatherRecommendation(true);
+          }
         });
 
         // Scene Switcher & Custom Scene Manager Events
@@ -3474,6 +3583,8 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           const d = parseLocalDate(cell.dataset.calDate);
           if (d) { state.calendar.year = d.getFullYear(); state.calendar.month = d.getMonth(); }
           state.dailyDraft.previewingNew = false;
+          state.dailyDraft.creatingNewLook = false;
+          state.dailyDraft.activeLookIdx = 0;
           if (autoCollapseMonth) state.monthCalExpanded = false;
           renderCalendar();
           scheduleUiStateSave();
@@ -3482,7 +3593,33 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         document.getElementById('calGrid').addEventListener('click', (e) => selectDateFromEl(e, true));
 
         // Today Studio Actions (Reroll / Wear / Save as Template / Apply Template / Outfit Scene Filter)
-        document.getElementById('rerollOutfitBtn').addEventListener('click', () => generateWeatherRecommendation(true));
+        const startNewDailyLook = () => {
+          state.dailyDraft.creatingNewLook = true;
+          state.dailyDraft.previewingNew = true;
+          state.dailyDraft.lockedIds.clear();
+          state.dailyDraft.itemIds = [];
+          generateWeatherRecommendation(false);
+          showToast('已开启今日新一套，可切换场景或「换一套」搭配');
+        };
+        document.getElementById('rerollOutfitBtn').addEventListener('click', (e) => {
+          if (e.currentTarget.dataset.mode === 'new-look') {
+            startNewDailyLook();
+          } else {
+            generateWeatherRecommendation(true);
+          }
+        });
+        document.getElementById('dailyLooksBar').addEventListener('click', (e) => {
+          const newBtn = e.target.closest('[data-start-new-look]');
+          if (newBtn) { startNewDailyLook(); return; }
+          const selBtn = e.target.closest('[data-select-look]');
+          if (!selBtn) return;
+          const val = selBtn.dataset.selectLook;
+          if (val === 'new') return;
+          state.dailyDraft.activeLookIdx = Number(val) || 0;
+          state.dailyDraft.previewingNew = false;
+          state.dailyDraft.creatingNewLook = false;
+          renderCalendar();
+        });
         document.getElementById('wearPreviewBtn').addEventListener('click', () => {
           const wearBtn = document.getElementById('wearPreviewBtn');
           if (wearBtn.classList.contains('logged')) {
@@ -3698,14 +3835,22 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           const remixBtn = e.target.closest('[data-daily-remix-logged]');
           if (remixBtn) {
             e.stopPropagation();
-            const wearMap = buildDateWearMap();
-            const dayRec = wearMap.get(state.calendar.selectedDate);
-            const loggedIds = dayRec ? Array.from(new Set(dayRec.items.map(i => i.id))).filter(id => state.items.some(x => x.id === id)) : [];
-            state.dailyDraft.date = state.calendar.selectedDate;
-            state.dailyDraft.initializedDate = state.calendar.selectedDate;
+            const dStr = state.calendar.selectedDate;
+            const storedL = state.config.dailyLooks && Array.isArray(state.config.dailyLooks[dStr]) ? state.config.dailyLooks[dStr] : [];
+            let loggedIds = [];
+            if (storedL.length > 0) {
+              const curL = storedL[Math.max(0, Math.min(state.dailyDraft.activeLookIdx || 0, storedL.length - 1))];
+              loggedIds = (curL?.itemIds || []).filter(id => state.items.some(x => x.id === id));
+            } else {
+              const dayRec = buildDateWearMap().get(dStr);
+              loggedIds = dayRec ? Array.from(new Set(dayRec.items.map(i => i.id))).filter(id => state.items.some(x => x.id === id)) : [];
+            }
+            state.dailyDraft.date = dStr;
+            state.dailyDraft.initializedDate = dStr;
             state.dailyDraft.itemIds = loggedIds;
             state.dailyDraft.lockedIds.clear();
             state.dailyDraft.previewingNew = true;
+            state.dailyDraft.creatingNewLook = false;
             renderCalendar();
             showToast('已切入自由 DIY 模式，可增删或单换任意单品');
             return;
