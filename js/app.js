@@ -826,7 +826,10 @@
         const monthWrap = document.getElementById('monthCalCollapse');
         const toggleCalBtn = document.getElementById('toggleMonthCalBtn');
         if (monthWrap) monthWrap.style.display = state.monthCalExpanded ? 'block' : 'none';
-        if (toggleCalBtn) toggleCalBtn.classList.toggle('active', state.monthCalExpanded);
+        if (toggleCalBtn) {
+          toggleCalBtn.classList.toggle('active', state.monthCalExpanded);
+          toggleCalBtn.textContent = state.monthCalExpanded ? '收起 ▴' : '月历 ▾';
+        }
 
         if (state.monthCalExpanded) {
           document.getElementById('calMonthTitle').textContent = `${year}年${month + 1}月`;
@@ -3460,18 +3463,23 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           state.monthCalExpanded = !state.monthCalExpanded;
           renderCalendar();
         });
-        const onSelectDateCell = (e) => {
+        document.getElementById('collapseMonthCalFootBtn').addEventListener('click', () => {
+          state.monthCalExpanded = false;
+          renderCalendar();
+        });
+        const selectDateFromEl = (e, autoCollapseMonth = false) => {
           const cell = e.target.closest('[data-cal-date]');
           if (!cell) return;
           state.calendar.selectedDate = cell.dataset.calDate;
           const d = parseLocalDate(cell.dataset.calDate);
           if (d) { state.calendar.year = d.getFullYear(); state.calendar.month = d.getMonth(); }
           state.dailyDraft.previewingNew = false;
+          if (autoCollapseMonth) state.monthCalExpanded = false;
           renderCalendar();
           scheduleUiStateSave();
         };
-        document.getElementById('weekDaysRow').addEventListener('click', onSelectDateCell);
-        document.getElementById('calGrid').addEventListener('click', onSelectDateCell);
+        document.getElementById('weekDaysRow').addEventListener('click', (e) => selectDateFromEl(e, false));
+        document.getElementById('calGrid').addEventListener('click', (e) => selectDateFromEl(e, true));
 
         // Today Studio Actions (Reroll / Wear / Save as Template / Apply Template / Outfit Scene Filter)
         document.getElementById('rerollOutfitBtn').addEventListener('click', () => generateWeatherRecommendation(true));

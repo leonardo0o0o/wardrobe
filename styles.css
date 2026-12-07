@@ -4122,3 +4122,25 @@
     .form-more-body {
       margin-top: 12px;
     }
+
+    #monthCalCollapse {
+      animation: fadeIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cal-collapse-bar {
+      width: 100%;
+      margin-top: 10px;
+      padding: 6px 0 2px;
+      border-top: 1px dashed var(--border);
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .cal-collapse-bar:active {
+      color: var(--accent-olive);
+    }
