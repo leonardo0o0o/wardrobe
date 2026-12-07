@@ -1,4 +1,4 @@
-/* 衣匣 Wardrobe v22 — 模块 6/6：主页面渲染、液态动效、事件绑定、状态保活与启动入口 */
+/* 衣匣 Wardrobe v23 — 模块 6/6：主页面渲染、液态动效、事件绑定、状态保活与启动入口 */
 'use strict';
 
 /* ======================================================================
@@ -480,7 +480,7 @@
         }
       }
 
-      function renderWardrobe() {
+      function renderWardrobe(allowCascade = true) {
         const totalCount = state.items.length;
         const paidItems = state.items.filter(hasPaidPrice);
         const totalValue = paidItems.reduce((sum, i) => sum + (Number(i.price) || 0), 0);
@@ -526,7 +526,7 @@
         }
 
         grid.style.display = 'grid';
-        const animateCascade = !state.batchMode;
+        const animateCascade = allowCascade && !state.batchMode;
         grid.innerHTML = filtered.map((item, idx) => {
           const idle = getIdleInfo(item, state.config);
           const isRemote = getItemLocation(item) === 'remote';
@@ -1894,17 +1894,144 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
 /* ======================================================================
          21. Event Bindings
          ====================================================================== */
+      const SWIPE_TAB_ORDER = ['wardrobe', 'wishlist', 'outfits', 'insights', 'backup'];
+
+      function switchToTab(tab, scrollTop = true, animateFlow = true) {
+        if (!SWIPE_TAB_ORDER.includes(tab)) return;
+        if (tab === state.activeTab) {
+          if (scrollTop && window.scrollY > 12) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+          return;
+        }
+        activateTabUI(tab, scrollTop, animateFlow);
+        if (tab === 'wardrobe') renderWardrobe(false);
+        else if (tab === 'backup') renderBackupTab();
+        else if (tab === 'insights') renderInsights();
+        else if (tab === 'outfits') renderOutfits();
+        else if (tab === 'wishlist') renderWishlist();
+        scheduleUiStateSave();
+      }
+
+      function initTabSwipeNavigation() {
+        const mainEl = document.querySelector('.main-content');
+        if (!mainEl) return;
+
+        const isInsideHorizontalScroller = (node) => {
+          let cur = node;
+          while (cur && cur !== mainEl && cur !== document.body) {
+            if (cur.matches && cur.matches('input, textarea, select, canvas, .filter-scroll, .quick-bar-scroll, .week-days-row, .color-dna-grid, .modal-backdrop')) {
+              return true;
+            }
+            if (cur.scrollWidth > cur.clientWidth + 6) {
+              const style = window.getComputedStyle(cur);
+              if (style.overflowX === 'auto' || style.overflowX === 'scroll') return true;
+            }
+            cur = cur.parentElement;
+          }
+          return false;
+        };
+
+        let startX = 0;
+        let startY = 0;
+        let startTime = 0;
+        let dx = 0;
+        let lockState = null; // null | 'horizontal' | 'vertical'
+        let activePanel = null;
+
+        mainEl.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 1) return;
+          if (document.querySelector('.modal-backdrop.open')) return;
+          const t = e.touches[0];
+          // Leave extreme OS gesture edge (~22px) untouched so we never fight system edge-back
+          if (t.clientX < 22 || t.clientX > window.innerWidth - 22) {
+            lockState = 'vertical';
+            return;
+          }
+          if (isInsideHorizontalScroller(e.target)) {
+            lockState = 'vertical';
+            return;
+          }
+          startX = t.clientX;
+          startY = t.clientY;
+          startTime = performance.now();
+          dx = 0;
+          lockState = null;
+          activePanel = document.getElementById(`tab-${state.activeTab}`);
+        }, { passive: true });
+
+        mainEl.addEventListener('touchmove', (e) => {
+          if (e.touches.length !== 1 || lockState === 'vertical' || !activePanel) return;
+          const t = e.touches[0];
+          const curDx = t.clientX - startX;
+          const curDy = t.clientY - startY;
+
+          if (lockState === null) {
+            if (Math.abs(curDy) > 12 && Math.abs(curDy) >= Math.abs(curDx)) {
+              lockState = 'vertical';
+              return;
+            }
+            if (Math.abs(curDx) > 16 && Math.abs(curDx) > Math.abs(curDy) * 1.35) {
+              lockState = 'horizontal';
+            } else {
+              return;
+            }
+          }
+
+          if (lockState === 'horizontal') {
+            if (e.cancelable) e.preventDefault();
+            const curIdx = SWIPE_TAB_ORDER.indexOf(state.activeTab);
+            const atEdge = (curIdx === 0 && curDx > 0) || (curIdx === SWIPE_TAB_ORDER.length - 1 && curDx < 0);
+            dx = curDx;
+            const offset = atEdge ? curDx * 0.08 : curDx * 0.22;
+            activePanel.style.transition = 'none';
+            activePanel.style.transform = `translate3d(${offset.toFixed(1)}px, 0, 0)`;
+          }
+        }, { passive: false });
+
+        const finishSwipe = () => {
+          if (lockState !== 'horizontal' || !activePanel) {
+            lockState = null;
+            activePanel = null;
+            return;
+          }
+          const panel = activePanel;
+          const elapsed = Math.max(16, performance.now() - startTime);
+          const velocity = dx / elapsed;
+          const curIdx = SWIPE_TAB_ORDER.indexOf(state.activeTab);
+          let targetIdx = curIdx;
+
+          if (dx < -56 || (dx < -30 && velocity < -0.35)) {
+            targetIdx = Math.min(SWIPE_TAB_ORDER.length - 1, curIdx + 1);
+          } else if (dx > 56 || (dx > 30 && velocity > 0.35)) {
+            targetIdx = Math.max(0, curIdx - 1);
+          }
+
+          panel.style.transition = '';
+          panel.style.transform = '';
+          lockState = null;
+          activePanel = null;
+
+          if (targetIdx !== curIdx) {
+            switchToTab(SWIPE_TAB_ORDER[targetIdx], false, true);
+          } else {
+            panel.style.transition = 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)';
+            panel.style.transform = 'translate3d(0, 0, 0)';
+            setTimeout(() => {
+              panel.style.transition = '';
+              panel.style.transform = '';
+            }, 340);
+          }
+        };
+
+        mainEl.addEventListener('touchend', finishSwipe, { passive: true });
+        mainEl.addEventListener('touchcancel', finishSwipe, { passive: true });
+      }
+
       function bindNavAndHeaderEvents() {
         document.querySelectorAll('.nav-btn').forEach(btn => {
           btn.addEventListener('click', () => {
-            const tab = btn.dataset.tab;
-            activateTabUI(tab, true);
-            if (tab === 'wardrobe') renderWardrobe();
-            if (tab === 'backup') renderBackupTab();
-            if (tab === 'insights') renderInsights();
-            if (tab === 'outfits') renderOutfits();
-            if (tab === 'wishlist') renderWishlist();
-            scheduleUiStateSave();
+            switchToTab(btn.dataset.tab, true, true);
           });
         });
 
@@ -4157,6 +4284,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
       async function boot() {
         initFormOptions();
         initModalSwipeGestures();
+        initTabSwipeNavigation();
         bindEvents();
         bindKeepAliveLifecycle();
         setupOfflinePwa();

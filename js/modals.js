@@ -1,4 +1,4 @@
-/* 衣匣 Wardrobe v22 — 模块 5/6：弹窗物理动效、下滑关闭手势与单品/搭配/愿望单表单 */
+/* 衣匣 Wardrobe v23 — 模块 5/6：弹窗物理动效、下滑关闭手势与单品/搭配/愿望单表单 */
 'use strict';
 
 /* ======================================================================
@@ -41,12 +41,11 @@
         const el = document.getElementById(id);
         if (!el) return;
         const sheet = el.querySelector('.modal-sheet');
-        const isMobileDetent = Boolean(sheet && sheet.classList.contains('detent-sheet') && window.innerWidth < 768);
-        el._originEl = (!isMobileDetent && originEl && originEl.getBoundingClientRect) ? originEl : null;
+        const isMobileTopSheet = Boolean(sheet && sheet.classList.contains('top-sheet') && window.innerWidth < 768);
+        el._originEl = (!isMobileTopSheet && originEl && originEl.getBoundingClientRect) ? originEl : null;
 
         if (sheet) {
           if (el._closeTimer) { clearTimeout(el._closeTimer); el._closeTimer = null; }
-          sheet.classList.remove('sheet-expanded');
           sheet.style.transition = '';
           sheet.style.transform = '';
           sheet.style.opacity = '';
@@ -132,7 +131,10 @@
           const sheet = backdrop.querySelector('.modal-sheet');
           const header = sheet ? sheet.querySelector('.modal-header') : null;
           const bodyEl = sheet ? sheet.querySelector('.modal-body') : null;
+          const footerEl = sheet ? sheet.querySelector('.modal-footer') : null;
           if (!sheet || !header) return;
+
+          const isTopSheet = () => sheet.classList.contains('top-sheet') && window.innerWidth < 768;
 
           if (!sheet.querySelector('.sheet-grabber')) {
             const grabber = document.createElement('div');
@@ -140,12 +142,12 @@
             sheet.insertBefore(grabber, sheet.firstChild);
           }
 
-          const isDetent = () => sheet.classList.contains('detent-sheet') && window.innerWidth < 768;
-          const grabEl = sheet.querySelector('.sheet-grabber');
-          if (grabEl) {
-            grabEl.addEventListener('click', () => {
-              if (isDetent()) sheet.classList.toggle('sheet-expanded');
-            });
+          let bottomZone = null;
+          if (sheet.classList.contains('top-sheet') && !sheet.querySelector('.sheet-grabber-bottom-zone')) {
+            bottomZone = document.createElement('div');
+            bottomZone.className = 'sheet-grabber-bottom-zone';
+            bottomZone.innerHTML = '<div class="sheet-grabber-bottom"></div>';
+            sheet.appendChild(bottomZone);
           }
 
           let startY = 0;
@@ -165,15 +167,22 @@
           const moveDrag = (clientY) => {
             if (!dragging) return;
             const raw = clientY - startY;
-            if (isDetent() && !sheet.classList.contains('sheet-expanded') && raw < 0) {
-              deltaY = raw * 0.48;
+            if (isTopSheet()) {
+              // Top drop-down curtain: swipe UP (raw < 0) moves 1:1 to dismiss; pulling down has gentle rubber resistance
+              deltaY = raw < 0 ? raw : raw * 0.14;
+              sheet.style.transform = `translate3d(0, ${deltaY.toFixed(1)}px, 0)`;
+              if (deltaY < 0) {
+                const fade = Math.max(0.22, 1 - Math.abs(deltaY) / 360);
+                backdrop.style.background = `rgba(24, 24, 22, ${(0.38 * fade).toFixed(3)})`;
+              }
             } else {
+              // Bottom sheet: swipe DOWN (raw > 0) moves 1:1 to dismiss
               deltaY = raw > 0 ? raw : raw * 0.16;
-            }
-            sheet.style.transform = `translate3d(0, ${deltaY.toFixed(1)}px, 0)`;
-            if (deltaY > 0) {
-              const fade = Math.max(0.25, 1 - deltaY / 380);
-              backdrop.style.background = `rgba(24, 24, 22, ${(0.38 * fade).toFixed(3)})`;
+              sheet.style.transform = `translate3d(0, ${deltaY.toFixed(1)}px, 0)`;
+              if (deltaY > 0) {
+                const fade = Math.max(0.25, 1 - deltaY / 380);
+                backdrop.style.background = `rgba(24, 24, 22, ${(0.38 * fade).toFixed(3)})`;
+              }
             }
           };
 
@@ -185,23 +194,11 @@
             const elapsed = Math.max(16, performance.now() - startTime);
             const velocity = deltaY / elapsed;
 
-            if (isDetent() && !sheet.classList.contains('sheet-expanded') && (deltaY < -28 || velocity < -0.35)) {
-              sheet.style.transform = '';
-              sheet.classList.add('sheet-expanded');
-              return;
-            }
+            const shouldDismiss = isTopSheet()
+              ? (deltaY < -72 || (deltaY < -32 && velocity < -0.45))
+              : (deltaY > 82 || (deltaY > 36 && velocity > 0.5));
 
-            if (isDetent() && sheet.classList.contains('sheet-expanded') && deltaY > 45) {
-              sheet.style.transform = '';
-              if (deltaY > 175 || velocity > 0.85) {
-                closeModal(backdrop.id);
-              } else {
-                sheet.classList.remove('sheet-expanded');
-              }
-              return;
-            }
-
-            if (deltaY > 82 || (deltaY > 36 && velocity > 0.5)) {
+            if (shouldDismiss) {
               sheet.style.transform = '';
               closeModal(backdrop.id);
             } else {
@@ -214,22 +211,27 @@
             }
           };
 
-          [header, grabEl].filter(Boolean).forEach(handle => {
-            handle.style.touchAction = 'none';
+          const topGrab = sheet.querySelector('.sheet-grabber');
+          const handles = sheet.classList.contains('top-sheet')
+            ? [bottomZone, footerEl, header, topGrab].filter(Boolean)
+            : [header, topGrab].filter(Boolean);
+
+          handles.forEach(handle => {
+            if (handle === bottomZone || handle === topGrab || handle === header) {
+              handle.style.touchAction = 'none';
+            }
             handle.addEventListener('pointerdown', (e) => {
               if (e.button && e.button !== 0) return;
               startDrag(e.clientY, e.target);
             });
           });
 
+          // Body overscroll swipe:
+          // - Top-sheet: when scrolled to the bottom, swiping UP pulls the curtain up to dismiss!
+          // - Bottom-sheet: when scrolled to the top, swiping DOWN pulls the sheet down to dismiss!
           if (bodyEl) {
             let touchStartY = 0;
             let bodyDragging = false;
-            bodyEl.addEventListener('scroll', () => {
-              if (isDetent() && !sheet.classList.contains('sheet-expanded') && bodyEl.scrollTop > 18) {
-                sheet.classList.add('sheet-expanded');
-              }
-            }, { passive: true });
             bodyEl.addEventListener('touchstart', (e) => {
               if (e.touches.length !== 1) return;
               touchStartY = e.touches[0].clientY;
@@ -238,11 +240,21 @@
             bodyEl.addEventListener('touchmove', (e) => {
               if (e.touches.length !== 1) return;
               const dy = e.touches[0].clientY - touchStartY;
-              if (!bodyDragging && bodyEl.scrollTop <= 0 && dy > 10) {
-                bodyDragging = true;
-                startDrag(e.touches[0].clientY, null);
-              } else if (bodyDragging) {
-                moveDrag(e.touches[0].clientY);
+              if (isTopSheet()) {
+                const atBottom = bodyEl.scrollTop + bodyEl.clientHeight >= bodyEl.scrollHeight - 3;
+                if (!bodyDragging && atBottom && dy < -10) {
+                  bodyDragging = true;
+                  startDrag(e.touches[0].clientY, null);
+                } else if (bodyDragging) {
+                  moveDrag(e.touches[0].clientY);
+                }
+              } else {
+                if (!bodyDragging && bodyEl.scrollTop <= 0 && dy > 10) {
+                  bodyDragging = true;
+                  startDrag(e.touches[0].clientY, null);
+                } else if (bodyDragging) {
+                  moveDrag(e.touches[0].clientY);
+                }
               }
             }, { passive: true });
             bodyEl.addEventListener('touchend', () => {
