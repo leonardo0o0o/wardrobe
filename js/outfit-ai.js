@@ -183,12 +183,7 @@
             }));
           } catch {}
           // Only refresh initial recommendation if selected date has NO logged outfits yet!
-          const selDate = state.calendar.selectedDate;
-          const hasLoggedForDate = Boolean(
-            (state.config.dailyLooks && Array.isArray(state.config.dailyLooks[selDate]) && state.config.dailyLooks[selDate].length > 0)
-            || (buildDateWearMap().get(selDate)?.items?.length > 0)
-          );
-          if (!hasLoggedForDate && state.dailyDraft.lockedIds.size === 0 && !state.dailyDraft.previewingNew) {
+          if (!hasLoggedLooks(state.calendar.selectedDate) && state.dailyDraft.lockedIds.size === 0 && !state.dailyDraft.previewingNew) {
             state.dailyDraft.initializedDate = '';
           }
           renderCalendar();
@@ -200,6 +195,35 @@
         }
       }
 
+      function getDateLooks(dateStr, fallbackScene = null) {
+        const stored = (state.config.dailyLooks && Array.isArray(state.config.dailyLooks[dateStr]))
+          ? state.config.dailyLooks[dateStr]
+              .map(l => ({ ...l, itemIds: (l.itemIds || []).filter(id => state.items.some(x => x.id === id)) }))
+              .filter(l => l.itemIds.length > 0)
+          : [];
+        if (stored.length > 0) return stored;
+        const rec = buildDateWearMap().get(dateStr);
+        const loggedIds = rec && rec.items.length > 0
+          ? Array.from(new Set(rec.items.map(i => i.id))).filter(id => state.items.some(x => x.id === id))
+          : [];
+        if (loggedIds.length > 0) {
+          return [{ id: 'default', label: fallbackScene || getActiveSceneForDate(dateStr), itemIds: loggedIds }];
+        }
+        return [];
+      }
+
+      function hasLoggedLooks(dateStr) {
+        return getDateLooks(dateStr).length > 0;
+      }
+
+      async function fetchGeocodeCities(query, count = 5) {
+        const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=${count}&language=zh&format=json`;
+        const resp = await fetchWithTimeout(url);
+        if (!resp.ok) throw new Error('请求失败');
+        const json = await resp.json();
+        return Array.isArray(json.results) ? json.results : [];
+      }
+
       async function searchWeatherCities(query) {
         const box = document.getElementById('weatherSearchResults');
         const q = String(query || '').trim();
@@ -207,11 +231,7 @@
         box.style.display = 'block';
         box.innerHTML = `<div style="font-size:12px; color:var(--ink-muted); padding:6px 0;">正在查询「${escapeHtml(q)}」...</div>`;
         try {
-          const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=zh&format=json`;
-          const resp = await fetchWithTimeout(url);
-          if (!resp.ok) throw new Error('请求失败');
-          const json = await resp.json();
-          const list = Array.isArray(json.results) ? json.results : [];
+          const list = await fetchGeocodeCities(q, 5);
           if (list.length === 0) {
             box.innerHTML = `<div style="font-size:12px; color:var(--danger); padding:6px 0;">未找到匹配城市，可尝试简短城市名（如“上海”“杭州”）</div>`;
             return;
@@ -854,11 +874,7 @@
         box.style.display = 'block';
         box.innerHTML = `<div style="font-size:12px; color:var(--ink-muted); padding:4px 0;">正在查询「${escapeHtml(q)}」...</div>`;
         try {
-          const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=4&language=zh&format=json`;
-          const resp = await fetchWithTimeout(url);
-          if (!resp.ok) throw new Error('请求失败');
-          const json = await resp.json();
-          const list = Array.isArray(json.results) ? json.results : [];
+          const list = await fetchGeocodeCities(q, 4);
           if (list.length === 0) {
             box.innerHTML = `<div style="font-size:12px; color:var(--danger); padding:4px 0;">未找到该城市，可尝试简短城市名或使用下方手动温度</div>`;
             return;
@@ -1017,4 +1033,226 @@
             }).join('');
           }
         }
+      }
+
+      /* ---------- Dust Blind Box (Temp & Warmth Aware) ---------- */
+      function isWarmthSuitableForTemp(item, temp) {
+        const w = estimateItemWarmth(item);
+        const sil = inferSilhouetteType(item);
+        if (temp < 8) {
+          if (w <= 1 || sil === 'shorts' || sil === 'slippers' || sil === 'short_sleeve' || sil === 'tank') return false;
+          return true;
+        }
+        if (temp < 16) {
+          if (w <= 1 || sil === 'shorts' || sil === 'slippers') return false;
+          return true;
+        }
+        if (temp < 23) {
+          if (w >= 5 || sil === 'puffer') return false;
+          return true;
+        }
+        if (item.category === '外套' || w >= 4 || sil === 'puffer' || sil === 'coat') return false;
+        return true;
+      }
+
+      function runDustBlindBox() {
+        const todayStr = getLocalDateStr();
+        const todayTemp = getEffectiveTemp(todayStr);
+        const dustCandidates = state.items.filter(item =>
+          isEligibleForRandomOutfit(item) && getIdleInfo(item, state.config).isIdle
+        );
+        if (dustCandidates.length === 0) {
+          showToast('当前没有可盘活的手边吃灰单品');
+          return;
+        }
+        const tempMatched = dustCandidates.filter(i => isWarmthSuitableForTemp(i, todayTemp));
+        const pool = tempMatched.length > 0 ? tempMatched : dustCandidates;
+        const picked = pool[Math.floor(Math.random() * pool.length)];
+        const wLevel = estimateItemWarmth(picked);
+
+        state.calendar.selectedDate = todayStr;
+        const nowD = new Date();
+        state.calendar.year = nowD.getFullYear();
+        state.calendar.month = nowD.getMonth();
+        state.dailyDraft.date = todayStr;
+        state.dailyDraft.initializedDate = todayStr;
+        state.dailyDraft.creatingNewLook = hasLoggedLooks(todayStr);
+        state.dailyDraft.itemIds = [picked.id];
+        state.dailyDraft.lockedIds = new Set([picked.id]);
+        state.dailyDraft.previewingNew = true;
+        state.outfitsSubTab = 'calendar';
+        activateTabUI('outfits', true);
+        generateWeatherRecommendation(false);
+
+        const matchHint = tempMatched.length > 0
+          ? `保暖${wLevel}档，适配今日 ${todayTemp}°C`
+          : `今日 ${todayTemp}°C 无完全同温区吃灰衣，已从当季池随机抽取`;
+        showToast(`抽中吃灰单品「${picked.name}」（${matchHint}），已围绕它配好整身`);
+      }
+
+      /* ---------- Editorial OOTD Poster Renderer (<canvas> PNG, Zero Dependencies) ---------- */
+      function getCurrentStudioDisplayItems() {
+        const selDate = state.calendar.selectedDate;
+        const savedLooks = getDateLooks(selDate);
+        const isShowingLogged = savedLooks.length > 0 && !state.dailyDraft.previewingNew;
+        if (isShowingLogged) {
+          const curLook = savedLooks[Math.max(0, Math.min(state.dailyDraft.activeLookIdx || 0, savedLooks.length - 1))];
+          return (curLook?.itemIds || []).map(id => state.items.find(i => i.id === id)).filter(Boolean)
+            .sort((a, b) => (DAILY_DISPLAY_ORDER[a.category] ?? 9) - (DAILY_DISPLAY_ORDER[b.category] ?? 9));
+        }
+        return state.dailyDraft.itemIds.map(id => state.items.find(i => i.id === id)).filter(Boolean)
+          .sort((a, b) => (DAILY_DISPLAY_ORDER[a.category] ?? 9) - (DAILY_DISPLAY_ORDER[b.category] ?? 9));
+      }
+
+      function renderOotdPosterCanvas() {
+        const canvas = document.getElementById('ootdPosterCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+        const dark = isEffectiveDark();
+
+        const bg = dark ? '#181816' : '#F7F6F2';
+        const cardBg = dark ? '#22221F' : '#FFFFFF';
+        const borderCol = dark ? '#363530' : '#E6E2DA';
+        const ink = dark ? '#F1EFE9' : '#1E1E1C';
+        const subInk = dark ? '#ABA69D' : '#6F6B63';
+        const mutedInk = dark ? '#7C7870' : '#9D988F';
+        const olive = dark ? '#95A884' : '#54604B';
+        const oliveSoft = dark ? 'rgba(149,168,132,0.16)' : '#ECF0E8';
+
+        const showCity = Boolean(document.getElementById('posterShowCityChk')?.checked);
+        const showTemp = Boolean(document.getElementById('posterShowTempChk')?.checked);
+        const showItems = Boolean(document.getElementById('posterShowItemsChk')?.checked);
+
+        const selDate = state.calendar.selectedDate || getLocalDateStr();
+        const dayW = getWeatherForDate(selDate);
+        const items = getCurrentStudioDisplayItems();
+        const sceneLbl = document.getElementById('todaySceneLabel')?.textContent || getActiveSceneForDate(selDate);
+        const pTag = getOutfitPaletteTag(items);
+
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = borderCol;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(28, 28, W - 56, H - 56);
+
+        ctx.fillStyle = ink;
+        ctx.font = '600 34px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('衣匣 · OOTD', 64, 96);
+
+        ctx.fillStyle = subInk;
+        ctx.font = '500 22px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(selDate.replace(/-/g, '.'), W - 64, 94);
+
+        const metaParts = [sceneLbl];
+        if (showCity && state.config.weatherCity?.name) metaParts.push(state.config.weatherCity.name);
+        if (showTemp) metaParts.push(`${dayW.temp}°C`);
+        ctx.fillStyle = mutedInk;
+        ctx.font = '500 21px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(metaParts.join('  ·  '), 64, 134);
+
+        ctx.strokeStyle = borderCol;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(64, 158);
+        ctx.lineTo(W - 64, 158);
+        ctx.stroke();
+
+        const stageTop = 186;
+        const stageH = showItems ? 640 : 820;
+        ctx.fillStyle = cardBg;
+        ctx.beginPath();
+        ctx.roundRect(64, stageTop, W - 128, stageH, 24);
+        ctx.fill();
+        ctx.strokeStyle = borderCol;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        const uniqueHexes = [];
+        for (const it of items) {
+          const hx = resolveVisualHex(it).toLowerCase();
+          if (!uniqueHexes.includes(hx)) uniqueHexes.push(hx);
+        }
+        const dotCount = Math.min(6, uniqueHexes.length);
+        const dotY = stageTop + stageH - (pTag ? 86 : 46);
+        if (dotCount > 0) {
+          const gap = 28;
+          const startX = W / 2 - ((dotCount - 1) * gap) / 2;
+          uniqueHexes.slice(0, dotCount).forEach((hx, idx) => {
+            ctx.beginPath();
+            ctx.arc(startX + idx * gap, dotY, 9.5, 0, Math.PI * 2);
+            ctx.fillStyle = hx;
+            ctx.fill();
+            ctx.strokeStyle = borderCol;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          });
+        }
+        if (pTag) {
+          ctx.font = '600 20px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+          const tw = ctx.measureText(pTag).width;
+          const pw = tw + 34;
+          const ph = 36;
+          const px = (W - pw) / 2;
+          const py = dotY + 24;
+          ctx.fillStyle = oliveSoft;
+          ctx.beginPath();
+          ctx.roundRect(px, py, pw, ph, 18);
+          ctx.fill();
+          ctx.fillStyle = olive;
+          ctx.textAlign = 'center';
+          ctx.fillText(pTag, W / 2, py + 25);
+        }
+
+        if (showItems && items.length > 0) {
+          let ly = stageTop + stageH + 46;
+          ctx.textAlign = 'left';
+          ctx.fillStyle = mutedInk;
+          ctx.font = '600 18px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+          ctx.fillText(`ITEMS (${items.length})`, 68, ly);
+          ly += 34;
+          const shown = items.slice(0, 6);
+          const colW = (W - 148) / 2;
+          shown.forEach((it, idx) => {
+            const col = idx % 2;
+            const row = Math.floor(idx / 2);
+            const x = 68 + col * (colW + 20);
+            const y = ly + row * 46;
+            ctx.beginPath();
+            ctx.arc(x + 8, y - 6, 6.5, 0, Math.PI * 2);
+            ctx.fillStyle = resolveVisualHex(it);
+            ctx.fill();
+            ctx.strokeStyle = borderCol;
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            ctx.fillStyle = ink;
+            ctx.font = '500 20px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+            const label = it.name.length > 12 ? it.name.slice(0, 12) + '…' : it.name;
+            ctx.fillText(label, x + 24, y);
+          });
+        }
+
+        ctx.fillStyle = mutedInk;
+        ctx.font = '500 17px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('WARDROBE · LONG-TERMISM ARCHIVE', W / 2, H - 54);
+
+        const svgStr = buildMinimalistAvatarSvg(items).trim();
+        const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+        const img = new Image();
+        img.onload = () => {
+          const avAreaH = stageH - (pTag ? 136 : 96);
+          const avH = Math.min(avAreaH, 540);
+          const avW = avH * (180 / 332);
+          ctx.drawImage(img, (W - avW) / 2, stageTop + 26, avW, avH);
+          URL.revokeObjectURL(url);
+        };
+        img.onerror = () => URL.revokeObjectURL(url);
+        img.src = url;
       }

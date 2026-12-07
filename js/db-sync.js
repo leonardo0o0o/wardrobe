@@ -725,6 +725,26 @@
         };
       }
 
+      function mergeDailyLooks(localLooks, remoteLooks) {
+        const L = localLooks && typeof localLooks === 'object' ? localLooks : {};
+        const R = remoteLooks && typeof remoteLooks === 'object' ? remoteLooks : {};
+        const out = {};
+        const allDates = new Set([...Object.keys(R), ...Object.keys(L)]);
+        for (const d of allDates) {
+          const rArr = Array.isArray(R[d]) ? R[d] : [];
+          const lArr = Array.isArray(L[d]) ? L[d] : [];
+          const byId = new Map();
+          for (const lk of [...rArr, ...lArr]) {
+            if (!lk || !Array.isArray(lk.itemIds) || lk.itemIds.length === 0) continue;
+            const key = lk.id || lk.itemIds.slice().sort().join(',');
+            byId.set(key, deepClone(lk));
+          }
+          const merged = Array.from(byId.values());
+          if (merged.length > 0) out[d] = merged;
+        }
+        return out;
+      }
+
       function smartMergePayloads(localPayload, remotePayload) {
         const localTombs = normalizeTombstones(localPayload.tombstones || localPayload.settings?.tombstones);
         const remoteTombs = normalizeTombstones(remotePayload.tombstones || remotePayload.settings?.tombstones);
@@ -814,7 +834,7 @@
           scenes: Array.from(new Set([...(Array.isArray(state.config.scenes) ? state.config.scenes : DEFAULT_SCENES), ...(Array.isArray(rSet.scenes) ? rSet.scenes : [])])),
           weatherCity: state.config.weatherCity || rSet.weatherCity || null,
           dailyMeta: { ...(rSet.dailyMeta || {}), ...(state.config.dailyMeta || {}) },
-          dailyLooks: { ...(rSet.dailyLooks || {}), ...(state.config.dailyLooks || {}) },
+          dailyLooks: mergeDailyLooks(state.config.dailyLooks, rSet.dailyLooks),
           avatar: mergeAvatarConfigs(state.config.avatar, rSet.avatar),
           customSilhouettes: mergeCustomSilhouettes(state.config.customSilhouettes, rSet.customSilhouettes, mergedTombs.customSilhouettes),
           hideNavLabels: state.syncConfig.dirty ? Boolean(state.config.hideNavLabels) : (rSet.hideNavLabels !== undefined ? Boolean(rSet.hideNavLabels) : Boolean(state.config.hideNavLabels)),

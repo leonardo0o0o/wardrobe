@@ -4162,3 +4162,129 @@
     .daily-looks-bar.show {
       display: flex;
     }
+
+    /* ==========================================================================
+       16. v20 Upgrades: OOTD Poster Export, Color DNA Wall & Dust Blind Box
+       ========================================================================== */
+    .today-action-secondary.four {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .today-action-secondary.four .btn-ghost-sm {
+      padding: 0 4px;
+      font-size: 11px;
+    }
+
+    /* Color DNA Spectrum Wall */
+    .dna-wall {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .dna-tile {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--dot-border);
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      flex-shrink: 0;
+    }
+
+    .dna-tile:active {
+      transform: scale(0.92);
+    }
+
+    .dna-missing-wrap {
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .dna-missing-label {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-bottom: 7px;
+    }
+
+    .dna-missing-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .dna-empty-slot {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      border: 1.5px dashed var(--border-strong);
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 11px;
+    }
+
+    .dna-empty-ring {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1.5px dashed currentColor;
+      background: transparent;
+      flex-shrink: 0;
+    }
+
+    /* OOTD Poster Modal */
+    .poster-preview-stage {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      padding: 8px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    #ootdPosterCanvas {
+      width: 100%;
+      max-width: 300px;
+      height: auto;
+      border-radius: 10px;
+      box-shadow: var(--shadow-frame);
+      display: block;
+    }
+
+    .poster-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+    }
+
+    .poster-toggles .inline-check-label {
+      margin-top: 0;
+      font-size: 12px;
+      color: var(--ink);
+    }
+
+    /* Dust Blind Box Button */
+    .blind-box-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-earth-soft);
+      border: 1px solid var(--accent-earth-border);
+      color: var(--accent-earth);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }

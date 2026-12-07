@@ -225,10 +225,11 @@
                 </button>
                 <button id="wearPreviewBtn" class="today-wear-pill" type="button">穿上并记录</button>
               </div>
-              <div class="today-action-secondary three">
-                <button id="saveDailyAsTemplateBtn" class="btn-ghost-sm" style="height:32px; justify-content:center; border-radius:var(--radius-pill);" type="button" title="把当前造型保存为固定搭配模板">存为模板</button>
-                <button id="pickTemplateForTodayBtn" class="btn-ghost-sm" style="height:32px; justify-content:center; border-radius:var(--radius-pill);" type="button" title="从已存搭配模板加载试穿">套用模板</button>
-                <button id="openTripPackBtn" class="btn-ghost-sm" style="height:32px; justify-content:center; border-radius:var(--radius-pill); color:var(--accent-olive); border-color:var(--accent-olive-border);" type="button" title="按未来天气生成出行胶囊行李清单">胶囊行李</button>
+              <div class="today-action-secondary four">
+                <button id="saveDailyAsTemplateBtn" class="btn-ghost-sm" style="height:32px; justify-content:center; border-radius:var(--radius-pill);" type="button" title="把当前造型保存为固定搭配模板">存模板</button>
+                <button id="pickTemplateForTodayBtn" class="btn-ghost-sm" style="height:32px; justify-content:center; border-radius:var(--radius-pill);" type="button" title="从已存搭配模板加载试穿">套模板</button>
+                <button id="openTripPackBtn" class="btn-ghost-sm" style="height:32px; justify-content:center; border-radius:var(--radius-pill); color:var(--accent-olive); border-color:var(--accent-olive-border);" type="button" title="按目的地未来天气生成出行胶囊行李清单">行李</button>
+                <button id="openPosterModalBtn" class="btn-ghost-sm" style="height:32px; justify-content:center; border-radius:var(--radius-pill); color:var(--accent-earth); border-color:var(--accent-earth-border);" type="button" title="导出今日极简 OOTD 穿搭海报">海报</button>
               </div>
             </div>
           </div>
@@ -299,7 +300,8 @@
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
               吃灰榜
             </h2>
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <button id="dustBlindBoxBtn" class="blind-box-btn" type="button" style="display:none;" title="按今日气温随机抽一件吃灰单品并自动搭配整身">盲盒盘活</button>
               <span id="dustThresholdHint" class="panel-subtitle tabular">60天未穿 / 30天零穿</span>
               <select id="dustSeasonSelect" class="dust-season-select" aria-label="吃灰榜季节过滤">
                 <option value="auto">自动当季</option>
@@ -343,6 +345,15 @@
             <button id="distSeasonBtn" class="seg-btn" type="button">按季节</button>
           </div>
           <div id="distContainer" class="dist-list"></div>
+        </div>
+
+        <!-- 衣橱色彩 DNA 光谱墙 -->
+        <div id="colorDnaCard" class="panel-card">
+          <div class="panel-header">
+            <h2 class="panel-title">衣橱色彩 DNA</h2>
+            <span id="colorDnaSummary" class="panel-subtitle tabular">0 / 13 色系</span>
+          </div>
+          <div id="colorDnaBody"></div>
         </div>
       </section>
 
@@ -1339,6 +1350,43 @@
       <div class="modal-footer">
         <button id="tripPackRerollBtn" class="btn-outline btn-block" type="button" style="flex:1.1;">换一套</button>
         <button id="tripPackCopyBtn" class="btn-olive btn-block" type="button" style="flex:1.5;">复制打包清单</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 14: OOTD Editorial Poster Generator (Privacy Controls)
+       ======================================================================== -->
+  <div id="posterModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="posterModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="posterModalTitle" class="modal-title">今日 OOTD 穿搭海报</h3>
+        <button class="close-btn" data-close="posterModal" type="button" aria-label="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="poster-preview-stage">
+          <canvas id="ootdPosterCanvas" width="900" height="1240"></canvas>
+        </div>
+        <div class="poster-toggles">
+          <label class="inline-check-label">
+            <input id="posterShowCityChk" type="checkbox" />
+            <span>显示城市地点</span>
+          </label>
+          <label class="inline-check-label">
+            <input id="posterShowTempChk" type="checkbox" checked />
+            <span>显示当日气温</span>
+          </label>
+          <label class="inline-check-label">
+            <input id="posterShowItemsChk" type="checkbox" checked />
+            <span>显示单品清单</span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline btn-block" data-close="posterModal" type="button" style="flex:1;">关闭</button>
+        <button id="downloadPosterBtn" class="btn-dark btn-block" type="button" style="flex:2;">保存高清海报 (PNG)</button>
       </div>
     </div>
   </div>

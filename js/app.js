@@ -909,18 +909,7 @@
         }
 
         // 4. Determine Saved Looks & Active Outfit Items for Selected Date
-        const dayRec = wearMap.get(selectedDate);
-        const loggedUniqueIds = dayRec && dayRec.items.length > 0
-          ? Array.from(new Set(dayRec.items.map(i => i.id))).filter(id => state.items.some(x => x.id === id))
-          : [];
-        const storedLooks = (state.config.dailyLooks && Array.isArray(state.config.dailyLooks[selectedDate]))
-          ? state.config.dailyLooks[selectedDate]
-              .map(l => ({ ...l, itemIds: (l.itemIds || []).filter(id => state.items.some(x => x.id === id)) }))
-              .filter(l => l.itemIds.length > 0)
-          : [];
-        const savedLooks = storedLooks.length > 0
-          ? storedLooks
-          : (loggedUniqueIds.length > 0 ? [{ id: 'default', label: activeScene, itemIds: loggedUniqueIds }] : []);
+        const savedLooks = getDateLooks(selectedDate, activeScene);
 
         if (state.dailyDraft.activeLookIdx >= savedLooks.length) {
           state.dailyDraft.activeLookIdx = Math.max(0, savedLooks.length - 1);
@@ -1292,8 +1281,62 @@
         `;
       }
 
+      function renderColorDnaWall() {
+        const body = document.getElementById('colorDnaBody');
+        const sumEl = document.getElementById('colorDnaSummary');
+        if (!body || !sumEl) return;
+
+        const ownedFamilies = new Set(state.items.map(i => i.color));
+        const missingFamilies = COLORS.filter(c => !c.isMulti && !ownedFamilies.has(c.name));
+        sumEl.textContent = `已覆盖 ${ownedFamilies.size} / ${COLORS.length} 色系`;
+
+        if (state.items.length === 0) {
+          body.innerHTML = `<div style="font-size:12px; color:var(--ink-muted); text-align:center; padding:12px 0;">录入衣物后将自动生成你的衣橱色彩光谱墙</div>`;
+          return;
+        }
+
+        const sortedItems = [...state.items].sort((a, b) => {
+          const ha = hexToHsl(resolveVisualHex(a));
+          const hb = hexToHsl(resolveVisualHex(b));
+          const groupOf = (it, h) => {
+            if (isAchromaticHsl(h)) return 0;
+            if (it.color === '米/卡其' || it.color === '棕/咖') return 1;
+            return 2;
+          };
+          const ga = groupOf(a, ha), gb = groupOf(b, hb);
+          if (ga !== gb) return ga - gb;
+          if (ga === 0) return ha.l - hb.l;
+          if (ga === 1) return ha.l - hb.l;
+          return ha.h - hb.h || ha.l - hb.l;
+        });
+
+        const tilesHtml = sortedItems.map(item => {
+          const hx = resolveVisualHex(item);
+          return `<button type="button" class="dna-tile" data-open-detail="${escapeHtml(item.id)}" style="background:${hx};" title="${escapeHtml(item.name)}（${escapeHtml(formatColorFull(item))}）"></button>`;
+        }).join('');
+
+        const missingHtml = missingFamilies.length > 0
+          ? `
+            <div class="dna-missing-wrap">
+              <div class="dna-missing-label">衣橱留白（尚未购入的 ${missingFamilies.length} 个色系）</div>
+              <div class="dna-missing-row">
+                ${missingFamilies.map(c => `
+                  <span class="dna-empty-slot">
+                    <span class="dna-empty-ring" style="color:${c.hex};"></span>
+                    ${escapeHtml(c.name)}
+                  </span>
+                `).join('')}
+              </div>
+            </div>
+          `
+          : `<div class="dna-missing-wrap"><div class="dna-missing-label" style="margin:0; color:var(--accent-olive);">全色系已覆盖</div></div>`;
+
+        body.innerHTML = `<div class="dna-wall">${tilesHtml}</div>${missingHtml}`;
+      }
+
       function renderInsights() {
         renderMonthlyRecapCard();
+        renderColorDnaWall();
         document.getElementById('dustThresholdHint').textContent = `${state.config.idleDays}天未穿 / ${state.config.zeroWearDays}天零穿`;
         const dustSelect = document.getElementById('dustSeasonSelect');
         if (dustSelect) {
@@ -1314,6 +1357,9 @@
         } else {
           navBadge.style.display = 'none';
         }
+
+        const blindBtn = document.getElementById('dustBlindBoxBtn');
+        if (blindBtn) blindBtn.style.display = dustItems.length > 0 ? 'inline-flex' : 'none';
 
         const dustContainer = document.getElementById('dustListContainer');
         if (dustItems.length === 0) {
@@ -3490,12 +3536,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           if (!btn) return;
           state.weather.manualTemp = Number(btn.dataset.manualTemp);
           closeModal('weatherModal');
-          const selDate = state.calendar.selectedDate;
-          const hasLogged = Boolean(
-            (state.config.dailyLooks && Array.isArray(state.config.dailyLooks[selDate]) && state.config.dailyLooks[selDate].length > 0)
-            || (buildDateWearMap().get(selDate)?.items?.length > 0)
-          );
-          if (hasLogged && !state.dailyDraft.previewingNew) {
+          if (hasLoggedLooks(state.calendar.selectedDate) && !state.dailyDraft.previewingNew) {
             renderCalendar();
             showToast(`已切换体感温度为 ${state.weather.manualTemp}°C（已打卡造型保持固定）`);
           } else {
@@ -3712,6 +3753,28 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           state.tripPack.checkedIds.has(id) ? state.tripPack.checkedIds.delete(id) : state.tripPack.checkedIds.add(id);
           renderTripPackModal();
         });
+        document.getElementById('openPosterModalBtn').addEventListener('click', () => {
+          openModal('posterModal');
+          renderOotdPosterCanvas();
+        });
+        ['posterShowCityChk', 'posterShowTempChk', 'posterShowItemsChk'].forEach(id => {
+          document.getElementById(id)?.addEventListener('change', renderOotdPosterCanvas);
+        });
+        document.getElementById('downloadPosterBtn').addEventListener('click', () => {
+          const canvas = document.getElementById('ootdPosterCanvas');
+          if (!canvas) return;
+          try {
+            const link = document.createElement('a');
+            link.download = `衣匣-OOTD-${state.calendar.selectedDate || getLocalDateStr()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            showToast('高清 OOTD 海报已开始下载');
+          } catch {
+            showToast('海报导出受限，可直接长按预览图保存');
+          }
+        });
         document.getElementById('tripPackCopyBtn').addEventListener('click', async () => {
           const items = state.tripPack.itemIds.map(id => state.items.find(i => i.id === id)).filter(Boolean);
           const lines = [
@@ -3858,15 +3921,9 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           if (remixBtn) {
             e.stopPropagation();
             const dStr = state.calendar.selectedDate;
-            const storedL = state.config.dailyLooks && Array.isArray(state.config.dailyLooks[dStr]) ? state.config.dailyLooks[dStr] : [];
-            let loggedIds = [];
-            if (storedL.length > 0) {
-              const curL = storedL[Math.max(0, Math.min(state.dailyDraft.activeLookIdx || 0, storedL.length - 1))];
-              loggedIds = (curL?.itemIds || []).filter(id => state.items.some(x => x.id === id));
-            } else {
-              const dayRec = buildDateWearMap().get(dStr);
-              loggedIds = dayRec ? Array.from(new Set(dayRec.items.map(i => i.id))).filter(id => state.items.some(x => x.id === id)) : [];
-            }
+            const looksNow = getDateLooks(dStr);
+            const curL = looksNow[Math.max(0, Math.min(state.dailyDraft.activeLookIdx || 0, looksNow.length - 1))];
+            const loggedIds = curL ? [...curL.itemIds] : [];
             state.dailyDraft.date = dStr;
             state.dailyDraft.initializedDate = dStr;
             state.dailyDraft.itemIds = loggedIds;
@@ -4168,6 +4225,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
         };
         document.getElementById('recapPrevBtn').addEventListener('click', () => shiftRecapMonth(-1));
         document.getElementById('recapNextBtn').addEventListener('click', () => shiftRecapMonth(1));
+        document.getElementById('dustBlindBoxBtn').addEventListener('click', runDustBlindBox);
         document.getElementById('dustSeasonSelect').addEventListener('change', async (e) => {
           const val = e.target.value;
           state.config.dustSeasonMode = val;
@@ -4306,20 +4364,29 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           state.formDraft.seasons = toggleSeason(state.formDraft.seasons, btn.dataset.pickSeason);
           renderFormSeasonPicker('formSeasonPicker', state.formDraft.seasons);
         });
-        document.getElementById('choosePhotoBtn').addEventListener('click', () => document.getElementById('photoFileInput').click());
-        document.getElementById('photoFileInput').addEventListener('change', async (e) => {
-          const file = e.target.files?.[0];
+        const handleImageInput = async (target, file, sourceLabel = '本地压缩', toastOnKeep = false) => {
           if (!file) return;
           try {
             const { dataUrl, approxKb } = await compressImageFile(file, 720, 0.78);
-            const hadPhoto = Boolean(state.formDraft.image);
-            state.formDraft.image = dataUrl;
-            updateFormPhotoPreview(dataUrl, `已本地压缩（约 ${approxKb} KB）`);
-            if (!document.getElementById('itemIdField').value || !hadPhoto) {
-              await applyAutoColorFromPhoto('item', true);
+            const isItem = target === 'item';
+            const draft = isItem ? state.formDraft : state.wishDraft;
+            const hadPhoto = Boolean(draft.image);
+            draft.image = dataUrl;
+            const hint = `已${sourceLabel}（约 ${approxKb} KB）`;
+            isItem ? updateFormPhotoPreview(dataUrl, hint) : updateWishPhotoPreview(dataUrl, hint);
+            const editId = document.getElementById(isItem ? 'itemIdField' : 'wishIdField')?.value;
+            if (!editId || !hadPhoto) {
+              await applyAutoColorFromPhoto(target, true);
+            } else if (toastOnKeep) {
+              showToast(hint);
             }
-          } catch { showToast('图片处理失败，请重试'); }
-        });
+          } catch {
+            showToast('图片处理失败，请重试');
+          }
+        };
+
+        document.getElementById('choosePhotoBtn').addEventListener('click', () => document.getElementById('photoFileInput').click());
+        document.getElementById('photoFileInput').addEventListener('change', (e) => handleImageInput('item', e.target.files?.[0], '本地压缩'));
         document.getElementById('removePhotoBtn').addEventListener('click', () => {
           state.formDraft.image = '';
           document.getElementById('photoFileInput').value = '';
@@ -4361,19 +4428,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           renderFormSeasonPicker('wishSeasonPicker', state.wishDraft.seasons);
         });
         document.getElementById('chooseWishPhotoBtn').addEventListener('click', () => document.getElementById('wishPhotoFileInput').click());
-        document.getElementById('wishPhotoFileInput').addEventListener('change', async (e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          try {
-            const { dataUrl, approxKb } = await compressImageFile(file, 720, 0.78);
-            const hadPhoto = Boolean(state.wishDraft.image);
-            state.wishDraft.image = dataUrl;
-            updateWishPhotoPreview(dataUrl, `已本地压缩（约 ${approxKb} KB）`);
-            if (!document.getElementById('wishIdField').value || !hadPhoto) {
-              await applyAutoColorFromPhoto('wish', true);
-            }
-          } catch { showToast('图片处理失败，请重试'); }
-        });
+        document.getElementById('wishPhotoFileInput').addEventListener('change', (e) => handleImageInput('wish', e.target.files?.[0], '本地压缩'));
         document.getElementById('removeWishPhotoBtn').addEventListener('click', () => {
           state.wishDraft.image = '';
           document.getElementById('wishPhotoFileInput').value = '';
@@ -4390,28 +4445,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           const file = entry?.getAsFile();
           if (!file) return;
           e.preventDefault();
-          try {
-            const { dataUrl, approxKb } = await compressImageFile(file, 720, 0.78);
-            if (itemOpen) {
-              const hadPhoto = Boolean(state.formDraft.image);
-              state.formDraft.image = dataUrl;
-              updateFormPhotoPreview(dataUrl, `已从剪贴板粘贴压缩（约 ${approxKb} KB）`);
-              if (!document.getElementById('itemIdField').value || !hadPhoto) {
-                await applyAutoColorFromPhoto('item', true);
-              } else {
-                showToast(`已粘贴剪贴板图片（约 ${approxKb} KB）`);
-              }
-            } else {
-              const hadPhoto = Boolean(state.wishDraft.image);
-              state.wishDraft.image = dataUrl;
-              updateWishPhotoPreview(dataUrl, `已从剪贴板粘贴压缩（约 ${approxKb} KB）`);
-              if (!document.getElementById('wishIdField').value || !hadPhoto) {
-                await applyAutoColorFromPhoto('wish', true);
-              } else {
-                showToast(`已粘贴剪贴板图片（约 ${approxKb} KB）`);
-              }
-            }
-          } catch { showToast('剪贴板图片处理失败，请重试'); }
+          await handleImageInput(itemOpen ? 'item' : 'wish', file, '从剪贴板粘贴压缩', true);
         });
 
         // Canvas Eyedropper events
@@ -4456,22 +4490,7 @@ ${allTable || '| 暂无 | - | - | - | - | - | - | - | - | - |'}
           uploader.addEventListener('drop', async (e) => {
             const file = Array.from(e.dataTransfer?.files || []).find(f => f.type?.startsWith('image/'));
             if (!file) return;
-            try {
-              const { dataUrl, approxKb } = await compressImageFile(file, 720, 0.78);
-              if (target === 'item') {
-                const hadPhoto = Boolean(state.formDraft.image);
-                state.formDraft.image = dataUrl;
-                updateFormPhotoPreview(dataUrl, `已拖拽压缩（约 ${approxKb} KB）`);
-                if (!document.getElementById('itemIdField').value || !hadPhoto) await applyAutoColorFromPhoto('item', true);
-                else showToast(`已导入拖拽图片（约 ${approxKb} KB）`);
-              } else {
-                const hadPhoto = Boolean(state.wishDraft.image);
-                state.wishDraft.image = dataUrl;
-                updateWishPhotoPreview(dataUrl, `已拖拽压缩（约 ${approxKb} KB）`);
-                if (!document.getElementById('wishIdField').value || !hadPhoto) await applyAutoColorFromPhoto('wish', true);
-                else showToast(`已导入拖拽图片（约 ${approxKb} KB）`);
-              }
-            } catch { showToast('拖拽图片处理失败，请重试'); }
+            await handleImageInput(target, file, '拖拽压缩', true);
           });
         };
         bindPhotoDrop('itemFormModal', 'item');
