@@ -5361,3 +5361,13 @@
       border-radius: 999px;
       background: var(--accent-olive);
     }
+
+    /* Dark Reader / Forced Colors / Browser Auto-Dark Protection for Avatar Skin */
+    svg.avatar-svg-protected,
+    svg.avatar-svg-protected .avatar-skin,
+    svg.avatar-svg-protected .avatar-face-ink,
+    #sketchSvg .avatar-skin,
+    #sketchSvg .avatar-face-ink {
+      forced-color-adjust: none;
+      color-scheme: light;
+    }

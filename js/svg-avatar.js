@@ -958,25 +958,54 @@
         return { back, front };
       }
 
+      // 1x1 PNG pattern paint servers for avatar skin (#F6E8DA) & facial ink (#2C2B28)
+      // Prevents Dark Reader / Night Eye / Noir / browser Auto Dark Mode from inverting skin color
+      const AVATAR_SKIN_PNG_URI = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR42mP49uIWAAWQArmgBhXWAAAAAElFTkSuQmCC';
+      const AVATAR_INK_PNG_URI = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR42mPQ0dYAAAEGAID48Id6AAAAAElFTkSuQmCC';
+      let avatarPaintSeq = 0;
+
+      function createAvatarProtectedPaints() {
+        const seq = ++avatarPaintSeq;
+        const skinId = `av-skin-${seq}`;
+        const inkId = `av-ink-${seq}`;
+        return {
+          defs: `
+            <defs>
+              <pattern id="${skinId}" patternUnits="userSpaceOnUse" width="8" height="8">
+                <image x="0" y="0" width="8" height="8" preserveAspectRatio="none" href="${AVATAR_SKIN_PNG_URI}"/>
+              </pattern>
+              <pattern id="${inkId}" patternUnits="userSpaceOnUse" width="8" height="8">
+                <image x="0" y="0" width="8" height="8" preserveAspectRatio="none" href="${AVATAR_INK_PNG_URI}"/>
+              </pattern>
+            </defs>
+          `,
+          skinFill: `url(#${skinId})`,
+          inkFill: `url(#${inkId})`
+        };
+      }
+
       function buildAvatarUnderlayPaths(includeFace = true) {
-        const ink = '#2C2B28';
-        const skin = '#F6E8DA';
+        const p = createAvatarProtectedPaints();
+        const skinStyle = `fill:${p.skinFill} !important;stroke:${p.inkFill} !important;`;
+        const inkFillStyle = `fill:${p.inkFill} !important;`;
+        const inkStrokeStyle = `stroke:${p.inkFill} !important;`;
         return `
+          ${p.defs}
           <!-- Legs (relaxed front-facing stance, ankles gently parted for angled shoes) -->
-          <path d="M65 200 H84 L81 304 H66 Z" fill="${skin}" stroke="${ink}" stroke-width="2.1" stroke-linejoin="round"/>
-          <path d="M96 200 H115 L114 304 H99 Z" fill="${skin}" stroke="${ink}" stroke-width="2.1" stroke-linejoin="round"/>
+          <path class="avatar-skin" d="M65 200 H84 L81 304 H66 Z" fill="${p.skinFill}" stroke="${p.inkFill}" style="${skinStyle}" stroke-width="2.1" stroke-linejoin="round"/>
+          <path class="avatar-skin" d="M96 200 H115 L114 304 H99 Z" fill="${p.skinFill}" stroke="${p.inkFill}" style="${skinStyle}" stroke-width="2.1" stroke-linejoin="round"/>
           <!-- Arms & Hands -->
-          <path d="M58 112 L42 194 C40 202 47 208 53 204 L65 148" fill="${skin}" stroke="${ink}" stroke-width="2.1" stroke-linejoin="round"/>
-          <path d="M122 112 L138 194 C140 202 133 208 127 204 L115 148" fill="${skin}" stroke="${ink}" stroke-width="2.1" stroke-linejoin="round"/>
+          <path class="avatar-skin" d="M58 112 L42 194 C40 202 47 208 53 204 L65 148" fill="${p.skinFill}" stroke="${p.inkFill}" style="${skinStyle}" stroke-width="2.1" stroke-linejoin="round"/>
+          <path class="avatar-skin" d="M122 112 L138 194 C140 202 133 208 127 204 L115 148" fill="${p.skinFill}" stroke="${p.inkFill}" style="${skinStyle}" stroke-width="2.1" stroke-linejoin="round"/>
           <!-- Torso Base -->
-          <path d="M62 108 Q90 100 118 108 L116 202 H64 Z" fill="#EFECE6" stroke="${ink}" stroke-width="2.1" stroke-linejoin="round"/>
+          <path d="M62 108 Q90 100 118 108 L116 202 H64 Z" fill="#EFECE6" stroke="${p.inkFill}" style="${inkStrokeStyle}" stroke-width="2.1" stroke-linejoin="round"/>
           <!-- Neck & Head -->
-          <rect x="83" y="88" width="14" height="18" rx="5" fill="${skin}" stroke="${ink}" stroke-width="2.1"/>
-          <circle cx="90" cy="64" r="26.5" fill="${skin}" stroke="${ink}" stroke-width="2.3"/>
+          <rect class="avatar-skin" x="83" y="88" width="14" height="18" rx="5" fill="${p.skinFill}" stroke="${p.inkFill}" style="${skinStyle}" stroke-width="2.1"/>
+          <circle class="avatar-skin" cx="90" cy="64" r="26.5" fill="${p.skinFill}" stroke="${p.inkFill}" style="${skinStyle}" stroke-width="2.3"/>
           ${includeFace ? `
-            <circle cx="81" cy="67" r="2.2" fill="${ink}"/>
-            <circle cx="99" cy="67" r="2.2" fill="${ink}"/>
-            <path d="M87 76 Q90 78.5 93 76" fill="none" stroke="${ink}" stroke-width="1.8" stroke-linecap="round"/>
+            <circle class="avatar-face-ink" cx="81" cy="67" r="2.2" fill="${p.inkFill}" style="${inkFillStyle}"/>
+            <circle class="avatar-face-ink" cx="99" cy="67" r="2.2" fill="${p.inkFill}" style="${inkFillStyle}"/>
+            <path class="avatar-face-ink" d="M87 76 Q90 78.5 93 76" fill="none" stroke="${p.inkFill}" style="${inkStrokeStyle}" stroke-width="1.8" stroke-linecap="round"/>
           ` : ''}
         `;
       }
@@ -1391,7 +1420,7 @@
         }
 
         return `
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 332" aria-label="极简造型人偶">
+          <svg class="avatar-svg-protected" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 332" aria-label="极简造型人偶">
             <ellipse cx="94" cy="319" rx="50" ry="6" fill="#1E1E1C" opacity="0.08"/>
             ${backLayer}
             ${hairLayers.back}
@@ -1412,14 +1441,19 @@
       /* ---------- Avatar Style Modal (Hairstyles & Custom Hair Color) ---------- */
       function buildHairThumbSvg(styleKey, hairHex, customHair = null) {
         const layers = buildHairLayers(styleKey, hairHex, false, customHair);
+        const p = createAvatarProtectedPaints();
+        const skinStyle = `fill:${p.skinFill} !important;stroke:${p.inkFill} !important;`;
+        const inkFillStyle = `fill:${p.inkFill} !important;`;
+        const inkStrokeStyle = `stroke:${p.inkFill} !important;`;
         return `
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="36 10 108 118">
+          <svg class="avatar-svg-protected" xmlns="http://www.w3.org/2000/svg" viewBox="36 10 108 118">
+            ${p.defs}
             ${layers.back}
-            <rect x="83" y="88" width="14" height="18" rx="5" fill="#F6E8DA" stroke="#2C2B28" stroke-width="2.1"/>
-            <circle cx="90" cy="64" r="26.5" fill="#F6E8DA" stroke="#2C2B28" stroke-width="2.3"/>
-            <circle cx="81" cy="67" r="2.2" fill="#2C2B28"/>
-            <circle cx="99" cy="67" r="2.2" fill="#2C2B28"/>
-            <path d="M87 76 Q90 78.5 93 76" fill="none" stroke="#2C2B28" stroke-width="1.8" stroke-linecap="round"/>
+            <rect class="avatar-skin" x="83" y="88" width="14" height="18" rx="5" fill="${p.skinFill}" stroke="${p.inkFill}" style="${skinStyle}" stroke-width="2.1"/>
+            <circle class="avatar-skin" cx="90" cy="64" r="26.5" fill="${p.skinFill}" stroke="${p.inkFill}" style="${skinStyle}" stroke-width="2.3"/>
+            <circle class="avatar-face-ink" cx="81" cy="67" r="2.2" fill="${p.inkFill}" style="${inkFillStyle}"/>
+            <circle class="avatar-face-ink" cx="99" cy="67" r="2.2" fill="${p.inkFill}" style="${inkFillStyle}"/>
+            <path class="avatar-face-ink" d="M87 76 Q90 78.5 93 76" fill="none" stroke="${p.inkFill}" style="${inkStrokeStyle}" stroke-width="1.8" stroke-linecap="round"/>
             ${layers.front}
           </svg>
         `;

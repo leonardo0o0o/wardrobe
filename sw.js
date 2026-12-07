@@ -1,5 +1,5 @@
 /* 衣匣 Wardrobe v3.1 — Offline Service Worker (Stale-While-Revalidate for App Shell) */
-const CACHE_NAME = 'wardrobe-shell-v3.1';
+const CACHE_NAME = 'wardrobe-shell-v3.1.1';
 const SHELL_ASSETS = [
   './',
   './index.html',
