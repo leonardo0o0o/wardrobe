@@ -871,14 +871,162 @@
 
       
 /* ---------- 8 Layered Hairstyles + Minimalist Avatar ("正身微侧足") ---------- */
-      function buildHairLayers(styleKey, hairHex, hasHat = false, customHair = null) {
+      // Pure-JS 1x1 PNG generator (cached) for Dark Reader & mobile dark-mode protection
+      const AVATAR_PNG_CACHE = new Map();
+      const AVATAR_CRC_TABLE = (() => {
+        const tbl = new Uint32Array(256);
+        for (let n = 0; n < 256; n++) {
+          let c = n;
+          for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+          tbl[n] = c >>> 0;
+        }
+        return tbl;
+      })();
+
+      function crc32Bytes(bytes) {
+        let c = 0xffffffff;
+        for (let i = 0; i < bytes.length; i++) {
+          c = AVATAR_CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+        }
+        return (c ^ 0xffffffff) >>> 0;
+      }
+
+      function hexTo1x1PngUri(hex, fallback = '#2C2B28') {
+        const norm = (typeof hex === 'string' && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(hex.trim()))
+          ? hex.trim().toUpperCase()
+          : fallback;
+        const full = norm.length === 4
+          ? `#${norm[1]}${norm[1]}${norm[2]}${norm[2]}${norm[3]}${norm[3]}`
+          : norm;
+        if (AVATAR_PNG_CACHE.has(full)) return AVATAR_PNG_CACHE.get(full);
+
+        const r = parseInt(full.slice(1, 3), 16);
+        const g = parseInt(full.slice(3, 5), 16);
+        const b = parseInt(full.slice(5, 7), 16);
+
+        const makeChunk = (typeStr, data) => {
+          const out = new Uint8Array(12 + data.length);
+          const len = data.length;
+          out[0] = (len >>> 24) & 0xff;
+          out[1] = (len >>> 16) & 0xff;
+          out[2] = (len >>> 8) & 0xff;
+          out[3] = len & 0xff;
+          for (let i = 0; i < 4; i++) out[4 + i] = typeStr.charCodeAt(i);
+          out.set(data, 8);
+          const crc = crc32Bytes(out.subarray(4, 8 + len));
+          out[8 + len] = (crc >>> 24) & 0xff;
+          out[9 + len] = (crc >>> 16) & 0xff;
+          out[10 + len] = (crc >>> 8) & 0xff;
+          out[11 + len] = crc & 0xff;
+          return out;
+        };
+
+        // Raw scanline: filter byte (0) + R, G, B
+        const raw = [0, r, g, b];
+        let s1 = 1, s2 = 0;
+        for (let i = 0; i < raw.length; i++) {
+          s1 = (s1 + raw[i]) % 65521;
+          s2 = (s2 + s1) % 65521;
+        }
+        const adler = ((s2 << 16) | s1) >>> 0;
+        // Zlib wrapper + uncompressed deflate block (4 bytes) + Adler32
+        const idatData = new Uint8Array([
+          0x78, 0x01,
+          0x01, 0x04, 0x00, 0xfb, 0xff,
+          0x00, r, g, b,
+          (adler >>> 24) & 0xff, (adler >>> 16) & 0xff, (adler >>> 8) & 0xff, adler & 0xff
+        ]);
+        const ihdrData = new Uint8Array([
+          0, 0, 0, 1, // width = 1
+          0, 0, 0, 1, // height = 1
+          8,          // bit depth = 8
+          2,          // color type = 2 (Truecolor RGB)
+          0, 0, 0     // compression, filter, interlace
+        ]);
+        const sig = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
+        const ihdr = makeChunk('IHDR', ihdrData);
+        const idat = makeChunk('IDAT', idatData);
+        const iend = makeChunk('IEND', new Uint8Array(0));
+
+        const png = new Uint8Array(sig.length + ihdr.length + idat.length + iend.length);
+        let offset = 0;
+        png.set(sig, offset); offset += sig.length;
+        png.set(ihdr, offset); offset += ihdr.length;
+        png.set(idat, offset); offset += idat.length;
+        png.set(iend, offset);
+
+        let bin = '';
+        for (let i = 0; i < png.length; i++) bin += String.fromCharCode(png[i]);
+        const uri = 'data:image/png;base64,' + btoa(bin);
+        AVATAR_PNG_CACHE.set(full, uri);
+        return uri;
+      }
+
+      let avatarPaintSeq = 0;
+
+      function createAvatarProtectedPaints(hairHex = null) {
+        const seq = ++avatarPaintSeq;
+        const skinId = `av-skin-${seq}`;
+        const inkId = `av-ink-${seq}`;
+        const torsoId = `av-torso-${seq}`;
+        const skinUri = hexTo1x1PngUri('#F6E8DA');
+        const inkUri = hexTo1x1PngUri('#2C2B28');
+        const torsoUri = hexTo1x1PngUri('#EFECE6');
+
+        let extraPatterns = '';
+        let hairFill = null;
+        let hairStroke = null;
+        if (hairHex) {
+          const hairId = `av-hair-${seq}`;
+          const hairStHex = pickSvgStroke(hairHex, '#2C2B28');
+          const hairStId = `av-hst-${seq}`;
+          const hairUri = hexTo1x1PngUri(hairHex, '#262523');
+          const hairStUri = hexTo1x1PngUri(hairStHex, '#2C2B28');
+          extraPatterns = `
+              <pattern id="${hairId}" patternUnits="userSpaceOnUse" width="8" height="8">
+                <image x="0" y="0" width="8" height="8" preserveAspectRatio="none" href="${hairUri}"/>
+              </pattern>
+              <pattern id="${hairStId}" patternUnits="userSpaceOnUse" width="8" height="8">
+                <image x="0" y="0" width="8" height="8" preserveAspectRatio="none" href="${hairStUri}"/>
+              </pattern>`;
+          hairFill = `url(#${hairId})`;
+          hairStroke = `url(#${hairStId})`;
+        }
+
+        return {
+          defs: `
+            <defs>
+              <pattern id="${skinId}" patternUnits="userSpaceOnUse" width="8" height="8">
+                <image x="0" y="0" width="8" height="8" preserveAspectRatio="none" href="${skinUri}"/>
+              </pattern>
+              <pattern id="${inkId}" patternUnits="userSpaceOnUse" width="8" height="8">
+                <image x="0" y="0" width="8" height="8" preserveAspectRatio="none" href="${inkUri}"/>
+              </pattern>
+              <pattern id="${torsoId}" patternUnits="userSpaceOnUse" width="8" height="8">
+                <image x="0" y="0" width="8" height="8" preserveAspectRatio="none" href="${torsoUri}"/>
+              </pattern>${extraPatterns}
+            </defs>
+          `,
+          skinFill: `url(#${skinId})`,
+          inkFill: `url(#${inkId})`,
+          torsoFill: `url(#${torsoId})`,
+          hairFill,
+          hairStroke
+        };
+      }
+
+      function buildHairLayers(styleKey, hairHex, hasHat = false, customHair = null, paintOverride = null) {
         const ink = '#2C2B28';
-        const st = pickSvgStroke(hairHex, ink);
+        const stHex = pickSvgStroke(hairHex, ink);
+        const hf = (paintOverride && paintOverride.fill) ? paintOverride.fill : hairHex;
+        const st = (paintOverride && paintOverride.stroke) ? paintOverride.stroke : stHex;
+        const filledAttr = `class="avatar-hair" fill="${hf}" stroke="${st}" style="fill:${hf} !important;stroke:${st} !important;"`;
+        const strokeOnlyAttr = `class="avatar-hair" fill="none" stroke="${st}" style="stroke:${st} !important;"`;
 
         if (styleKey === 'custom' && customHair && (customHair.back.length > 0 || customHair.front.length > 0)) {
           return {
-            back: renderStrokeListToSvg(customHair.back, hairHex, st),
-            front: renderStrokeListToSvg(customHair.front, hairHex, st)
+            back: renderStrokeListToSvg(customHair.back, hf, st),
+            front: renderStrokeListToSvg(customHair.front, hf, st)
           };
         }
 
@@ -888,117 +1036,114 @@
         if (styleKey === 'buzz') {
           // 1. 极短圆寸 — 贴合头骨、利落平直发际线与鬓角
           front = hasHat ? '' : `
-            <path d="M64 59 C64 42 75 35 90 35 C105 35 116 42 116 59 L113 55 C108 48 100 46 90 46 C80 46 72 48 67 55 Z" fill="${hairHex}" stroke="${st}" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M64 59 C64 42 75 35 90 35 C105 35 116 42 116 59 L113 55 C108 48 100 46 90 46 C80 46 72 48 67 55 Z" ${filledAttr} stroke-width="1.8" stroke-linejoin="round"/>
           `;
         } else if (styleKey === 'short_crop') {
           // 2. 利落短碎 — 干爽层次碎刘海，露耳清爽收边
           front = hasHat ? `
-            <path d="M63 54 L66 61 L71 56 M117 54 L114 61 L109 56" fill="none" stroke="${st}" stroke-width="2" stroke-linecap="round"/>
+            <path d="M63 54 L66 61 L71 56 M117 54 L114 61 L109 56" ${strokeOnlyAttr} stroke-width="2" stroke-linecap="round"/>
           ` : `
-            <path d="M62 62 C61 40 74 30 90 30 C106 30 119 40 118 62 L114 57 L111 50 L105 56 L98 48 L90 55 L82 47 L74 56 L69 50 L66 57 Z" fill="${hairHex}" stroke="${st}" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M62 62 C61 40 74 30 90 30 C106 30 119 40 118 62 L114 57 L111 50 L105 56 L98 48 L90 55 L82 47 L74 56 L69 50 L66 57 Z" ${filledAttr} stroke-width="2" stroke-linejoin="round"/>
           `;
         } else if (styleKey === 'slick_back') {
           // 3. 清爽背头 — 露出额头、两侧收紧、头顶向后梳蓬松纹理
           front = hasHat ? `
-            <path d="M63 54 L65 62 M117 54 L115 62" fill="none" stroke="${st}" stroke-width="2.1" stroke-linecap="round"/>
+            <path d="M63 54 L65 62 M117 54 L115 62" ${strokeOnlyAttr} stroke-width="2.1" stroke-linecap="round"/>
           ` : `
-            <path d="M63 60 C62 43 70 29 90 27 C110 29 118 43 117 60 L114 55 C113 47 106 42 90 41 C74 42 67 47 66 55 Z" fill="${hairHex}" stroke="${st}" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M78 36 Q90 32 103 36 M82 32 Q90 29 99 32" fill="none" stroke="${st}" stroke-opacity="0.4" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M63 60 C62 43 70 29 90 27 C110 29 118 43 117 60 L114 55 C113 47 106 42 90 41 C74 42 67 47 66 55 Z" ${filledAttr} stroke-width="2" stroke-linejoin="round"/>
+            <path d="M78 36 Q90 32 103 36 M82 32 Q90 29 99 32" ${strokeOnlyAttr} stroke-opacity="0.4" stroke-width="1.4" stroke-linecap="round"/>
           `;
         } else if (styleKey === 'middle_part') {
           // 5. 日系中分 — 男士清爽括号中分，露出额心与下颌线，发尾锐利收束不圆钝
           back = `
-            <path d="M62 64 L60 82 L67 86 H113 L120 82 L118 64 Z" fill="${hairHex}" stroke="${st}" stroke-width="1.9" stroke-linejoin="round"/>
+            <path d="M62 64 L60 82 L67 86 H113 L120 82 L118 64 Z" ${filledAttr} stroke-width="1.9" stroke-linejoin="round"/>
           `;
           front = hasHat ? `
-            <path d="M63 53 L60 72 L67 78 L69 56 Z M117 53 L120 72 L113 78 L111 56 Z" fill="${hairHex}" stroke="${st}" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M63 53 L60 72 L67 78 L69 56 Z M117 53 L120 72 L113 78 L111 56 Z" ${filledAttr} stroke-width="1.8" stroke-linejoin="round"/>
           ` : `
-            <path d="M61 65 C60 40 72 29 90 32 C108 29 120 40 119 65 L117 77 L112 72 C112 62 110 53 103 48 C97 46 93 45 90 40 C87 45 83 46 77 48 C70 53 68 62 68 72 L63 77 Z" fill="${hairHex}" stroke="${st}" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M61 65 C60 40 72 29 90 32 C108 29 120 40 119 65 L117 77 L112 72 C112 62 110 53 103 48 C97 46 93 45 90 40 C87 45 83 46 77 48 C70 53 68 62 68 72 L63 77 Z" ${filledAttr} stroke-width="2" stroke-linejoin="round"/>
           `;
         } else if (styleKey === 'mullet') {
           // 6. 微长狼尾 — 顶发利落有层次，后颈发尾自然外撇修饰颈线
           back = `
-            <path d="M63 68 L58 102 L68 98 L74 107 L85 103 L95 103 L106 107 L112 98 L122 102 L117 68 Z" fill="${hairHex}" stroke="${st}" stroke-width="1.9" stroke-linejoin="round"/>
+            <path d="M63 68 L58 102 L68 98 L74 107 L85 103 L95 103 L106 107 L112 98 L122 102 L117 68 Z" ${filledAttr} stroke-width="1.9" stroke-linejoin="round"/>
           `;
           front = hasHat ? `
-            <path d="M63 53 L61 68 L67 74 L69 55 Z M117 53 L119 68 L113 74 L111 55 Z" fill="${hairHex}" stroke="${st}" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M63 53 L61 68 L67 74 L69 55 Z M117 53 L119 68 L113 74 L111 55 Z" ${filledAttr} stroke-width="1.8" stroke-linejoin="round"/>
           ` : `
-            <path d="M61 64 C60 39 73 29 90 29 C107 29 120 39 119 64 L115 73 L112 60 L104 51 L95 56 L88 48 L78 55 L68 52 L65 73 Z" fill="${hairHex}" stroke="${st}" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M61 64 C60 39 73 29 90 29 C107 29 120 39 119 64 L115 73 L112 60 L104 51 L95 56 L88 48 L78 55 L68 52 L65 73 Z" ${filledAttr} stroke-width="2" stroke-linejoin="round"/>
           `;
         } else if (styleKey === 'man_bun') {
           // 7. 武士半扎 — 利落全梳后高扎小发髻，两侧干净贴合、后颈留少量碎发
           back = `
-            <path d="M82 28 C80 18 85 14 91 15 C98 16 101 21 98 28 Z" fill="${hairHex}" stroke="${st}" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M65 72 L63 96 L74 93 L90 96 L106 93 L117 96 L115 72 Z" fill="${hairHex}" stroke="${st}" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M82 28 C80 18 85 14 91 15 C98 16 101 21 98 28 Z" ${filledAttr} stroke-width="2" stroke-linejoin="round"/>
+            <path d="M65 72 L63 96 L74 93 L90 96 L106 93 L117 96 L115 72 Z" ${filledAttr} stroke-width="1.8" stroke-linejoin="round"/>
           `;
           front = hasHat ? `
-            <path d="M63 54 L64 66 M117 54 L116 66" fill="none" stroke="${st}" stroke-width="2" stroke-linecap="round"/>
+            <path d="M63 54 L64 66 M117 54 L116 66" ${strokeOnlyAttr} stroke-width="2" stroke-linecap="round"/>
           ` : `
-            <path d="M63 62 C62 40 73 29 90 29 C107 29 118 40 117 62 L114 55 C110 46 101 42 90 42 C79 42 70 46 66 55 Z" fill="${hairHex}" stroke="${st}" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M63 62 C62 40 73 29 90 29 C107 29 118 40 117 62 L114 55 C110 46 101 42 90 42 C79 42 70 46 66 55 Z" ${filledAttr} stroke-width="2" stroke-linejoin="round"/>
           `;
         } else if (styleKey === 'long_flow') {
           // 8. 文艺长发 — 男士蓄发偏分/中分齐领直垂，窄线条不臃肿，偏日系文艺感
           back = `
-            <path d="M62 66 L58 112 L68 118 L80 114 L90 118 L100 114 L112 118 L122 112 L118 66 Z" fill="${hairHex}" stroke="${st}" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M62 66 L58 112 L68 118 L80 114 L90 118 L100 114 L112 118 L122 112 L118 66 Z" ${filledAttr} stroke-width="2" stroke-linejoin="round"/>
           `;
           front = hasHat ? `
-            <path d="M63 53 L59 96 L66 104 L69 56 Z M117 53 L121 96 L114 104 L111 56 Z" fill="${hairHex}" stroke="${st}" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M63 53 L59 96 L66 104 L69 56 Z M117 53 L121 96 L114 104 L111 56 Z" ${filledAttr} stroke-width="1.8" stroke-linejoin="round"/>
           ` : `
-            <path d="M61 65 C60 39 73 29 90 31 C107 29 120 39 119 65 L119 98 L113 104 C112 84 111 62 106 51 C99 47 93 45 90 40 C87 45 81 47 74 51 C69 62 68 84 67 104 L61 98 Z" fill="${hairHex}" stroke="${st}" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M61 65 C60 39 73 29 90 31 C107 29 120 39 119 65 L119 98 L113 104 C112 84 111 62 106 51 C99 47 93 45 90 40 C87 45 81 47 74 51 C69 62 68 84 67 104 L61 98 Z" ${filledAttr} stroke-width="2" stroke-linejoin="round"/>
           `;
         } else {
           // 4. Default: side_part (三七侧分) — 经典男士偏分，一侧微垂、一侧利落露额
           front = hasHat ? `
-            <path d="M63 53 L64 65 L69 61 M117 53 L116 65 L111 61" fill="none" stroke="${st}" stroke-width="2" stroke-linecap="round"/>
+            <path d="M63 53 L64 65 L69 61 M117 53 L116 65 L111 61" ${strokeOnlyAttr} stroke-width="2" stroke-linecap="round"/>
           ` : `
-            <path d="M61 63 C60 39 73 29 92 30 C109 31 119 41 118 63 L114 55 C109 47 101 44 96 42 L92 49 C82 47 72 52 65 62 Z" fill="${hairHex}" stroke="${st}" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M61 63 C60 39 73 29 92 30 C109 31 119 41 118 63 L114 55 C109 47 101 44 96 42 L92 49 C82 47 72 52 65 62 Z" ${filledAttr} stroke-width="2" stroke-linejoin="round"/>
           `;
         }
 
         return { back, front };
       }
 
-      // 1x1 PNG pattern paint servers for avatar skin (#F6E8DA) & facial ink (#2C2B28)
-      // Prevents Dark Reader / Night Eye / Noir / browser Auto Dark Mode from inverting skin color
-      const AVATAR_SKIN_PNG_URI = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR42mP49uIWAAWQArmgBhXWAAAAAElFTkSuQmCC';
-      const AVATAR_INK_PNG_URI = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR42mPQ0dYAAAEGAID48Id6AAAAAElFTkSuQmCC';
-      let avatarPaintSeq = 0;
-
-      function createAvatarProtectedPaints() {
-        const seq = ++avatarPaintSeq;
-        const skinId = `av-skin-${seq}`;
-        const inkId = `av-ink-${seq}`;
-        return {
-          defs: `
-            <defs>
-              <pattern id="${skinId}" patternUnits="userSpaceOnUse" width="8" height="8">
-                <image x="0" y="0" width="8" height="8" preserveAspectRatio="none" href="${AVATAR_SKIN_PNG_URI}"/>
-              </pattern>
-              <pattern id="${inkId}" patternUnits="userSpaceOnUse" width="8" height="8">
-                <image x="0" y="0" width="8" height="8" preserveAspectRatio="none" href="${AVATAR_INK_PNG_URI}"/>
-              </pattern>
-            </defs>
-          `,
-          skinFill: `url(#${skinId})`,
-          inkFill: `url(#${inkId})`
-        };
-      }
-
-      function buildAvatarUnderlayPaths(includeFace = true) {
-        const p = createAvatarProtectedPaints();
+      function buildAvatarUnderlayPaths(includeFace = true, sharedPaints = null, opts = {}) {
+        const p = sharedPaints || createAvatarProtectedPaints();
+        const includeDefs = !sharedPaints;
+        const torsoMode = opts.torsoMode || 'full'; // 'full' | 'inset' | 'chest_skin'
+        const armMode = opts.armMode || 'full'; // 'full' | 'hands_only'
+        const armPad = Number(opts.armPad) || 0;
         const skinStyle = `fill:${p.skinFill} !important;stroke:${p.inkFill} !important;`;
+        const skinNoStrokeStyle = `fill:${p.skinFill} !important;`;
         const inkFillStyle = `fill:${p.inkFill} !important;`;
         const inkStrokeStyle = `stroke:${p.inkFill} !important;`;
+        const torsoStyle = `fill:${p.torsoFill} !important;stroke:${p.inkFill} !important;`;
+
+        let torsoMarkup = '';
+        if (torsoMode === 'chest_skin') {
+          // Top covers torso; only fill upper chest/collar opening with skin so no grey underlay peeks out
+          torsoMarkup = `<path class="avatar-skin" d="M73 103 H107 L105 124 H75 Z" fill="${p.skinFill}" style="${skinNoStrokeStyle}"/>`;
+        } else if (torsoMode === 'inset') {
+          // Outerwear worn without a top: slightly inset undershirt so it never bleeds past slim outer seams
+          torsoMarkup = `<path d="M66 108 Q90 102 114 108 L113 200 H67 Z" fill="${p.torsoFill}" stroke="${p.inkFill}" style="${torsoStyle}" stroke-width="1.9" stroke-linejoin="round"/>`;
+        } else {
+          torsoMarkup = `<path d="M62 108 Q90 100 118 108 L116 202 H64 Z" fill="${p.torsoFill}" stroke="${p.inkFill}" style="${torsoStyle}" stroke-width="2.1" stroke-linejoin="round"/>`;
+        }
+
         return `
-          ${p.defs}
+          ${includeDefs ? p.defs : ''}
           <!-- Legs (relaxed front-facing stance, ankles gently parted for angled shoes) -->
           <path class="avatar-skin" d="M65 200 H84 L81 304 H66 Z" fill="${p.skinFill}" stroke="${p.inkFill}" style="${skinStyle}" stroke-width="2.1" stroke-linejoin="round"/>
           <path class="avatar-skin" d="M96 200 H115 L114 304 H99 Z" fill="${p.skinFill}" stroke="${p.inkFill}" style="${skinStyle}" stroke-width="2.1" stroke-linejoin="round"/>
-          <!-- Arms & Hands -->
-          <path class="avatar-skin" d="M58 112 L42 194 C40 202 47 208 53 204 L65 148" fill="${p.skinFill}" stroke="${p.inkFill}" style="${skinStyle}" stroke-width="2.1" stroke-linejoin="round"/>
-          <path class="avatar-skin" d="M122 112 L138 194 C140 202 133 208 127 204 L115 148" fill="${p.skinFill}" stroke="${p.inkFill}" style="${skinStyle}" stroke-width="2.1" stroke-linejoin="round"/>
+          <!-- Arms & Hands (when wearing long sleeves, render only hands aligned to cuffs so bare arms never peek in sleeve-torso gaps) -->
+          ${armMode === 'hands_only' ? `
+            <path class="avatar-skin" d="M${42.5 - armPad} 190 L${41.5 - armPad} 197 C${41 - armPad} 204 ${48 - armPad} 207 ${53 - armPad} 202 L${53.5 - armPad} 191 Z" fill="${p.skinFill}" stroke="${p.inkFill}" style="${skinStyle}" stroke-width="2.1" stroke-linejoin="round"/>
+            <path class="avatar-skin" d="M${137.5 + armPad} 190 L${138.5 + armPad} 197 C${139 + armPad} 204 ${132 + armPad} 207 ${127 + armPad} 202 L${126.5 + armPad} 191 Z" fill="${p.skinFill}" stroke="${p.inkFill}" style="${skinStyle}" stroke-width="2.1" stroke-linejoin="round"/>
+          ` : `
+            <path class="avatar-skin" d="M58 112 L42 194 C40 202 47 208 53 204 L67 148" fill="${p.skinFill}" stroke="${p.inkFill}" style="${skinStyle}" stroke-width="2.1" stroke-linejoin="round"/>
+            <path class="avatar-skin" d="M122 112 L138 194 C140 202 133 208 127 204 L113 148" fill="${p.skinFill}" stroke="${p.inkFill}" style="${skinStyle}" stroke-width="2.1" stroke-linejoin="round"/>
+          `}
           <!-- Torso Base -->
-          <path d="M62 108 Q90 100 118 108 L116 202 H64 Z" fill="#EFECE6" stroke="${p.inkFill}" style="${inkStrokeStyle}" stroke-width="2.1" stroke-linejoin="round"/>
+          ${torsoMarkup}
           <!-- Neck & Head -->
           <rect class="avatar-skin" x="83" y="88" width="14" height="18" rx="5" fill="${p.skinFill}" stroke="${p.inkFill}" style="${skinStyle}" stroke-width="2.1"/>
           <circle class="avatar-skin" cx="90" cy="64" r="26.5" fill="${p.skinFill}" stroke="${p.inkFill}" style="${skinStyle}" stroke-width="2.3"/>
@@ -1051,13 +1196,54 @@
           return renderStrokeListToSvg(cs.strokes, fill, getSt(fill));
         };
 
-        const hairLayers = buildHairLayers(av.hairStyle, av.hairColor, Boolean(byCat.hat), av.customHair);
+        const paints = createAvatarProtectedPaints(av.hairColor);
+        const hairLayers = buildHairLayers(av.hairStyle, av.hairColor, Boolean(byCat.hat), av.customHair, {
+          fill: paints.hairFill,
+          stroke: paints.hairStroke
+        });
 
-        // 0. Back layer (reserved for future back props; backpack now stands clearly beside the feet)
+        // Pre-compute outerwear geometry so lower layers (torso base, pants waist, inner top) tuck cleanly inside
+        const customOuter = byCat.outer ? renderCustomIfAny(byCat.outer) : null;
+        const oSil = byCat.outer ? inferSilhouetteType(byCat.outer) : null;
+        const oFit = byCat.outer ? inferFitFromItem(byCat.outer) : null;
+        const isPuffer = byCat.outer ? (oSil === 'puffer' || /羽绒|面包|棉服/.test(byCat.outer.name || '')) : false;
+        const oPad = byCat.outer ? (oFit === '宽松' || isPuffer ? 6 : (oFit === '修身' ? 1 : 3)) : 0;
+        const hasSleevedOuter = Boolean(byCat.outer && !customOuter && oSil !== 'vest');
+        const hasVestOuter = Boolean(byCat.outer && !customOuter && oSil === 'vest');
+
+        // 0. Back layer (standing backpack beside the right foot)
         let backLayer = '';
+        if (byCat.bag && !renderCustomIfAny(byCat.bag)) {
+          const bSil = inferSilhouetteType(byCat.bag);
+          if (bSil === 'backpack') {
+            const bf = getFill(byCat.bag);
+            const bs = getSt(bf);
+            backLayer = `
+              <ellipse cx="152" cy="316" rx="19" ry="3.6" fill="#1E1E1C" opacity="0.10"/>
+              <path d="M145 256 C145 247 159 247 159 256" fill="none" stroke="${bs}" stroke-width="2.1" stroke-linecap="round"/>
+              <path d="M133 272 C128 282 128 297 133 305" fill="none" stroke="${bs}" stroke-width="2" stroke-linecap="round"/>
+              <path d="M135 268 C135 257 142 254 152 254 C162 254 169 257 169 268 L171 307 C171 312 167 314 162 314 H142 C137 314 133 312 133 307 Z" fill="${bf}" stroke="${bs}" stroke-width="2.1" stroke-linejoin="round"/>
+              <path d="M138 269 Q152 264 166 269" fill="none" stroke="${bs}" stroke-opacity="0.55" stroke-width="1.5" stroke-linecap="round"/>
+              <rect x="139" y="286" width="26" height="20" rx="5" fill="${bf}" stroke="${bs}" stroke-width="1.8"/>
+              <line x1="143" y1="292" x2="161" y2="292" stroke="${bs}" stroke-opacity="0.65" stroke-width="1.5" stroke-linecap="round"/>
+            `;
+          }
+        }
 
         // 1. Base Body ("正身微侧足")
-        const baseBody = buildAvatarUnderlayPaths(true);
+        const customTopPre = byCat.top ? renderCustomIfAny(byCat.top) : null;
+        const tSilPre = byCat.top ? inferSilhouetteType(byCat.top) : null;
+        const tFitPre = byCat.top ? inferFitFromItem(byCat.top) : null;
+        const tRawPadPre = byCat.top ? (tFitPre === '宽松' ? 5 : (tFitPre === '紧身' ? 0 : (tFitPre === '修身' ? 1 : 2.5))) : 0;
+        const hasLongSleeveTop = Boolean(byCat.top && !customTopPre && !['tank', 'short_sleeve', 'short_shirt', 'polo'].includes(tSilPre));
+        const hasLongSleeves = hasSleevedOuter || hasLongSleeveTop;
+        const activeSleevePad = hasSleevedOuter ? oPad : (hasLongSleeveTop ? tRawPadPre : 0);
+        const torsoMode = byCat.top ? 'chest_skin' : (byCat.outer ? 'inset' : 'full');
+        const baseBody = buildAvatarUnderlayPaths(true, paints, {
+          torsoMode,
+          armMode: hasLongSleeves ? 'hands_only' : 'full',
+          armPad: activeSleevePad
+        });
 
         // 2. Socks Layer
         let socksLayer = '';
@@ -1165,10 +1351,13 @@
             const ps = getSt(pf);
             const pSil = inferSilhouetteType(byCat.pants);
             const pFit = inferFitFromItem(byCat.pants);
+            // Slightly inset waistband when covered by a top or outerwear so waist corners never poke out
+            const waistL = (byCat.top || byCat.outer) ? 65 : 64;
+            const waistR = (byCat.top || byCat.outer) ? 115 : 116;
             if (pSil === 'shorts') {
               const spread = pFit === '宽松' ? 6 : (pFit === '修身' || pFit === '紧身' ? 1 : 3);
               pantsLayer = `
-                <path d="M64 196 H116 L${120 + spread} 252 H95 L90 226 L85 252 H${60 - spread} Z" fill="${pf}" stroke="${ps}" stroke-width="2.3" stroke-linejoin="round"/>
+                <path d="M${waistL} 196 H${waistR} L${120 + spread} 252 H95 L90 226 L85 252 H${60 - spread} Z" fill="${pf}" stroke="${ps}" stroke-width="2.3" stroke-linejoin="round"/>
                 <line x1="90" y1="198" x2="90" y2="218" stroke="${ps}" stroke-opacity="0.45" stroke-width="1.8"/>
               `;
             } else {
@@ -1182,7 +1371,7 @@
                 <path d="M87 200 V215 M93 200 V215" stroke="${ps}" stroke-opacity="0.65" stroke-width="1.6" stroke-linecap="round"/>
               ` : `<line x1="90" y1="198" x2="90" y2="218" stroke="${ps}" stroke-opacity="0.45" stroke-width="1.8"/>`;
               pantsLayer = `
-                <path d="M64 196 H116 L${118 + hem} 299 H${90 + inGap} L90 226 L${90 - inGap} 299 H${62 - hem} Z" fill="${pf}" stroke="${ps}" stroke-width="2.3" stroke-linejoin="round"/>
+                <path d="M${waistL} 196 H${waistR} L${118 + hem} 299 H${90 + inGap} L90 226 L${90 - inGap} 299 H${62 - hem} Z" fill="${pf}" stroke="${ps}" stroke-width="2.3" stroke-linejoin="round"/>
                 ${sweatExtras}
                 ${cargoExtras}
               `;
@@ -1201,51 +1390,94 @@
             const ts = getSt(tf);
             const tSil = inferSilhouetteType(byCat.top);
             const tFit = inferFitFromItem(byCat.top);
-            const pad = tFit === '宽松' ? 5 : (tFit === '紧身' ? -2 : (tFit === '修身' ? 0 : 2));
-            if (tSil === 'tank') {
-              topLayer = `<path d="M72 104 H80 Q90 116 100 104 H108 L${116 + pad} 126 V202 H${64 - pad} V126 Z" fill="${tf}" stroke="${ts}" stroke-width="2.3" stroke-linejoin="round"/>`;
-            } else if (tSil === 'short_sleeve' || tSil === 'short_shirt' || tSil === 'polo') {
-              const collarAndButtons = tSil === 'short_shirt' ? `
-                <path d="M76 102 L82 117 L90 110 L98 117 L104 102" fill="${tf}" stroke="${ts}" stroke-width="1.8" stroke-linejoin="round"/>
-                <line x1="90" y1="110" x2="90" y2="204" stroke="${ts}" stroke-width="1.6"/>
-                <circle cx="90" cy="128" r="1.6" fill="${ts}"/><circle cx="90" cy="150" r="1.6" fill="${ts}"/><circle cx="90" cy="172" r="1.6" fill="${ts}"/><circle cx="90" cy="192" r="1.6" fill="${ts}"/>
-              ` : (tSil === 'polo' ? `
-                <path d="M76 102 L82 116 L90 110 L98 116 L104 102" fill="${tf}" stroke="${ts}" stroke-width="1.8" stroke-linejoin="round"/>
-                <line x1="90" y1="110" x2="90" y2="132" stroke="${ts}" stroke-width="1.8"/>
-                <circle cx="90" cy="121" r="1.5" fill="${ts}"/>
-              ` : '');
-              topLayer = `
-                <path d="M74 104 Q90 114 106 104 L${124 + pad} 114 L${136 + pad} 146 L${119 + pad} 152 L${116 + pad} 138 V204 H${64 - pad} V138 L${61 - pad} 152 L${44 - pad} 146 L${56 - pad} 114 Z" fill="${tf}" stroke="${ts}" stroke-width="2.3" stroke-linejoin="round"/>
-                ${collarAndButtons}
-              `;
-            } else {
-              let detailMarkup = '';
-              if (tSil === 'shirt') {
-                detailMarkup = `
-                  <path d="M76 101 L82 117 L90 109 L98 117 L104 101" fill="${tf}" stroke="${ts}" stroke-width="1.9" stroke-linejoin="round"/>
-                  <line x1="90" y1="109" x2="90" y2="204" stroke="${ts}" stroke-width="1.7"/>
-                  <circle cx="90" cy="126" r="1.6" fill="${ts}"/><circle cx="90" cy="148" r="1.6" fill="${ts}"/><circle cx="90" cy="170" r="1.6" fill="${ts}"/><circle cx="90" cy="191" r="1.6" fill="${ts}"/>
-                  <rect x="97" y="132" width="12" height="14" rx="1.5" fill="none" stroke="${ts}" stroke-opacity="0.52" stroke-width="1.5"/>
+            // Keep tight tops >= 0 so arms & waistband never peek outside top edges
+            const rawPad = tFit === '宽松' ? 5 : (tFit === '紧身' ? 0 : (tFit === '修身' ? 1 : 2.5));
+
+            if (hasSleevedOuter) {
+              // Tucked inner-layer mode: no outer sleeves, torso strictly enclosed inside outerwear (x=67..113, y<=202)
+              let innerDetail = '';
+              if (tSil === 'shirt' || tSil === 'short_shirt') {
+                innerDetail = `
+                  <path d="M76 102 L82 117 L90 109 L98 117 L104 102" fill="${tf}" stroke="${ts}" stroke-width="1.8" stroke-linejoin="round"/>
+                  <line x1="90" y1="109" x2="90" y2="201" stroke="${ts}" stroke-width="1.6"/>
+                  <circle cx="90" cy="126" r="1.5" fill="${ts}"/><circle cx="90" cy="148" r="1.5" fill="${ts}"/><circle cx="90" cy="170" r="1.5" fill="${ts}"/><circle cx="90" cy="191" r="1.5" fill="${ts}"/>
+                `;
+              } else if (tSil === 'polo') {
+                innerDetail = `
+                  <path d="M76 102 L82 116 L90 110 L98 116 L104 102" fill="${tf}" stroke="${ts}" stroke-width="1.8" stroke-linejoin="round"/>
+                  <line x1="90" y1="110" x2="90" y2="132" stroke="${ts}" stroke-width="1.8"/>
+                  <circle cx="90" cy="121" r="1.5" fill="${ts}"/>
                 `;
               } else if (tSil === 'turtleneck') {
-                detailMarkup = `<rect x="79" y="92" width="22" height="15" rx="4" fill="${tf}" stroke="${ts}" stroke-width="2.1"/>`;
+                innerDetail = `<rect x="79" y="92" width="22" height="15" rx="4" fill="${tf}" stroke="${ts}" stroke-width="2.1"/>`;
               } else if (tSil === 'half_zip') {
-                detailMarkup = `
+                innerDetail = `
                   <rect x="79" y="94" width="22" height="13" rx="3" fill="${tf}" stroke="${ts}" stroke-width="2"/>
                   <line x1="90" y1="95" x2="90" y2="136" stroke="${ts}" stroke-width="2.1" stroke-linecap="round"/>
                   <circle cx="90" cy="136" r="2.2" fill="${ts}"/>
                 `;
               } else if (tSil === 'hoodie') {
-                detailMarkup = `
-                  <path d="M76 104 Q90 118 104 104" fill="none" stroke="${ts}" stroke-width="2.2"/>
+                innerDetail = `
+                  <path d="M76 104 Q90 118 104 104" fill="none" stroke="${ts}" stroke-width="2.1"/>
                   <path d="M84 111 V132 M96 111 V132" stroke="${ts}" stroke-opacity="0.65" stroke-width="1.6" stroke-linecap="round"/>
-                  <path d="M73 172 H107 L111 196 H69 Z" fill="none" stroke="${ts}" stroke-opacity="0.5" stroke-width="1.8" stroke-linejoin="round"/>
                 `;
               }
-              topLayer = `
-                <path d="M74 104 Q90 113 106 104 L${124 + pad} 114 L${139 + pad} 192 L${124 + pad} 195 L${116 + pad} 136 V204 H${64 - pad} V136 L${56 - pad} 195 L${41 - pad} 192 L${56 - pad} 114 Z" fill="${tf}" stroke="${ts}" stroke-width="2.3" stroke-linejoin="round"/>
-                ${detailMarkup}
-              `;
+              const innerBodyPath = tSil === 'tank'
+                ? `<path d="M74 104 H80 Q90 116 100 104 H106 L112 126 V202 H68 V126 Z" fill="${tf}" stroke="${ts}" stroke-width="1.8" stroke-linejoin="round"/>`
+                : `<path d="M74 104 Q90 113 106 104 L113 114 V202 H67 V114 Z" fill="${tf}" stroke="${ts}" stroke-width="1.8" stroke-linejoin="round"/>`;
+              topLayer = `${innerBodyPath}${innerDetail}`;
+            } else {
+              // Standalone top OR under a sleeveless vest (keep sleeves; tuck torso inside vest if vest is worn)
+              const sleevePad = rawPad;
+              const torsoPad = hasVestOuter ? Math.min(rawPad, oPad - 1) : rawPad;
+              const hemY = hasVestOuter ? 202 : 204;
+
+              if (tSil === 'tank') {
+                topLayer = `<path d="M72 104 H80 Q90 116 100 104 H108 L${116 + torsoPad} 126 V${hemY} H${64 - torsoPad} V126 Z" fill="${tf}" stroke="${ts}" stroke-width="2.3" stroke-linejoin="round"/>`;
+              } else if (tSil === 'short_sleeve' || tSil === 'short_shirt' || tSil === 'polo') {
+                const collarAndButtons = tSil === 'short_shirt' ? `
+                  <path d="M76 102 L82 117 L90 110 L98 117 L104 102" fill="${tf}" stroke="${ts}" stroke-width="1.8" stroke-linejoin="round"/>
+                  <line x1="90" y1="110" x2="90" y2="${hemY}" stroke="${ts}" stroke-width="1.6"/>
+                  <circle cx="90" cy="128" r="1.6" fill="${ts}"/><circle cx="90" cy="150" r="1.6" fill="${ts}"/><circle cx="90" cy="172" r="1.6" fill="${ts}"/><circle cx="90" cy="192" r="1.6" fill="${ts}"/>
+                ` : (tSil === 'polo' ? `
+                  <path d="M76 102 L82 116 L90 110 L98 116 L104 102" fill="${tf}" stroke="${ts}" stroke-width="1.8" stroke-linejoin="round"/>
+                  <line x1="90" y1="110" x2="90" y2="132" stroke="${ts}" stroke-width="1.8"/>
+                  <circle cx="90" cy="121" r="1.5" fill="${ts}"/>
+                ` : '');
+                topLayer = `
+                  <path d="M74 104 Q90 114 106 104 L${124 + sleevePad} 114 L${136 + sleevePad} 146 L${119 + sleevePad} 152 L${116 + torsoPad} 138 V${hemY} H${64 - torsoPad} V138 L${61 - sleevePad} 152 L${44 - sleevePad} 146 L${56 - sleevePad} 114 Z" fill="${tf}" stroke="${ts}" stroke-width="2.3" stroke-linejoin="round"/>
+                  ${collarAndButtons}
+                `;
+              } else {
+                let detailMarkup = '';
+                if (tSil === 'shirt') {
+                  detailMarkup = `
+                    <path d="M76 101 L82 117 L90 109 L98 117 L104 101" fill="${tf}" stroke="${ts}" stroke-width="1.9" stroke-linejoin="round"/>
+                    <line x1="90" y1="109" x2="90" y2="${hemY}" stroke="${ts}" stroke-width="1.7"/>
+                    <circle cx="90" cy="126" r="1.6" fill="${ts}"/><circle cx="90" cy="148" r="1.6" fill="${ts}"/><circle cx="90" cy="170" r="1.6" fill="${ts}"/><circle cx="90" cy="191" r="1.6" fill="${ts}"/>
+                    ${hasVestOuter ? '' : `<rect x="97" y="132" width="12" height="14" rx="1.5" fill="none" stroke="${ts}" stroke-opacity="0.52" stroke-width="1.5"/>`}
+                  `;
+                } else if (tSil === 'turtleneck') {
+                  detailMarkup = `<rect x="79" y="92" width="22" height="15" rx="4" fill="${tf}" stroke="${ts}" stroke-width="2.1"/>`;
+                } else if (tSil === 'half_zip') {
+                  detailMarkup = `
+                    <rect x="79" y="94" width="22" height="13" rx="3" fill="${tf}" stroke="${ts}" stroke-width="2"/>
+                    <line x1="90" y1="95" x2="90" y2="136" stroke="${ts}" stroke-width="2.1" stroke-linecap="round"/>
+                    <circle cx="90" cy="136" r="2.2" fill="${ts}"/>
+                  `;
+                } else if (tSil === 'hoodie') {
+                  detailMarkup = `
+                    <path d="M76 104 Q90 118 104 104" fill="none" stroke="${ts}" stroke-width="2.2"/>
+                    <path d="M84 111 V132 M96 111 V132" stroke="${ts}" stroke-opacity="0.65" stroke-width="1.6" stroke-linecap="round"/>
+                    ${hasVestOuter ? '' : `<path d="M73 172 H107 L111 196 H69 Z" fill="none" stroke="${ts}" stroke-opacity="0.5" stroke-width="1.8" stroke-linejoin="round"/>`}
+                  `;
+                }
+                // Long sleeve outer edge starts at 55-sleevePad -> 40-sleevePad so it strictly covers skin arm (58->42)
+                topLayer = `
+                  <path d="M74 104 Q90 113 106 104 L${125 + sleevePad} 114 L${140 + sleevePad} 192 L${124 + sleevePad} 195 L${116 + torsoPad} 136 V${hemY} H${64 - torsoPad} V136 L${56 - sleevePad} 195 L${40 - sleevePad} 192 L${55 - sleevePad} 114 Z" fill="${tf}" stroke="${ts}" stroke-width="2.3" stroke-linejoin="round"/>
+                  ${detailMarkup}
+                `;
+              }
             }
           }
         }
@@ -1253,16 +1485,12 @@
         // 6. Outerwear Layer (jacket / puffer / blazer / safari_jacket / coat / cardigan / vest)
         let outerLayer = '';
         if (byCat.outer) {
-          const customOuter = renderCustomIfAny(byCat.outer);
           if (customOuter) {
             outerLayer = customOuter;
           } else {
             const of = getFill(byCat.outer);
             const os = getSt(of);
-            const oSil = inferSilhouetteType(byCat.outer);
-            const oFit = inferFitFromItem(byCat.outer);
-            const isPuffer = oSil === 'puffer' || /羽绒|面包|棉服/.test(byCat.outer.name || '');
-            const pad = oFit === '宽松' || isPuffer ? 6 : (oFit === '修身' ? 1 : 3);
+            const pad = oPad;
 
             if (oSil === 'vest') {
               outerLayer = `
@@ -1271,7 +1499,7 @@
               `;
             } else if (oSil === 'cardigan') {
               outerLayer = `
-                <path d="M74 103 L90 138 L106 103 L${124 + pad} 114 L${139 + pad} 192 L${124 + pad} 195 L${116 + pad} 136 V206 H93 V138 H87 V206 H${64 - pad} V136 L${56 - pad} 195 L${41 - pad} 192 L${56 - pad} 114 Z" fill="${of}" stroke="${os}" stroke-width="2.3" stroke-linejoin="round"/>
+                <path d="M74 103 L90 138 L106 103 L${125 + pad} 114 L${140 + pad} 192 L${124 + pad} 195 L${116 + pad} 136 V206 H93 V138 H87 V206 H${64 - pad} V136 L${56 - pad} 195 L${40 - pad} 192 L${55 - pad} 114 Z" fill="${of}" stroke="${os}" stroke-width="2.3" stroke-linejoin="round"/>
                 <circle cx="90" cy="152" r="1.8" fill="${os}"/><circle cx="90" cy="172" r="1.8" fill="${os}"/><circle cx="90" cy="192" r="1.8" fill="${os}"/>
               `;
             } else if (oSil === 'coat') {
@@ -1309,7 +1537,7 @@
           }
         }
 
-        // 7. Compact Bag Straps Overlay (keeps 180px viewBox so mobile avatar stays full-size; bag pins to top of left rail)
+        // 7. Front Bag Overlay (crossbody & tote; backpack stands beside the right foot in backLayer)
         let bagFrontLayer = '';
         if (byCat.bag) {
           const customBag = renderCustomIfAny(byCat.bag);
@@ -1320,9 +1548,7 @@
             const bs = getSt(bf);
             const bSil = inferSilhouetteType(byCat.bag);
             if (bSil === 'backpack') {
-              bagFrontLayer = `
-                <path d="M68 106 Q64 134 68 158 M112 106 Q116 134 112 158" fill="none" stroke="${bs}" stroke-width="3" stroke-linecap="round"/>
-              `;
+              bagFrontLayer = '';
             } else if (bSil === 'crossbody') {
               bagFrontLayer = `
                 <line x1="70" y1="106" x2="122" y2="186" stroke="${bs}" stroke-width="3" stroke-linecap="round"/>
@@ -1421,6 +1647,7 @@
 
         return `
           <svg class="avatar-svg-protected" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 332" aria-label="极简造型人偶">
+            ${paints.defs}
             <ellipse cx="94" cy="319" rx="50" ry="6" fill="#1E1E1C" opacity="0.08"/>
             ${backLayer}
             ${hairLayers.back}
@@ -1440,8 +1667,11 @@
 
       /* ---------- Avatar Style Modal (Hairstyles & Custom Hair Color) ---------- */
       function buildHairThumbSvg(styleKey, hairHex, customHair = null) {
-        const layers = buildHairLayers(styleKey, hairHex, false, customHair);
-        const p = createAvatarProtectedPaints();
+        const p = createAvatarProtectedPaints(hairHex);
+        const layers = buildHairLayers(styleKey, hairHex, false, customHair, {
+          fill: p.hairFill,
+          stroke: p.hairStroke
+        });
         const skinStyle = `fill:${p.skinFill} !important;stroke:${p.inkFill} !important;`;
         const inkFillStyle = `fill:${p.inkFill} !important;`;
         const inkStrokeStyle = `stroke:${p.inkFill} !important;`;
